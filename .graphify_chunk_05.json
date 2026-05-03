@@ -1,0 +1,713 @@
+{
+  "nodes": [
+    {
+      "id": "pets_icon_07980877b7ca",
+      "label": "宠物图标 07980877b7ca (1884x1279 JPEG 横版)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/07980877b7ca.jpeg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-11T19:30:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_19845fb39df0",
+      "label": "宠物图标 19845fb39df0 (1884x1279 JPEG 横版, 与0798/c4004完全重复)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/19845fb39df0.jpeg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-11T19:33:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_33a1b6507e54",
+      "label": "宠物图标 33a1b6507e54 (1200x1140 JPEG 近方形, 含Exif元数据)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/33a1b6507e54.jpeg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-20T14:02:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_38a7fe934afc",
+      "label": "宠物图标 38a7fe934afc (809x1024 JPEG 竖版, 72DPI, 与4976重复)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/38a7fe934afc.jpeg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-15T13:59:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_3dfc376611b4",
+      "label": "宠物图标 3dfc376611b4 (1920x1200 JPEG GD库生成, 与5cea重复)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/3dfc376611b4.jpeg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-16T22:58:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_4976598f125e",
+      "label": "宠物图标 4976598f125e (809x1024 JPEG 竖版, 72DPI, 与38a7重复)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/4976598f125e.jpeg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-12T17:31:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_5cea5af0a6c9",
+      "label": "宠物图标 5cea5af0a6c9 (1920x1200 JPEG GD库生成, 与3dfc重复)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/5cea5af0a6c9.jpeg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-17T23:49:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_9893040146cf",
+      "label": "宠物图标 9893040146cf (1551x1020 PNG 唯一PNG格式图标)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/9893040146cf.png",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-16T22:59:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_ad52cea3d069",
+      "label": "宠物图标 ad52cea3d069 (1260x1172 JPEG 含Exif, 最大文件761KB)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/ad52cea3d069.jpeg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-15T14:09:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_c4004f82dc95",
+      "label": "宠物图标 c4004f82dc95 (1884x1279 JPEG 横版, 与0798/1984完全重复)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/c4004f82dc95.jpeg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-11T19:31:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_e06221da2aba",
+      "label": "宠物图标 e06221da2aba (1220x2712 JPEG 高竖版, 与f680重复且与商品图同尺寸)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/e06221da2aba.jpeg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-11T19:25:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_f68039cbdf2d",
+      "label": "宠物图标 f68039cbdf2d (1220x2712 JPEG 高竖版, 与e062重复且与商品图同尺寸)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/f68039cbdf2d.jpeg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-11T19:25:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "product_img_t2xcck",
+      "label": "商品图片 t2xcck (1220x2712 JPEG, 时间戳20250903, 宠物服饰商品)",
+      "file_type": "image",
+      "source_file": "images/products/_20250903231552_570_11_1775909336609_t2xcck.jpg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2025-04-11T20:08:00",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "duplicate_set_triple_1884x1279",
+      "label": "三重复图标组 (0798/1984/c4004, 1884x1279, 各177KB)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "duplicate_set_double_809x1024",
+      "label": "二重复图标组 (38a7/4976, 809x1024, 各517KB, 72DPI)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "duplicate_set_double_1920x1200_gd",
+      "label": "二重复GD生成图标组 (3dfc/5cea, 1920x1200, 各240KB, gd-jpeg v1.0)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "duplicate_set_double_1220x2712",
+      "label": "二重复高竖版图标组 (e062/f680, 1220x2712, 各406KB)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pets_icon_collection",
+      "label": "宠物图标集合 (12张, 含JPEG+PNG, 多尺寸多格式, 存在大量重复)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "product_image_collection",
+      "label": "宠物商品图片集合 (商城商品展示用)",
+      "file_type": "image",
+      "source_file": "images/products/",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "dimension_1220x2712_shared",
+      "label": "1220x2712 尺寸共享模式 (2张图标+1张商品图同尺寸406KB, 疑似同源模板)",
+      "file_type": "image",
+      "source_file": "images/",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "gd_lib_processing",
+      "label": "GD库服务端图像处理 (PHP gd-jpeg v1.0, quality=95)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pet_avatar_system",
+      "label": "宠物头像系统 (NexPet平台宠物档案图标展示)",
+      "file_type": "code",
+      "source_file": "js/pet.js",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "pet_mall_system",
+      "label": "宠物商城系统 (mall.html 宠物服饰商品展示与购买)",
+      "file_type": "code",
+      "source_file": "mall.html",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "image_dedup_problem",
+      "label": "图片去重需求 (12张图标中仅6-7张为独立图片, 其余为哈希重命名重复)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "icon_format_diversity",
+      "label": "图标格式多样性 (JPEG为主, 1张PNG, 横版/竖版/方形混合)",
+      "file_type": "image",
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "product_naming_convention",
+      "label": "商品图片命名规范 (时间戳_用户ID_序号_随机ID_短码)",
+      "file_type": "image",
+      "source_file": "images/products/_20250903231552_570_11_1775909336609_t2xcck.jpg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "pets_icon_07980877b7ca",
+      "target": "duplicate_set_triple_1884x1279",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/07980877b7ca.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_19845fb39df0",
+      "target": "duplicate_set_triple_1884x1279",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/19845fb39df0.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_c4004f82dc95",
+      "target": "duplicate_set_triple_1884x1279",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/c4004f82dc95.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_07980877b7ca",
+      "target": "pets_icon_19845fb39df0",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_07980877b7ca",
+      "target": "pets_icon_c4004f82dc95",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_19845fb39df0",
+      "target": "pets_icon_c4004f82dc95",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_38a7fe934afc",
+      "target": "duplicate_set_double_809x1024",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/38a7fe934afc.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_4976598f125e",
+      "target": "duplicate_set_double_809x1024",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/4976598f125e.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_38a7fe934afc",
+      "target": "pets_icon_4976598f125e",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_3dfc376611b4",
+      "target": "duplicate_set_double_1920x1200_gd",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/3dfc376611b4.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_5cea5af0a6c9",
+      "target": "duplicate_set_double_1920x1200_gd",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/5cea5af0a6c9.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_3dfc376611b4",
+      "target": "pets_icon_5cea5af0a6c9",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_e06221da2aba",
+      "target": "duplicate_set_double_1220x2712",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/e06221da2aba.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_f68039cbdf2d",
+      "target": "duplicate_set_double_1220x2712",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/f68039cbdf2d.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_e06221da2aba",
+      "target": "pets_icon_f68039cbdf2d",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_e06221da2aba",
+      "target": "dimension_1220x2712_shared",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/e06221da2aba.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_f68039cbdf2d",
+      "target": "dimension_1220x2712_shared",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/f68039cbdf2d.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "product_img_t2xcck",
+      "target": "dimension_1220x2712_shared",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/products/_20250903231552_570_11_1775909336609_t2xcck.jpg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "duplicate_set_double_1920x1200_gd",
+      "target": "gd_lib_processing",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_3dfc376611b4",
+      "target": "gd_lib_processing",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/3dfc376611b4.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_5cea5af0a6c9",
+      "target": "gd_lib_processing",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/5cea5af0a6c9.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_collection",
+      "target": "image_dedup_problem",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_collection",
+      "target": "icon_format_diversity",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_collection",
+      "target": "pet_avatar_system",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "product_image_collection",
+      "target": "pet_mall_system",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "images/products/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "product_img_t2xcck",
+      "target": "product_naming_convention",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/products/_20250903231552_570_11_1775909336609_t2xcck.jpg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_9893040146cf",
+      "target": "icon_format_diversity",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/9893040146cf.png",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_ad52cea3d069",
+      "target": "pets_icon_collection",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/ad52cea3d069.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_33a1b6507e54",
+      "target": "pets_icon_collection",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/33a1b6507e54.jpeg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_9893040146cf",
+      "target": "pets_icon_collection",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/9893040146cf.png",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "product_img_t2xcck",
+      "target": "product_image_collection",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/products/_20250903231552_570_11_1775909336609_t2xcck.jpg",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_e06221da2aba",
+      "target": "product_img_t2xcck",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.65,
+      "source_file": "images/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pets_icon_33a1b6507e54",
+      "target": "pets_icon_ad52cea3d069",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.55,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "pet_avatar_system",
+      "target": "pet_mall_system",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "images/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "duplicate_set_triple_1884x1279",
+      "target": "image_dedup_problem",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "duplicate_set_double_809x1024",
+      "target": "image_dedup_problem",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "duplicate_set_double_1920x1200_gd",
+      "target": "image_dedup_problem",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "duplicate_set_double_1220x2712",
+      "target": "image_dedup_problem",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "images/pets_icon/",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "dimension_1220x2712_shared",
+      "target": "duplicate_set_double_1220x2712",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "images/",
+      "source_location": null,
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "hyperedges_triple_duplicate_icons",
+      "label": "三重复图标: 0798/1984/c4004 同一张图片被三次哈希重命名上传",
+      "nodes": ["pets_icon_07980877b7ca", "pets_icon_19845fb39df0", "pets_icon_c4004f82dc95"],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "images/pets_icon/"
+    },
+    {
+      "id": "hyperedges_gd_duplicate_pair",
+      "label": "GD库生成重复: 3dfc和5cea均为PHP GD库 quality=95 处理输出的同一图像",
+      "nodes": ["pets_icon_3dfc376611b4", "pets_icon_5cea5af0a6c9", "gd_lib_processing"],
+      "relation": "form",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "images/pets_icon/"
+    },
+    {
+      "id": "hyperedges_cross_dir_dimension_match",
+      "label": "跨目录尺寸碰撞: 图标e062/f680与商品t2xcck均为1220x2712/406KB, 疑似同一上传源",
+      "nodes": ["pets_icon_e06221da2aba", "pets_icon_f68039cbdf2d", "product_img_t2xcck"],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.65,
+      "source_file": "images/"
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

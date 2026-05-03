@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>商家后台 - 空间识宠</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <style>
+    :root {
+      --primary:#6c5ce7;
+      --primary-dark:#5b4ccc;
+      --accent:#00cec9;
+      --success:#00b894;
+      --danger:#e17055;
+      --warning:#fdcb6e;
+      --sidebar-bg:#1a1a2e;
+      --sidebar-w:240px;
+      --header-h:64px;
+      --bg:#f0f2f8;
+      --card-bg:#ffffff;
+      --text-dark:#2d3436;
+      --text-muted:#636e72;
+      --border:#e8ecf0;
+      --radius:16px;
+      --shadow:0 4px 24px rgba(108,92,231,0.08);
+      --shadow-lg:0 8px 40px rgba(108,92,231,0.15);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+      background:var(--bg);
+      color:var(--text-dark);
+      min-height:100vh;
+      display:flex;
+    }
+
+    .sidebar {
+      width:var(--sidebar-w);
+      min-height:100vh;
+      background:var(--sidebar-bg);
+      position:fixed;
+      top:0;
+      left:0;
+      display:flex;
+      flex-direction:column;
+      z-index:100;
+    }
+
+    .sidebar-logo {
+      padding:24px 20px;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .sidebar-logo-icon {
+      width:40px;
+      height:40px;
+      border-radius:12px;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.2rem;
+      flex-shrink:0;
+    }
+
+    .sidebar-logo h1 { font-size:1rem; color:#fff; font-weight:700; line-height:1.3; }
+    .sidebar-logo span { font-size:0.7rem; color:rgba(255,255,255,0.4); }
+
+    .sidebar-nav { flex:1; padding:16px 12px; }
+
+    .nav-section-label {
+      font-size:0.65rem;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:1px;
+      color:rgba(255,255,255,0.25);
+      padding:12px 8px 6px;
+    }
+
+    .nav-item {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:11px 14px;
+      border-radius:12px;
+      color:rgba(255,255,255,0.55);
+      font-size:0.9rem;
+      font-weight:500;
+      margin-bottom:2px;
+      cursor:default;
+    }
+
+    .nav-item.active { background:rgba(108,92,231,0.25); color:#a29bfe; }
+
+    .sidebar-footer {
+      padding:16px;
+      border-top:1px solid rgba(255,255,255,0.08);
+    }
+
+    .admin-user {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:12px;
+      background:rgba(255,255,255,0.05);
+    }
+
+    .admin-avatar {
+      width:36px;
+      height:36px;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:800;
+      font-size:0.85rem;
+      flex-shrink:0;
+    }
+
+    .admin-info { flex:1; min-width:0; }
+    .admin-info .name { font-size:0.85rem; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .admin-info .role { font-size:0.7rem; color:rgba(255,255,255,0.35); }
+
+    .admin-logout {
+      width:30px;
+      height:30px;
+      border:none;
+      border-radius:8px;
+      background:rgba(255,255,255,0.06);
+      color:rgba(255,255,255,0.4);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+    }
+
+    .main {
+      margin-left:var(--sidebar-w);
+      min-height:100vh;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .topbar {
+      height:var(--header-h);
+      background:var(--card-bg);
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      gap:16px;
+      padding:0 28px;
+      position:sticky;
+      top:0;
+      z-index:50;
+    }
+
+    .topbar-breadcrumb {
+      display:flex;
+      align-items:center;
+      gap:6px;
+      font-size:0.8rem;
+      color:var(--text-muted);
+    }
+
+    .topbar-spacer { flex:1; }
+
+    .topbar-time {
+      font-size:0.78rem;
+      color:var(--text-muted);
+      background:var(--bg);
+      padding:5px 12px;
+      border-radius:8px;
+    }
+
+    .topbar-status {
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color:var(--success);
+      font-size:0.78rem;
+    }
+
+    .dot {
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:var(--success);
+      animation:pulse 2s infinite;
+    }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .content { padding:28px; flex:1; }
+
+    .page { display:none; }
+    .page.active { display:block; animation:fadeIn .25s; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:translateY(0);} }
+
+    .stats-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(210px,1fr));
+      gap:20px;
+      margin-bottom:28px;
+    }
+
+    .stat-card {
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      padding:22px 24px;
+      box-shadow:var(--shadow);
+      display:flex;
+      gap:16px;
+      transition:.2s;
+    }
+
+    .stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+
+    .stat-icon {
+      width:52px;
+      height:52px;
+      border-radius:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.2rem;
+      flex-shrink:0;
+    }
+
+    .stat-icon.products { background:rgba(108,92,231,0.1); color:var(--primary); }
+    .stat-icon.revenue { background:rgba(9,132,227,0.1); color:#0984e3; }
+    .stat-icon.discount { background:rgba(0,184,148,0.1); color:var(--success); }
+    .stat-icon.risk { background:rgba(225,112,85,0.1); color:var(--danger); }
+
+    .stat-body .label { font-size:0.78rem; color:var(--text-muted); margin-bottom:4px; }
+    .stat-body .value { font-size:1.5rem; font-weight:800; line-height:1.2; }
+    .stat-body .sub { font-size:0.72rem; color:var(--text-muted); margin-top:4px; }
+
+    .table-card {
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .table-header {
+      padding:18px 24px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .table-header h3 { font-size:0.95rem; font-weight:700; flex:1; }
+    .table-header .count {
+      font-size:0.75rem;
+      color:var(--text-muted);
+      background:var(--bg);
+      padding:3px 10px;
+      border-radius:999px;
+    }
+
+    .toolbar {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      width:100%;
+    }
+
+    .toolbar-search { flex:1; min-width:220px; position:relative; }
+
+    .toolbar-search i {
+      position:absolute;
+      left:12px;
+      top:50%;
+      transform:translateY(-50%);
+      color:var(--text-muted);
+      font-size:0.8rem;
+    }
+
+    .toolbar-search input, .toolbar select, .toolbar .btn {
+      border:1.5px solid var(--border);
+      border-radius:12px;
+      font-size:0.88rem;
+      font-family:inherit;
+      outline:none;
+    }
+
+    .toolbar-search input {
+      width:100%;
+      padding:10px 14px 10px 38px;
+      background:#fff;
+    }
+
+    .toolbar-search input:focus, .toolbar select:focus { border-color:var(--primary); }
+
+    .toolbar select { padding:10px 14px; min-width:140px; }
+
+    .btn {
+      padding:10px 16px;
+      border:none;
+      border-radius:12px;
+      font-size:0.86rem;
+      font-family:inherit;
+      font-weight:600;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      cursor:pointer;
+      transition:.2s;
+    }
+
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-primary:hover { background:var(--primary-dark); }
+    .btn-secondary { background:var(--bg); color:var(--text-dark); }
+    .btn-danger { background:rgba(225,112,85,0.1); color:var(--danger); }
+    .btn-success { background:rgba(0,184,148,0.1); color:var(--success); }
+    .btn-warning { background:rgba(253,203,110,0.15); color:#e17055; }
+    .btn-xs { padding:5px 9px; border-radius:8px; font-size:0.72rem; }
+
+    .data-table { width:100%; border-collapse:collapse; font-size:0.84rem; }
+
+    .data-table thead th {
+      padding:12px 16px;
+      text-align:left;
+      font-size:0.72rem;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.6px;
+      color:var(--text-muted);
+      background:var(--bg);
+      border-bottom:1px solid var(--border);
+      white-space:nowrap;
+    }
+
+    .data-table tbody td {
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      vertical-align:middle;
+    }
+
+    .data-table tbody tr:hover td { background:rgba(108,92,231,0.02); }
+
+    .product-cell { display:flex; align-items:center; gap:10px; max-width:360px; }
+
+    .product-thumb {
+      width:44px;
+      height:44px;
+      border-radius:10px;
+      object-fit:cover;
+      background:var(--bg);
+      border:1px solid var(--border);
+      flex-shrink:0;
+    }
+
+    .product-cell .name { font-weight:600; font-size:0.85rem; }
+    .product-cell .sub { font-size:0.72rem; color:var(--text-muted); margin-top:2px; }
+
+    .badge-tag {
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:3px 9px;
+      border-radius:8px;
+      font-size:0.72rem;
+      font-weight:600;
+    }
+
+    .badge-tag.hot { background:rgba(225,112,85,0.1); color:var(--danger); }
+    .badge-tag.new { background:rgba(0,206,201,0.1); color:var(--accent); }
+    .badge-tag.active { background:rgba(0,184,148,0.1); color:var(--success); }
+    .badge-tag.disabled { background:rgba(99,110,114,0.1); color:var(--text-muted); }
+    .badge-tag.pending { background:rgba(253,203,110,0.2); color:#d68910; }
+    .badge-tag.shipped { background:rgba(9,132,227,0.1); color:#0984e3; }
+    .badge-tag.completed { background:rgba(0,184,148,0.1); color:var(--success); }
+    .badge-tag.refund { background:rgba(225,112,85,0.1); color:var(--danger); }
+    .badge-tag.paid { background:rgba(108,92,231,0.1); color:var(--primary); }
+
+    .amount { font-weight:700; color:var(--danger); }
+
+    .actions { display:flex; gap:6px; flex-wrap:wrap; }
+
+    .empty-state {
+      text-align:center;
+      padding:56px 20px;
+      color:var(--text-muted);
+    }
+
+    .empty-state i { font-size:2.8rem; color:#dfe6e9; margin-bottom:14px; }
+    .empty-state h3 { font-size:1rem; color:var(--text-dark); margin-bottom:6px; }
+
+    .modal-overlay {
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.56);
+      backdrop-filter:blur(4px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:999;
+      padding:20px;
+    }
+
+    .modal-overlay.active { display:flex; }
+
+    .modal {
+      width:100%;
+      max-width:620px;
+      background:#fff;
+      border-radius:20px;
+      padding:24px;
+      max-height:88vh;
+      overflow:auto;
+      box-shadow:0 20px 60px rgba(0,0,0,0.22);
+    }
+
+    .modal-header {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:16px;
+    }
+
+    .modal-header h2 { font-size:1.05rem; }
+
+    .close-btn {
+      margin-left:auto;
+      width:30px;
+      height:30px;
+      border:none;
+      border-radius:8px;
+      background:var(--bg);
+      color:var(--text-muted);
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .form-group { margin-bottom:12px; }
+    .form-group label { display:block; font-size:0.8rem; margin-bottom:6px; font-weight:600; }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width:100%;
+      padding:10px 12px;
+      border:1.5px solid var(--border);
+      border-radius:10px;
+      font-family:inherit;
+      font-size:0.88rem;
+      outline:none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color:var(--primary); }
+
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+    .modal-actions { margin-top:14px; display:flex; justify-content:flex-end; gap:10px; }
+
+    .report-preview {
+      background:var(--bg);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      margin-top:8px;
+    }
+
+    .report-preview-grid {
+      display:grid;
+      grid-template-columns:220px 1fr;
+      gap:14px;
+    }
+
+    .report-preview img {
+      width:100%;
+      height:220px;
+      object-fit:cover;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:#f3f4f8;
+    }
+
+    .meta-grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin-top:8px;
+    }
+
+    .meta-item {
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:8px 10px;
+    }
+
+    .meta-item .k { font-size:0.72rem; color:var(--text-muted); }
+    .meta-item .v { margin-top:2px; font-size:0.82rem; font-weight:600; }
+
+    @media (max-width: 980px) {
+      :root { --sidebar-w:0px; }
+      .sidebar { transform:translateX(-240px); }
+      .main { margin-left:0; }
+      .form-row { grid-template-columns:1fr; }
+      .report-preview-grid { grid-template-columns:1fr; }
+      .meta-grid { grid-template-columns:1fr; }
+      .data-table thead th, .data-table tbody td { padding:10px 8px; }
+      .stats-grid { grid-template-columns:1fr 1fr; }
+    }
+
+    /* 预览分析图表样式 */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .chart-card h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-card h4 i { color: var(--primary); }
+
+    .chart-container {
+      width: 100%;
+      height: 280px;
+    }
+
+    .analysis-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .analysis-item {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .analysis-item .label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px; }
+    .analysis-item .value { font-size: 1.4rem; font-weight: 800; }
+    .analysis-item .trend { font-size: 0.72rem; margin-top: 4px; }
+    .analysis-item .trend.up { color: var(--success); }
+    .analysis-item .trend.down { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon"><i class="fas fa-store"></i></div>
+      <div>
+        <h1>商家后台</h1>
+        <span>空间识宠 · PetDigital</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">业务中心</div>
+      <div class="nav-item active" data-page="products" onclick="navigate('products')"><i class="fas fa-chart-line"></i> 商品经营</div>
+      <div class="nav-item" data-page="orders" onclick="navigate('orders')"><i class="fas fa-receipt"></i> 订单管理</div>
+      <div class="nav-item" data-page="preview" onclick="navigate('preview')"><i class="fas fa-image"></i> 预览分析</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-user">
+        <div class="admin-avatar" id="adminAvatar">M</div>
+        <div class="admin-info">
+          <div class="name" id="adminName">加载中…</div>
+          <div class="role" id="merchantInfo">商家身份识别中…</div>
+        </div>
+        <button class="admin-logout" onclick="location.href='index.html'" title="返回首页"><i class="fas fa-house"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-breadcrumb">
+        <i class="fas fa-home"></i>
+        <i class="fas fa-chevron-right"></i>
+        <span>经营报表中心</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-time" id="topbarTime"></div>
+      <div class="topbar-status"><span class="dot"></span> 数据同步中</div>
+    </header>
+
+    <div class="content">
+      <div class="page active" id="page-products">
+        <section class="stats-grid" id="statsGrid"></section>
+
+        <section class="table-card" style="margin-bottom:20px;">
+          <div class="table-header">
+            <h3><i class="fas fa-file-waveform"></i> 商品数据录入</h3>
+            <span class="count" id="formModeText">新增模式</span>
+          </div>
+          <div style="padding:18px 24px;">
+            <div class="form-row">
+              <div class="form-group"><label>商品名称 *</label><input id="name" placeholder="请输入商品名"></div>
+              <div class="form-group"><label>商品简介</label><input id="desc" placeholder="用于报表与卡片摘要"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>现价 *</label><input id="price" type="number" step="0.01" placeholder="0.00"></div>
+              <div class="form-group"><label>原价（可选）</label><input id="oldPrice" type="number" step="0.01" placeholder="0.00"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>分类</label>
+                <select id="category">
+                  <option value="hat">帽子</option>
+                  <option value="clothes">衣服</option>
+                  <option value="collar">项圈</option>
+                  <option value="wing">翅膀</option>
+                  <option value="toy">玩具</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>槽位</label>
+                <select id="slot">
+                  <option value="">无槽位（玩具）</option>
+                  <option value="hat">hat</option>
+                  <option value="clothes">clothes</option>
+                  <option value="collar">collar</option>
+                  <option value="wing">wing</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>标签</label>
+                <select id="tag">
+                  <option value="">无标签</option>
+                  <option value="hot">热门</option>
+                  <option value="new">新品</option>
+                </select>
+              </div>
+              <div class="form-group"><label>折扣系数（0.8 = 8折）</label><input id="discountRate" type="number" step="0.01" min="0.01" max="0.99" placeholder="例如 0.8"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>折扣开始时间</label><input id="discountStart" type="datetime-local"></div>
+              <div class="form-group"><label>折扣结束时间</label><input id="discountEnd" type="datetime-local"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>缩略图（必填）</label>
+                <input id="thumbFile" type="file" accept="image/*" onchange="handleImageSelect('thumb')">
+                <input id="thumb" type="hidden">
+              </div>
+              <div class="form-group">
+                <label>预览图（可选）</label>
+                <input id="previewFile" type="file" accept="image/*" onchange="handleImageSelect('preview')">
+                <input id="preview" type="hidden">
+              </div>
+            </div>
+            <div class="report-preview" id="inlinePreview">
+              <div class="report-preview-grid">
+                <img id="thumbPreview" alt="thumb preview">
+                <div>
+                  <div style="font-size:0.84rem; font-weight:700; margin-bottom:8px;">实时报表预览</div>
+                  <div class="meta-grid">
+                    <div class="meta-item"><div class="k">商品名</div><div class="v" id="pvName">—</div></div>
+                    <div class="meta-item"><div class="k">分类 / 槽位</div><div class="v" id="pvCate">—</div></div>
+                    <div class="meta-item"><div class="k">价格区间</div><div class="v" id="pvPrice">—</div></div>
+                    <div class="meta-item"><div class="k">折扣状态</div><div class="v" id="pvDiscount">无折扣</div></div>
+                    <div class="meta-item" style="grid-column:1 / -1;"><div class="k">描述</div><div class="v" id="pvDesc">—</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+              <button id="submitBtn" class="btn btn-primary" onclick="submitProduct()"><i class="fas fa-floppy-disk"></i> 保存并上架</button>
+              <button class="btn btn-secondary" onclick="previewCurrentForm()"><i class="fas fa-eye"></i> 查看详细预览</button>
+              <button class="btn btn-warning" onclick="resetForm()"><i class="fas fa-rotate"></i> 重置</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="table-card">
+          <div class="table-header">
+            <h3><i class="fas fa-table-list"></i> 商品经营报表</h3>
+            <span class="count" id="reportCount">0 条</span>
+            <div class="toolbar">
+              <div class="toolbar-search">
+                <i class="fas fa-search"></i>
+                <input id="searchInput" type="text" placeholder="搜索商品名称 / 简介 / 分类" oninput="filterProducts()">
+              </div>
+              <select id="statusFilter" onchange="filterProducts()">
+                <option value="">全部状态</option>
+                <option value="enabled">上架</option>
+                <option value="disabled">下架</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>商品</th>
+                  <th>价格报表</th>
+                  <th>折扣报表</th>
+                  <th>运营标签</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="page" id="page-orders">
+        <section class="stats-grid" id="orderStatsGrid"></section>
+        <section class="table-card">
+          <div class="table-header">
+            <h3><i class="fas fa-receipt"></i> 用户下单订单管理</h3>
+            <span class="count" id="orderCount">0 单</span>
+            <div class="toolbar">
+              <div class="toolbar-search">
+                <i class="fas fa-search"></i>
+                <input id="orderSearchInput" type="text" placeholder="搜索订单号 / 用户名 / 手机号" oninput="filterOrders()">
+              </div>
+              <select id="orderStatusFilter" onchange="filterOrders()">
+                <option value="">全部状态</option>
+                <option value="paid">待发货</option>
+                <option value="shipped">已发货</option>
+                <option value="completed">已完成</option>
+                <option value="refund">退款中</option>
+              </select>
+              <select id="orderSort" onchange="filterOrders()">
+                <option value="time-desc">下单时间（新→旧）</option>
+                <option value="time-asc">下单时间（旧→新）</option>
+                <option value="money-desc">订单金额（高→低）</option>
+                <option value="money-asc">订单金额（低→高）</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>订单号</th>
+                  <th>用户</th>
+                  <th>商品摘要</th>
+                  <th>件数</th>
+                  <th>订单金额</th>
+                  <th>优惠分摊</th>
+                  <th>订单状态</th>
+                  <th>下单时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="page" id="page-preview">
+        <div class="analysis-summary" id="analysisSummary"></div>
+        <div class="charts-grid" id="previewChartsGrid">
+          <div class="chart-card">
+            <h4><i class="fas fa-chart-pie"></i> 订单状态分布</h4>
+            <div class="chart-container" id="chartOrderStatus"></div>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fas fa-chart-line"></i> 近30天订单趋势</h4>
+            <div class="chart-container" id="chartDailyOrders"></div>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fas fa-boxes-stacked"></i> 商品销量排行 TOP10</h4>
+            <div class="chart-container" id="chartProductSales"></div>
+          </div>
+          <div class="chart-card">
+            <h4><i class="fas fa-coins"></i> 收入趋势</h4>
+            <div class="chart-container" id="chartRevenue"></div>
+          </div>
+        </div>
+        <section class="table-card" style="margin-bottom:20px;">
+          <div class="table-header">
+            <h3><i class="fas fa-chart-bar"></i> 商品销售明细</h3>
+            <span class="count" id="productSalesCount">0 条</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>商品</th>
+                  <th>销量</th>
+                  <th>销售额</th>
+                  <th>平均单价</th>
+                  <th>占总销售额</th>
+                </tr>
+              </thead>
+              <tbody id="productSalesTbody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="table-card">
+          <div class="table-header">
+            <h3><i class="fas fa-receipt"></i> 订单明细报表</h3>
+            <span class="count" id="orderDetailCount">0 单</span>
+            <div class="toolbar">
+              <select id="detailStatusFilter" onchange="renderOrderDetailTable()">
+                <option value="">全部状态</option>
+                <option value="paid">待发货</option>
+                <option value="shipped">已发货</option>
+                <option value="completed">已完成</option>
+                <option value="refund">退款中</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>订单号</th>
+                  <th>用户</th>
+                  <th>商品</th>
+                  <th>金额</th>
+                  <th>状态</th>
+                  <th>下单时间</th>
+                  <th>发货时间</th>
+                  <th>完成时间</th>
+                </tr>
+              </thead>
+              <tbody id="orderDetailTbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="previewModal" onclick="if(event.target===this)closePreviewModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <i class="fas fa-image"></i>
+        <h2>商品预览详情报表</h2>
+        <button class="close-btn" onclick="closePreviewModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="report-preview-grid" style="grid-template-columns:240px 1fr;">
+        <img id="previewModalThumb" alt="缩略图预览">
+        <div>
+          <img id="previewModalPreview" alt="预览图预览" style="height:220px; margin-bottom:8px;">
+          <div class="meta-grid" id="previewMeta"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const API_BASE = (function(){
+  if (window.API_BASE_URL) return window.API_BASE_URL;
+  if (['localhost','127.0.0.1','[::1]'].includes(location.hostname)) return `http://localhost:${window.API_PORT}/api`;
+  return location.protocol + '//' + location.host + '/api';
+})();
+
+let currentUser = null;
+let myMerchant = null;
+let myProducts = [];
+let filteredProducts = [];
+let myOrders = [];
+let filteredOrders = [];
+let editingId = null;
+let isSubmitting = false;
+let previewChartsPending = false;
+let chartOrderStatus = null;
+let chartDailyOrders = null;
+let chartProductSales = null;
+let chartRevenue = null;
+
+function getUser(){
+  // 优先使用 Auth 模块
+  if (window.Auth && window.Auth.getUserData) {
+    return window.Auth.getUserData();
+  }
+  try { return JSON.parse(localStorage.getItem('petdigital_user')); } catch(e){ return null; }
+}
+
+function escHtml(str){
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function isBase64Image(v){
+  return typeof v === 'string' && /^data:image\//.test(v);
+}
+
+function normalizeImg(src){
+  if (!src) return '';
+  if (src.startsWith('data:image/')) return src;
+  return src;
+}
+
+async function fileToBase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result);
+    reader.onerror = () => reject(new Error('图片读取失败'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function fmtMoney(v){
+  return `¥${Number(v || 0).toFixed(2)}`;
+}
+
+function discountText(p){
+  if (!p.discountRate) return '无';
+  return `${(p.discountRate*10).toFixed(1)} 折${p.discountActive ? '（进行中）' : '（未生效）'}`;
+}
+
+function updateTopTime(){
+  document.getElementById('topbarTime').textContent = new Date().toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+
+function fmtTime(iso){
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+
+function fill(id){ return document.getElementById(id).value.trim(); }
+
+function navigate(page){
+  document.querySelectorAll('.sidebar .nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.sidebar .nav-item[data-page="${page}"]`)?.classList.add('active');
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.getElementById(`page-${page}`)?.classList.add('active');
+
+  if (page === 'preview') {
+    renderPreviewAnalysis();
+    setTimeout(() => {
+      if (chartOrderStatus) chartOrderStatus.resize();
+      if (chartDailyOrders) chartDailyOrders.resize();
+      if (chartProductSales) chartProductSales.resize();
+      if (chartRevenue) chartRevenue.resize();
+    }, 200);
+  }
+}
+
+function renderStats(){
+  const total = myProducts.length;
+  const enabled = myProducts.filter(p => p.enabled).length;
+  const discounting = myProducts.filter(p => p.discountRate).length;
+  const revenuePotential = myProducts.reduce((sum, p) => sum + Number(p.price || 0), 0);
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon products"><i class="fas fa-box-open"></i></div>
+      <div class="stat-body">
+        <div class="label">商品总数</div>
+        <div class="value">${total}</div>
+        <div class="sub">上架 ${enabled} / 下架 ${Math.max(total - enabled, 0)}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon revenue"><i class="fas fa-sack-dollar"></i></div>
+      <div class="stat-body">
+        <div class="label">总价盘点</div>
+        <div class="value">${fmtMoney(revenuePotential)}</div>
+        <div class="sub">按当前销售价累计</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon discount"><i class="fas fa-percent"></i></div>
+      <div class="stat-body">
+        <div class="label">折扣商品</div>
+        <div class="value">${discounting}</div>
+        <div class="sub">可做活动商品数量</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon risk"><i class="fas fa-triangle-exclamation"></i></div>
+      <div class="stat-body">
+        <div class="label">需补图商品</div>
+        <div class="value">${myProducts.filter(p => !p.preview).length}</div>
+        <div class="sub">建议上传预览图提升转化</div>
+      </div>
+    </div>`;
+}
+
+function renderOrderStats(){
+  const total = myOrders.length;
+  const amount = myOrders.reduce((sum, o) => sum + Number(o.merchantTotal || 0), 0);
+  const items = myOrders.reduce((sum, o) => sum + Number(o.itemCount || 0), 0);
+  const discount = myOrders.reduce((sum, o) => sum + Number(o.discountAllocated || 0), 0);
+
+  document.getElementById('orderStatsGrid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon products"><i class="fas fa-receipt"></i></div>
+      <div class="stat-body"><div class="label">订单总数</div><div class="value">${total}</div><div class="sub">用户成交订单数</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon revenue"><i class="fas fa-coins"></i></div>
+      <div class="stat-body"><div class="label">订单金额</div><div class="value">${fmtMoney(amount)}</div><div class="sub">商家口径实收</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon discount"><i class="fas fa-boxes-stacked"></i></div>
+      <div class="stat-body"><div class="label">销售件数</div><div class="value">${items}</div><div class="sub">订单中累计件数</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon risk"><i class="fas fa-ticket"></i></div>
+      <div class="stat-body"><div class="label">优惠分摊</div><div class="value">${fmtMoney(discount)}</div><div class="sub">按订单比例分摊</div></div>
+    </div>`;
+}
+
+function renderTable(){
+  document.getElementById('reportCount').textContent = `${filteredProducts.length} 条`;
+  const tb = document.getElementById('tbody');
+  if (!filteredProducts.length){
+    tb.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-box-open"></i><h3>暂无商品数据</h3><p>请先新增商品并完成素材上传</p></div></td></tr>';
+    return;
+  }
+
+  tb.innerHTML = filteredProducts.map(p => {
+    const img = normalizeImg(p.thumb) || 'https://placehold.co/44x44/ede7f6/6c5ce7?text=No';
+    const oldPrice = Number(p.oldPrice || 0);
+    const hasOldPrice = oldPrice > Number(p.price || 0);
+    const tagHtml = p.tag ? `<span class="badge-tag ${p.tag}">${p.tag === 'hot' ? '热门' : '新品'}</span>` : '—';
+
+    return `<tr>
+      <td>
+        <div class="product-cell">
+          <img class="product-thumb" src="${img}" onerror="this.src='https://placehold.co/44x44/ede7f6/6c5ce7?text=No'" alt="thumb">
+          <div>
+            <div class="name">${escHtml(p.name)}</div>
+            <div class="sub">${escHtml(p.desc || '暂无描述')}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="amount">${fmtMoney(p.price)}</div>
+        <div class="sub" style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">${hasOldPrice ? `原价 ${fmtMoney(p.oldPrice)}` : '无原价'}</div>
+      </td>
+      <td>${discountText(p)}</td>
+      <td>${tagHtml}</td>
+      <td><span class="badge-tag ${p.enabled ? 'active' : 'disabled'}">${p.enabled ? '上架' : '下架'}</span></td>
+      <td>
+        <div class="actions" data-id="${escHtml(String(p.id || ''))}">
+          <button class="btn btn-secondary btn-xs" data-action="preview"><i class="fas fa-eye"></i></button>
+          <button class="btn btn-success btn-xs" data-action="edit"><i class="fas fa-pen"></i></button>
+          <button class="btn btn-danger btn-xs" data-action="remove"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterProducts(){
+  const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+  const status = document.getElementById('statusFilter').value;
+
+  filteredProducts = myProducts.filter(p => {
+    const text = `${p.name || ''} ${p.desc || ''} ${p.category || ''}`.toLowerCase();
+    const matchKw = !kw || text.includes(kw);
+    const matchStatus = !status || (status === 'enabled' ? p.enabled : !p.enabled);
+    return matchKw && matchStatus;
+  });
+
+  renderTable();
+}
+
+function getOrderStatusBadge(status) {
+  const map = {
+    paid: { text: '待发货', class: 'paid' },
+    shipped: { text: '已发货', class: 'shipped' },
+    completed: { text: '已完成', class: 'completed' },
+    refund: { text: '退款中', class: 'refund' }
+  };
+  const s = map[status] || { text: status || '未知', class: 'pending' };
+  return `<span class="badge-tag ${s.class}">${s.text}</span>`;
+}
+
+function getOrderActions(order) {
+  const actions = [];
+  // 待发货状态：pending 或 paid 都显示发货按钮
+  if (order.status === 'pending' || order.status === 'paid') {
+    actions.push({ action: 'ship', icon: 'fa-truck', text: '发货', class: 'success' });
+  }
+  if (order.status === 'shipped') {
+    actions.push({ action: 'complete', icon: 'fa-check', text: '完成', class: 'primary' });
+  }
+  // 待发货和已发货状态都可以退款
+  if (order.status === 'pending' || order.status === 'paid' || order.status === 'shipped') {
+    actions.push({ action: 'refund', icon: 'fa-rotate-left', text: '退款', class: 'danger' });
+  }
+  return actions;
+}
+
+function renderOrdersTable(){
+  document.getElementById('orderCount').textContent = `${filteredOrders.length} 单`;
+  const tb = document.getElementById('ordersTbody');
+  if (!filteredOrders.length) {
+    tb.innerHTML = '<tr><td colspan="9"><div class="empty-state"><i class="fas fa-receipt"></i><h3>暂无订单</h3><p>当前暂无用户下单数据</p></div></td></tr>';
+    return;
+  }
+
+  tb.innerHTML = filteredOrders.map(o => {
+    const actions = getOrderActions(o);
+    const actionsHtml = actions.length > 0
+      ? actions.map(a => `<button class="btn btn-${a.class} btn-xs" data-order-action="${a.action}"><i class="fas ${a.icon}"></i> ${a.text}</button>`).join('')
+      : '<span style="color:var(--text-muted);font-size:0.72rem;">—</span>';
+
+    return `<tr>
+      <td><code style="font-size:0.78rem;">${escHtml(o.orderId)}</code></td>
+      <td>${escHtml(o.username || '—')}<div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">${escHtml(o.phone || '—')}</div></td>
+      <td style="max-width:280px;line-height:1.5;color:var(--text-muted);">${escHtml(o.itemsSummary || '—')}</td>
+      <td>${Number(o.itemCount || 0)}</td>
+      <td class="amount">${fmtMoney(o.merchantTotal || 0)}</td>
+      <td>${fmtMoney(o.discountAllocated || 0)}</td>
+      <td>${getOrderStatusBadge(o.status)}</td>
+      <td>${fmtTime(o.createdAt)}</td>
+      <td>
+        <div class="actions" data-order-id="${escHtml(o.orderId)}">
+          <button class="btn btn-secondary btn-xs" data-order-action="detail"><i class="fas fa-eye"></i></button>
+          ${actionsHtml}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterOrders(){
+  const kw = document.getElementById('orderSearchInput').value.trim().toLowerCase();
+  const status = document.getElementById('orderStatusFilter').value;
+  const sort = document.getElementById('orderSort').value;
+
+  filteredOrders = myOrders.filter(o => {
+    const text = `${o.orderId || ''} ${o.username || ''} ${o.phone || ''} ${o.itemsSummary || ''}`.toLowerCase();
+    const matchKw = !kw || text.includes(kw);
+    const matchStatus = !status || o.status === status;
+    return matchKw && matchStatus;
+  });
+
+  if (sort === 'money-desc') {
+    filteredOrders.sort((a,b) => Number(b.merchantTotal || 0) - Number(a.merchantTotal || 0));
+  } else if (sort === 'money-asc') {
+    filteredOrders.sort((a,b) => Number(a.merchantTotal || 0) - Number(b.merchantTotal || 0));
+  } else if (sort === 'time-asc') {
+    filteredOrders.sort((a,b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime());
+  } else {
+    filteredOrders.sort((a,b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+  }
+
+  renderOrdersTable();
+}
+
+async function updateOrderStatus(orderId, newStatus) {
+  if (!confirm(`确定将此订单状态更新为"${newStatus === 'shipped' ? '已发货' : newStatus === 'completed' ? '已完成' : '退款处理'}"？`)) return;
+
+  try {
+    const r = await fetch(`${API_BASE}/merchant/orders/${encodeURIComponent(orderId)}/status?username=${encodeURIComponent(currentUser.username)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus })
+    });
+    const d = await r.json();
+    if (!d.success) { alert(d.message || '更新失败'); return; }
+    alert(`订单已${newStatus === 'shipped' ? '发货' : newStatus === 'completed' ? '完成' : '退款处理'}`);
+    await loadOrders();
+    await loadPreviewData();
+  } catch (e) {
+    alert('网络异常，更新失败');
+  }
+}
+
+function showOrderDetail(orderId){
+  const o = myOrders.find(x => String(x.orderId) === String(orderId));
+  if (!o) return;
+
+  openPreviewModal({
+    name: `订单 ${o.orderId}`,
+    desc: o.itemsSummary || '—',
+    category: '订单报表',
+    slot: `${o.itemCount || 0} 件`,
+    price: Number(o.merchantTotal || 0),
+    oldPrice: Number(o.merchantSubtotal || 0),
+    tag: o.status || '订单',
+    discountRate: null,
+    discountStart: fmtTime(o.createdAt),
+    discountEnd: '—',
+    thumb: '',
+    preview: '',
+    enabled: true
+  });
+}
+
+function syncInlinePreview(){
+  const name = fill('name');
+  const desc = fill('desc');
+  const category = fill('category');
+  const slot = fill('slot') || '无';
+  const price = fill('price');
+  const oldPrice = fill('oldPrice');
+  const rate = fill('discountRate');
+  const thumb = fill('thumb');
+
+  document.getElementById('pvName').textContent = name || '—';
+  document.getElementById('pvCate').textContent = `${category || '—'} / ${slot}`;
+  document.getElementById('pvPrice').textContent = price ? `${fmtMoney(price)}${oldPrice ? `（原价 ${fmtMoney(oldPrice)}）` : ''}` : '—';
+  document.getElementById('pvDiscount').textContent = rate ? `${(Number(rate) * 10).toFixed(1)} 折` : '无折扣';
+  document.getElementById('pvDesc').textContent = desc || '—';
+
+  const thumbEl = document.getElementById('thumbPreview');
+  thumbEl.src = normalizeImg(thumb) || 'https://placehold.co/220x220/ede7f6/6c5ce7?text=No+Image';
+}
+
+async function handleImageSelect(type){
+  const fileInput = document.getElementById(type + 'File');
+  const hiddenInput = document.getElementById(type);
+  const file = fileInput.files && fileInput.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    alert('请选择图片文件');
+    fileInput.value = '';
+    return;
+  }
+
+  try {
+    const b64 = await fileToBase64(file);
+    hiddenInput.value = b64;
+    syncInlinePreview();
+  } catch (e) {
+    alert(e.message || '读取图片失败');
+  }
+}
+
+function setSubmitting(submitting){
+  const btn = document.getElementById('submitBtn');
+  isSubmitting = submitting;
+  btn.disabled = submitting;
+  btn.innerHTML = submitting
+    ? '<i class="fas fa-spinner fa-spin"></i> 保存中...'
+    : (editingId ? '<i class="fas fa-floppy-disk"></i> 保存修改' : '<i class="fas fa-floppy-disk"></i> 保存并上架');
+}
+
+function validatePayload(payload){
+  if (!payload.name) return '请输入商品名';
+  if (!Number.isFinite(payload.price) || payload.price <= 0) return '现价必须大于 0';
+  if (!payload.thumbBase64 && !payload.thumb) return '请至少上传一张缩略图';
+  if (payload.oldPrice && payload.oldPrice > 0 && payload.oldPrice < payload.price) return '原价不能小于现价';
+
+  if (payload.discountRate != null) {
+    if (!(payload.discountRate > 0 && payload.discountRate < 1)) return '折扣系数需在 0~1 之间';
+    if (!payload.discountStart || !payload.discountEnd) return '填写了折扣系数后，请补全开始/结束时间';
+    const start = new Date(payload.discountStart).getTime();
+    const end = new Date(payload.discountEnd).getTime();
+    if (!(start < end)) return '折扣结束时间必须晚于开始时间';
+  }
+
+  return '';
+}
+
+async function submitProduct(){
+  if (isSubmitting) return;
+
+  const payload = {
+    name: fill('name'),
+    price: Number(fill('price') || 0),
+    oldPrice: Number(fill('oldPrice') || 0),
+    category: fill('category'),
+    slot: fill('slot'),
+    tag: fill('tag'),
+    desc: fill('desc'),
+    discountRate: fill('discountRate') ? Number(fill('discountRate')) : null,
+    discountStart: fill('discountStart') || null,
+    discountEnd: fill('discountEnd') || null,
+    thumbBase64: isBase64Image(fill('thumb')) ? fill('thumb') : null,
+    previewBase64: isBase64Image(fill('preview')) ? fill('preview') : null,
+    thumb: !isBase64Image(fill('thumb')) ? fill('thumb') : '',
+    preview: !isBase64Image(fill('preview')) ? fill('preview') : ''
+  };
+
+  if (!payload.previewBase64 && !payload.preview) {
+    payload.preview = payload.thumb;
+    payload.previewBase64 = payload.thumbBase64;
+  }
+
+  const err = validatePayload(payload);
+  if (err) { alert(err); return; }
+
+  let url = `${API_BASE}/products?username=${encodeURIComponent(currentUser.username)}`;
+  let method = 'POST';
+  if (editingId) {
+    url = `${API_BASE}/products/${editingId}?username=${encodeURIComponent(currentUser.username)}`;
+    method = 'PUT';
+  }
+
+  setSubmitting(true);
+  try {
+    const r = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const d = await r.json();
+    if (!d.success) { alert(d.message || '保存失败'); return; }
+    alert(editingId ? '商品更新成功' : '商品创建成功');
+    resetForm();
+    await loadMine();
+  } catch (e) {
+    alert('网络异常，保存失败，请稍后重试');
+  } finally {
+    setSubmitting(false);
+  }
+}
+
+function editProduct(id){
+  const p = myProducts.find(x => String(x.id) === String(id));
+  if (!p) return;
+
+  editingId = p.id;
+  document.getElementById('formModeText').textContent = '编辑模式';
+
+  document.getElementById('name').value = p.name || '';
+  document.getElementById('desc').value = p.desc || '';
+  document.getElementById('price').value = p.basePrice || p.price || '';
+  document.getElementById('oldPrice').value = p.oldPrice || '';
+  document.getElementById('category').value = p.category || 'toy';
+  document.getElementById('slot').value = p.slot || '';
+  document.getElementById('tag').value = p.tag || '';
+  document.getElementById('discountRate').value = p.discountRate || '';
+  document.getElementById('discountStart').value = p.discountStart ? p.discountStart.slice(0,16) : '';
+  document.getElementById('discountEnd').value = p.discountEnd ? p.discountEnd.slice(0,16) : '';
+  document.getElementById('thumb').value = p.thumb || '';
+  document.getElementById('preview').value = p.preview || '';
+  document.getElementById('thumbFile').value = '';
+  document.getElementById('previewFile').value = '';
+
+  setSubmitting(false);
+  syncInlinePreview();
+}
+
+async function removeProduct(id){
+  if (!confirm('确定删除该商品？')) return;
+  const r = await fetch(`${API_BASE}/products/${id}?username=${encodeURIComponent(currentUser.username)}`, { method:'DELETE' });
+  const d = await r.json();
+  if (!d.success) { alert(d.message || '删除失败'); return; }
+  await loadMine();
+}
+
+function resetForm(){
+  editingId = null;
+  document.getElementById('formModeText').textContent = '新增模式';
+  ['name','desc','price','oldPrice','discountRate','discountStart','discountEnd','thumb','preview'].forEach(id => document.getElementById(id).value = '');
+  ['thumbFile','previewFile'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('category').value = 'hat';
+  document.getElementById('slot').value = '';
+  document.getElementById('tag').value = '';
+  setSubmitting(false);
+  syncInlinePreview();
+}
+
+function previewCurrentForm(){
+  openPreviewModal({
+    name: fill('name') || '未命名商品',
+    desc: fill('desc') || '暂无描述',
+    category: fill('category') || '—',
+    slot: fill('slot') || '无',
+    price: Number(fill('price') || 0),
+    oldPrice: Number(fill('oldPrice') || 0),
+    tag: fill('tag') || '无',
+    discountRate: fill('discountRate') ? Number(fill('discountRate')) : null,
+    discountStart: fill('discountStart') || '—',
+    discountEnd: fill('discountEnd') || '—',
+    thumb: fill('thumb'),
+    preview: fill('preview') || fill('thumb'),
+    enabled: true
+  });
+}
+
+function previewProductById(id){
+  const p = myProducts.find(x => String(x.id) === String(id));
+  if (!p) return;
+  openPreviewModal(p);
+}
+
+function openPreviewModal(product){
+  const thumb = normalizeImg(product.thumb) || 'https://placehold.co/240x220/ede7f6/6c5ce7?text=No+Thumb';
+  const preview = normalizeImg(product.preview) || thumb;
+  document.getElementById('previewModalThumb').src = thumb;
+  document.getElementById('previewModalPreview').src = preview;
+
+  document.getElementById('previewMeta').innerHTML = `
+    <div class="meta-item"><div class="k">商品名称</div><div class="v">${escHtml(product.name)}</div></div>
+    <div class="meta-item"><div class="k">状态</div><div class="v">${product.enabled ? '上架' : '下架'}</div></div>
+    <div class="meta-item"><div class="k">价格</div><div class="v">${fmtMoney(product.price)}${product.oldPrice ? ` / 原价 ${fmtMoney(product.oldPrice)}` : ''}</div></div>
+    <div class="meta-item"><div class="k">折扣</div><div class="v">${product.discountRate ? `${(product.discountRate * 10).toFixed(1)} 折` : '无'}</div></div>
+    <div class="meta-item"><div class="k">分类 / 槽位</div><div class="v">${escHtml(product.category || '—')} / ${escHtml(product.slot || '无')}</div></div>
+    <div class="meta-item"><div class="k">标签</div><div class="v">${escHtml(product.tag || '无')}</div></div>
+    <div class="meta-item"><div class="k">折扣开始</div><div class="v">${escHtml(product.discountStart || '—')}</div></div>
+    <div class="meta-item"><div class="k">折扣结束</div><div class="v">${escHtml(product.discountEnd || '—')}</div></div>
+    <div class="meta-item" style="grid-column:1 / -1;"><div class="k">商品描述</div><div class="v">${escHtml(product.desc || '暂无描述')}</div></div>
+  `;
+
+  document.getElementById('previewModal').classList.add('active');
+}
+
+function closePreviewModal(){
+  document.getElementById('previewModal').classList.remove('active');
+}
+
+async function loadMine(){
+  const r = await fetch(`${API_BASE}/merchant/products?username=${encodeURIComponent(currentUser.username)}`);
+  const d = await r.json();
+  if (!d.success) {
+    document.getElementById('merchantInfo').textContent = d.message || '加载失败';
+    myProducts = [];
+    filteredProducts = [];
+    renderStats();
+    renderTable();
+    return;
+  }
+
+  myMerchant = d.merchant;
+  myProducts = d.products || [];
+  filteredProducts = [...myProducts];
+
+  const name = myMerchant?.shopName || currentUser.username;
+  document.getElementById('merchantInfo').textContent = `店铺：${name}`;
+  document.getElementById('adminName').textContent = name;
+  document.getElementById('adminAvatar').textContent = (name || 'M').substring(0,1).toUpperCase();
+
+  renderStats();
+  filterProducts();
+}
+
+async function loadOrders(){
+  const r = await fetch(`${API_BASE}/merchant/orders?username=${encodeURIComponent(currentUser.username)}`);
+  const d = await r.json();
+  if (!d.success) {
+    myOrders = [];
+    filteredOrders = [];
+    renderOrderStats();
+    renderOrdersTable();
+    return;
+  }
+
+  myOrders = d.orders || [];
+  filteredOrders = [...myOrders];
+  renderOrderStats();
+  filterOrders();
+}
+
+let previewData = null;
+
+async function loadPreviewData() {
+  try {
+    const r = await fetch(`${API_BASE}/merchant/preview?username=${encodeURIComponent(currentUser.username)}`);
+    const d = await r.json();
+    if (d.success) {
+      previewData = d;
+    } else {
+      previewData = generateLocalPreviewData();
+    }
+  } catch (e) {
+    previewData = generateLocalPreviewData();
+  }
+}
+
+function generateLocalPreviewData() {
+  const statusCounts = { paid: 0, shipped: 0, completed: 0, refund: 0 };
+  myOrders.forEach(o => {
+    const s = o.status || 'paid';
+    if (statusCounts[s] !== undefined) statusCounts[s]++;
+  });
+
+  const dailyData = {};
+  const now = new Date();
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    dailyData[key] = { date: key, count: 0, amount: 0 };
+  }
+  myOrders.forEach(o => {
+    if (o.createdAt) {
+      const key = new Date(o.createdAt).toISOString().slice(0, 10);
+      if (dailyData[key]) {
+        dailyData[key].count++;
+        dailyData[key].amount += Number(o.merchantTotal || 0);
+      }
+    }
+  });
+
+  const productSales = {};
+  myOrders.forEach(o => {
+    const items = o.items || [];
+    items.forEach(item => {
+      const name = item.name || '未知商品';
+      if (!productSales[name]) {
+        productSales[name] = { name, qty: 0, amount: 0 };
+      }
+      productSales[name].qty += Number(item.quantity || 0);
+      productSales[name].amount += Number(item.merchantAmount || 0);
+    });
+  });
+
+  return {
+    statusDistribution: [
+      { name: '待发货', value: statusCounts.paid },
+      { name: '已发货', value: statusCounts.shipped },
+      { name: '已完成', value: statusCounts.completed },
+      { name: '退款中', value: statusCounts.refund }
+    ],
+    dailyOrders: Object.values(dailyData),
+    topProducts: Object.values(productSales).sort((a, b) => b.amount - a.amount),
+    totalRevenue: myOrders.filter(o => o.status === 'completed').reduce((sum, o) => sum + Number(o.merchantTotal || 0), 0),
+    totalOrders: myOrders.length,
+    completedOrders: statusCounts.completed,
+    avgOrderValue: myOrders.length > 0 ? myOrders.reduce((sum, o) => sum + Number(o.merchantTotal || 0), 0) / myOrders.length : 0
+  };
+}
+
+function renderPreviewAnalysis() {
+  if (!previewData) {
+    loadPreviewData().then(() => renderPreviewAnalysis());
+    return;
+  }
+
+  const container = document.getElementById('chartOrderStatus');
+  if (!container || container.offsetWidth === 0) {
+    previewChartsPending = true;
+    setTimeout(renderPreviewAnalysis, 300);
+    return;
+  }
+
+  const totalAmount = previewData.totalRevenue || 0;
+  const avgValue = previewData.avgOrderValue || 0;
+
+  document.getElementById('analysisSummary').innerHTML = `
+    <div class="analysis-item">
+      <div class="label">总收入</div>
+      <div class="value" style="color:var(--success);">${fmtMoney(totalAmount)}</div>
+      <div class="trend">已完成订单收入</div>
+    </div>
+    <div class="analysis-item">
+      <div class="label">总订单数</div>
+      <div class="value">${previewData.totalOrders || 0}</div>
+      <div class="trend">累计成交订单</div>
+    </div>
+    <div class="analysis-item">
+      <div class="label">已完成订单</div>
+      <div class="value" style="color:var(--primary);">${previewData.completedOrders || 0}</div>
+      <div class="trend">订单完成率 ${previewData.totalOrders > 0 ? ((previewData.completedOrders / previewData.totalOrders) * 100).toFixed(1) : 0}%</div>
+    </div>
+    <div class="analysis-item">
+      <div class="label">客单价</div>
+      <div class="value">${fmtMoney(avgValue)}</div>
+      <div class="trend">每单平均金额</div>
+    </div>
+    <div class="analysis-item">
+      <div class="label">待发货订单</div>
+      <div class="value" style="color:#0984e3;">${previewData.statusDistribution?.[0]?.value || 0}</div>
+      <div class="trend">待处理订单</div>
+    </div>
+    <div class="analysis-item">
+      <div class="label">退款订单</div>
+      <div class="value" style="color:var(--danger);">${previewData.statusDistribution?.[3]?.value || 0}</div>
+      <div class="trend">需关注退款</div>
+    </div>
+  `;
+
+  renderOrderStatusChart();
+  renderDailyOrdersChart();
+  renderProductSalesChart();
+  renderRevenueChart();
+  renderProductSalesTable();
+  renderOrderDetailTable();
+}
+
+function renderOrderStatusChart() {
+  const container = document.getElementById('chartOrderStatus');
+  if (!container) return;
+
+  if (chartOrderStatus) chartOrderStatus.dispose();
+  chartOrderStatus = echarts.init(container);
+
+  const hasData = previewData?.statusDistribution?.some(s => s.value > 0);
+  const data = hasData ? previewData.statusDistribution : [{ name: '暂无数据', value: 1 }];
+
+  const option = {
+    tooltip: { trigger: 'item', formatter: '{b}: {c}单 ({d}%)' },
+    legend: { bottom: 0, textStyle: { fontSize: 12 } },
+    series: [{
+      type: 'pie',
+      radius: ['40%', '70%'],
+      avoidLabelOverlap: false,
+      itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
+      label: { show: false },
+      emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
+      data: data.map((s, i) => ({
+        value: s.value,
+        name: s.name,
+        itemStyle: { color: ['#a29bfe', '#0984e3', '#00b894', '#e17055'][i] || '#6c5ce7' }
+      }))
+    }]
+  };
+
+  chartOrderStatus.setOption(option);
+  chartOrderStatus.resize();
+}
+
+function renderDailyOrdersChart() {
+  const container = document.getElementById('chartDailyOrders');
+  if (!container) return;
+
+  if (chartDailyOrders) chartDailyOrders.dispose();
+  chartDailyOrders = echarts.init(container);
+
+  const hasData = previewData?.dailyOrders?.length > 0;
+  const dates = hasData ? previewData.dailyOrders.map(d => d.date.slice(5)) : ['暂无数据'];
+  const counts = hasData ? previewData.dailyOrders.map(d => d.count) : [0];
+
+  const option = {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: '3%', right: '4%', bottom: '12%', top: '8%', containLabel: true },
+    xAxis: { type: 'category', data: dates, axisLabel: { fontSize: 10, rotate: 45 } },
+    yAxis: { type: 'value', axisLabel: { fontSize: 11 } },
+    series: [{
+      name: '订单数',
+      type: 'bar',
+      data: counts,
+      itemStyle: { color: '#6c5ce7', borderRadius: [4, 4, 0, 0] }
+    }]
+  };
+
+  chartDailyOrders.setOption(option);
+  chartDailyOrders.resize();
+}
+
+function renderProductSalesChart() {
+  const container = document.getElementById('chartProductSales');
+  if (!container) return;
+
+  if (chartProductSales) chartProductSales.dispose();
+  chartProductSales = echarts.init(container);
+
+  const hasData = previewData?.topProducts?.length > 0;
+  const products = hasData ? previewData.topProducts.slice(0, 8) : [{ name: '暂无数据', qty: 0 }];
+
+  const option = {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: '3%', right: '4%', bottom: '3%', top: '3%', containLabel: true },
+    xAxis: { type: 'value' },
+    yAxis: { type: 'category', data: products.map(p => p.name).reverse(), axisLabel: { fontSize: 11, width: 80, overflow: 'truncate' } },
+    series: [{
+      name: '销量',
+      type: 'bar',
+      data: products.map(p => p.qty).reverse(),
+      itemStyle: { color: '#6c5ce7', borderRadius: [0, 4, 4, 0] }
+    }]
+  };
+
+  chartProductSales.setOption(option);
+  chartProductSales.resize();
+}
+
+function renderRevenueChart() {
+  const container = document.getElementById('chartRevenue');
+  if (!container) return;
+
+  if (chartRevenue) chartRevenue.dispose();
+  chartRevenue = echarts.init(container);
+
+  const hasData = previewData?.dailyOrders?.length > 0;
+  const dates = hasData ? previewData.dailyOrders.map(d => d.date.slice(5)) : ['暂无数据'];
+  const amounts = hasData ? previewData.dailyOrders.map(d => d.amount) : [0];
+
+  let cumulative = 0;
+  const cumulativeData = amounts.map(a => cumulative += a);
+
+  const option = {
+    tooltip: { trigger: 'axis', formatter: '{b}<br/>日收入: {c}<br/>累计: {c1}' },
+    grid: { left: '3%', right: '4%', bottom: '12%', top: '8%', containLabel: true },
+    xAxis: { type: 'category', data: dates, axisLabel: { fontSize: 10, rotate: 45 } },
+    yAxis: { type: 'value', axisLabel: { fontSize: 11, formatter: '¥{value}' } },
+    series: [
+      { name: '日收入', type: 'bar', data: amounts, itemStyle: { color: '#00cec9', borderRadius: [4, 4, 0, 0] } },
+      { name: '累计收入', type: 'line', data: cumulativeData, smooth: true, itemStyle: { color: '#e17055' } }
+    ]
+  };
+
+  chartRevenue.setOption(option);
+  chartRevenue.resize();
+}
+
+function renderProductSalesTable() {
+  const tb = document.getElementById('productSalesTbody');
+  if (!previewData?.topProducts?.length) {
+    tb.innerHTML = '<tr><td colspan="5"><div class="empty-state"><i class="fas fa-boxes-stacked"></i><h3>暂无销售数据</h3></div></td></tr>';
+    document.getElementById('productSalesCount').textContent = '0 条';
+    return;
+  }
+
+  const totalAmount = previewData.topProducts.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+  document.getElementById('productSalesCount').textContent = `${previewData.topProducts.length} 条`;
+  tb.innerHTML = previewData.topProducts.map(p => {
+    const amount = Number(p.amount || 0);
+    const pct = totalAmount > 0 ? ((amount / totalAmount) * 100).toFixed(1) : 0;
+    return `<tr>
+      <td><div class="name">${escHtml(p.name)}</div></td>
+      <td>${p.qty || 0} 件</td>
+      <td class="amount">${fmtMoney(amount)}</td>
+      <td>${p.qty > 0 ? fmtMoney(amount / p.qty) : '—'}</td>
+      <td>${pct}%</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderOrderDetailTable() {
+  const tb = document.getElementById('orderDetailTbody');
+  const statusFilter = document.getElementById('detailStatusFilter')?.value || '';
+
+  const filtered = statusFilter
+    ? myOrders.filter(o => o.status === statusFilter)
+    : myOrders;
+
+  if (!filtered.length) {
+    tb.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-receipt"></i><h3>暂无订单数据</h3></div></td></tr>';
+    document.getElementById('orderDetailCount').textContent = '0 单';
+    return;
+  }
+
+  document.getElementById('orderDetailCount').textContent = `${filtered.length} 单`;
+  tb.innerHTML = filtered.map(o => `<tr>
+    <td><code style="font-size:0.78rem;">${escHtml(o.orderId)}</code></td>
+    <td>${escHtml(o.username || '—')}</td>
+    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(o.itemsSummary || '—')}</td>
+    <td class="amount">${fmtMoney(o.merchantTotal || 0)}</td>
+    <td>${getOrderStatusBadge(o.status)}</td>
+    <td>${fmtTime(o.createdAt)}</td>
+    <td>${fmtTime(o.shippedAt)}</td>
+    <td>${fmtTime(o.completedAt)}</td>
+  </tr>`).join('');
+}
+
+async function init(){
+  // 使用 Auth 模块检查登录状态
+  if (!window.Auth || !window.Auth.isLoggedIn()) {
+    alert('请先登录后进入商家页');
+    location.href = 'login.html';
+    return;
+  }
+
+  currentUser = getUser();
+  if (!currentUser || !currentUser.username) {
+    alert('请先登录后进入商家页');
+    location.href = 'login.html';
+    return;
+  }
+
+  updateTopTime();
+  setInterval(updateTopTime, 30000);
+
+  ['name','desc','price','oldPrice','category','slot','tag','discountRate','discountStart','discountEnd'].forEach(id => {
+    document.getElementById(id).addEventListener('input', syncInlinePreview);
+    document.getElementById(id).addEventListener('change', syncInlinePreview);
+  });
+
+  syncInlinePreview();
+  await loadMine();
+  await loadOrders();
+  await loadPreviewData();
+}
+
+window.addEventListener('resize', function() {
+  if (chartOrderStatus) chartOrderStatus.resize();
+  if (chartDailyOrders) chartDailyOrders.resize();
+  if (chartProductSales) chartProductSales.resize();
+  if (chartRevenue) chartRevenue.resize();
+});
+
+document.addEventListener('click', (e) => {
+  const productBtn = e.target.closest('.actions [data-action]');
+  if (productBtn) {
+    const row = productBtn.closest('.actions');
+    const id = row?.dataset.id || '';
+    const action = productBtn.dataset.action;
+    if (action === 'preview') previewProductById(id);
+    if (action === 'edit') editProduct(id);
+    if (action === 'remove') removeProduct(id);
+    return;
+  }
+
+  const orderBtn = e.target.closest('.actions [data-order-action]');
+  if (orderBtn) {
+    const row = orderBtn.closest('.actions');
+    const orderId = row?.dataset.orderId || '';
+    const action = orderBtn.dataset.orderAction;
+    if (action === 'detail') showOrderDetail(orderId);
+    if (action === 'ship') updateOrderStatus(orderId, 'shipped');
+    if (action === 'complete') updateOrderStatus(orderId, 'completed');
+    if (action === 'refund') updateOrderStatus(orderId, 'refund');
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePreviewModal();
+});
+
+init();
+</script>
+</body>
+</html>

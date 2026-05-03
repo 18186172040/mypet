@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>找回密码 | PetDigital</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%233b82f6'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white'%3E🐾%3C/text%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('css/login.css');
+
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --primary-glow: rgba(139, 92, 246, 0.5);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.4);
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            background: #0a0a1a;
+        }
+
+        .bg-container {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+                linear-gradient(180deg, #0a0a1a 0%, #111128 50%, #0a0a1a 100%);
+        }
+
+        .bg-stars { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+        .star {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--d, 3s) ease-in-out infinite;
+            animation-delay: var(--dl, 0s);
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        .floating-elements { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .pet-particle {
+            position: absolute;
+            color: rgba(255,255,255,0.12);
+            animation: float-across 28s linear infinite;
+            filter: blur(1px);
+        }
+        @keyframes float-across {
+            0% { transform: translate(0,0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translate(100vw,-60vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* ===== 主卡片 ===== */
+        .auth-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            padding: 55px 50px;
+            border-radius: 32px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow:
+                0 25px 60px rgba(0,0,0,0.6),
+                0 0 0 1px rgba(255,255,255,0.07),
+                inset 0 1px 0 rgba(255,255,255,0.08);
+            animation: card-rise 0.8s cubic-bezier(0.16,1,0.3,1);
+            position: relative;
+            z-index: 1;
+        }
+        @keyframes card-rise {
+            from { opacity: 0; transform: translateY(40px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ===== 步骤指示器 ===== */
+        .steps-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        .step-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .step-circle {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem; font-weight: 800;
+            border: 2px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.3);
+            transition: all 0.4s ease;
+        }
+        .step-circle.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 0 24px var(--primary-glow);
+        }
+        .step-circle.done {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+            box-shadow: 0 0 20px var(--success-glow);
+        }
+        .step-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.3);
+            white-space: nowrap;
+            transition: color 0.4s;
+        }
+        .step-label.active { color: var(--primary); }
+        .step-label.done { color: var(--success); }
+
+        .step-line {
+            width: 60px; height: 2px;
+            background: rgba(255,255,255,0.1);
+            margin: 0 12px;
+            margin-bottom: 22px;
+            position: relative;
+            overflow: hidden;
+        }
+        .step-line-fill {
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.6s ease;
+        }
+        .step-line.done .step-line-fill { transform: scaleX(1); }
+
+        /* ===== 通用元素 ===== */
+        .back-link {
+            text-decoration: none;
+            color: rgba(255,255,255,0.45);
+            font-weight: 600; font-size: 0.88rem;
+            display: inline-flex; align-items: center; gap: 8px;
+            margin-bottom: 28px;
+            transition: all 0.3s;
+        }
+        .back-link:hover { color: white; transform: translateX(-4px); }
+
+        h2 { font-size: 1.75rem; font-weight: 800; margin-bottom: 10px; color: white; line-height: 1.3; }
+        p.desc { color: rgba(255,255,255,0.42); margin-bottom: 32px; font-size: 0.92rem; line-height: 1.6; }
+
+        .message {
+            padding: 12px 16px; border-radius: 12px;
+            margin-bottom: 18px; font-size: 0.88rem;
+            display: none;
+            animation: slide-in 0.3s ease;
+        }
+        @keyframes slide-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+        .message.error { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+        .message.success { background: rgba(16,185,129,0.12); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.2); }
+
+        /* ===== 表单 ===== */
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block; margin-bottom: 8px;
+            font-weight: 700; font-size: 0.85rem;
+            color: rgba(255,255,255,0.65);
+            letter-spacing: 0.03em;
+        }
+        .input-wrapper { position: relative; }
+        .input-wrapper input {
+            width: 100%; padding: 14px 16px 14px 46px;
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            font-size: 0.98rem;
+            font-family: inherit;
+            background: rgba(255,255,255,0.05);
+            color: white;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .input-wrapper input::placeholder { color: rgba(255,255,255,0.22); }
+        .input-wrapper input:focus {
+            border-color: var(--primary);
+            background: rgba(139,92,246,0.07);
+            box-shadow: 0 0 0 3px rgba(139,92,246,0.12);
+        }
+        .input-icon {
+            position: absolute; left: 16px; top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.25);
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        .input-wrapper input:focus ~ .input-icon { color: var(--primary); }
+
+        /* 验证提示 */
+        .field-status {
+            position: absolute; right: 14px; top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85rem;
+            transition: opacity 0.3s;
+        }
+        .field-status.ok { color: var(--success); }
+        .field-status.bad { color: var(--danger); }
+
+        .toggle-pwd {
+            position: absolute; right: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.3);
+            cursor: pointer; font-size: 0.88rem;
+            transition: color 0.3s;
+            background: none; border: none;
+        }
+        .toggle-pwd:hover { color: rgba(255,255,255,0.6); }
+
+        /* 密码强度 */
+        .strength-meter { display: flex; gap: 5px; margin-top: 8px; }
+        .strength-bar {
+            flex: 1; height: 4px;
+            border-radius: 2px;
+            background: rgba(255,255,255,0.08);
+            transition: background 0.4s;
+        }
+        .strength-bar.on.weak { background: var(--danger); }
+        .strength-bar.on.medium { background: #f59e0b; }
+        .strength-bar.on.strong { background: var(--success); }
+        .strength-text { font-size: 0.72rem; font-weight: 600; margin-top: 5px; text-align: right; transition: color 0.3s; }
+        .strength-text.weak { color: var(--danger); }
+        .strength-text.medium { color: #f59e0b; }
+        .strength-text.strong { color: var(--success); }
+
+        /* 提交按钮 */
+        .submit-btn {
+            width: 100%; padding: 16px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            color: white; border: none; border-radius: 14px;
+            font-size: 1.05rem; font-weight: 800;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 8px;
+            box-shadow: 0 8px 25px rgba(139,92,246,0.35);
+            font-family: inherit;
+            position: relative; overflow: hidden;
+        }
+        .submit-btn::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        .submit-btn:hover::before { transform: translateX(100%); }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(139,92,246,0.5);
+        }
+        .submit-btn:active { transform: scale(0.97); }
+        .submit-btn:disabled {
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.25);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .submit-btn::before { display: none; }
+
+        .switch {
+            margin-top: 26px;
+            text-align: center;
+            font-size: 0.88rem;
+            color: rgba(255,255,255,0.32);
+        }
+        .switch a { color: var(--primary); text-decoration: none; font-weight: 800; transition: color 0.3s; }
+        .switch a:hover { color: #a78bfa; }
+
+        /* 面板切换 */
+        .step-panel { display: none; }
+        .step-panel.active { display: block; animation: panel-in 0.4s ease; }
+        @keyframes panel-in {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ===== 成功状态 ===== */
+        .success-icon {
+            width: 84px; height: 84px;
+            border-radius: 50%;
+            background: rgba(16,185,129,0.12);
+            border: 2px solid var(--success);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 24px;
+            animation: pop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes pop {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.15); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .success-icon i { font-size: 2.2rem; color: var(--success); }
+
+        /* 信息确认卡片 */
+        .info-card {
+            background: rgba(139,92,246,0.08);
+            border: 1px solid rgba(139,92,246,0.2);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+        .info-card .row {
+            display: flex; align-items: center;
+            gap: 10px; padding: 5px 0;
+            font-size: 0.88rem;
+            color: rgba(255,255,255,0.6);
+        }
+        .info-card .row i { color: var(--primary); width: 16px; text-align: center; }
+        .info-card .row span { color: rgba(255,255,255,0.85); font-weight: 600; }
+
+        /* 加载动画 */
+        .spinner {
+            display: inline-block;
+            width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+    <script src="js/config.js"></script>
+</head>
+<body>
+    <div class="bg-container"></div>
+    <div class="bg-stars" id="stars"></div>
+    <div class="floating-elements" id="particles"></div>
+
+    <div class="auth-card">
+        <a href="login.html" class="back-link"><i class="fas fa-arrow-left"></i> 返回登录</a>
+
+        <!-- 步骤条 -->
+        <div class="steps-indicator" id="stepsBar">
+            <div class="step-item">
+                <div class="step-circle active" id="sc1">1</div>
+                <span class="step-label active" id="sl1">身份验证</span>
+            </div>
+            <div class="step-line" id="line1"><div class="step-line-fill"></div></div>
+            <div class="step-item">
+                <div class="step-circle" id="sc2">2</div>
+                <span class="step-label" id="sl2">重置密码</span>
+            </div>
+        </div>
+
+        <!-- ===== 步骤1：验证身份 ===== -->
+        <div class="step-panel active" id="panel1">
+            <h2>验证您的身份</h2>
+            <p class="desc">请填写您注册时填写的用户名、邮箱和手机号，三项信息完全匹配即可重置密码。</p>
+
+            <div id="msg1" class="message"></div>
+
+            <div class="form-group">
+                <label>用户名</label>
+                <div class="input-wrapper">
+                    <input type="text" id="f-username" placeholder="请输入用户名" autocomplete="username">
+                    <i class="fas fa-user input-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>电子邮箱</label>
+                <div class="input-wrapper">
+                    <input type="email" id="f-email" placeholder="name@example.com" autocomplete="email">
+                    <i class="fas fa-envelope input-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>手机号码</label>
+                <div class="input-wrapper">
+                    <input type="tel" id="f-phone" placeholder="请输入手机号" autocomplete="tel">
+                    <i class="fas fa-mobile-alt input-icon"></i>
+                </div>
+            </div>
+
+            <button class="submit-btn" id="btnNext" onclick="goToReset()">
+                下一步：重置密码 <i class="fas fa-arrow-right" style="margin-left:6px;font-size:0.9em;"></i>
+            </button>
+
+            <div class="switch">想起密码了？ <a href="login.html">立即登录</a></div>
+        </div>
+
+        <!-- ===== 步骤2：重置密码 ===== -->
+        <div class="step-panel" id="panel2">
+            <h2>设置新密码</h2>
+            <p class="desc">身份验证通过，请为您的账号设置一个新的密码。</p>
+
+            <div id="msg2" class="message"></div>
+
+            <!-- 验证信息确认 -->
+            <div class="info-card" id="identityCard">
+                <div class="row"><i class="fas fa-user"></i> 用户名：<span id="d-username">—</span></div>
+                <div class="row"><i class="fas fa-envelope"></i> 邮箱：<span id="d-email">—</span></div>
+                <div class="row"><i class="fas fa-mobile-alt"></i> 手机：<span id="d-phone">—</span></div>
+            </div>
+
+            <div class="form-group">
+                <label>新密码</label>
+                <div class="input-wrapper">
+                    <input type="password" id="f-password" placeholder="建议8位以上，包含字母和数字" oninput="checkStrength(this.value)">
+                    <i class="fas fa-lock input-icon"></i>
+                    <button type="button" class="toggle-pwd" onclick="togglePwd('f-password', this)"><i class="fas fa-eye"></i></button>
+                </div>
+                <div class="strength-meter">
+                    <div class="strength-bar" id="sb1"></div>
+                    <div class="strength-bar" id="sb2"></div>
+                    <div class="strength-bar" id="sb3"></div>
+                </div>
+                <div class="strength-text" id="strengthText"></div>
+            </div>
+
+            <div class="form-group">
+                <label>确认新密码</label>
+                <div class="input-wrapper">
+                    <input type="password" id="f-confirm" placeholder="再输入一次新密码" oninput="checkMatch()">
+                    <i class="fas fa-lock input-icon"></i>
+                    <button type="button" class="toggle-pwd" onclick="togglePwd('f-confirm', this)"><i class="fas fa-eye"></i></button>
+                </div>
+                <div id="matchHint" style="font-size:0.75rem;margin-top:5px;text-align:right;opacity:0;transition:opacity 0.3s;"></div>
+            </div>
+
+            <button class="submit-btn" id="btnReset" onclick="submitReset()">
+                <i class="fas fa-key"></i> 确认重置密码
+            </button>
+
+            <div class="switch">
+                <a href="javascript:void(0)" onclick="resetStep()">
+                    <i class="fas fa-undo" style="font-size:0.8em;"></i> 信息有误，重新验证
+                </a>
+            </div>
+        </div>
+
+        <!-- ===== 成功页面 ===== -->
+        <div class="step-panel" id="panel3">
+            <div class="success-icon"><i class="fas fa-check"></i></div>
+            <h2 style="text-align:center;">密码重置成功！</h2>
+            <p class="desc" style="text-align:center;">您的密码已成功更新，请使用新密码登录您的账号。</p>
+            <a href="login.html" class="submit-btn" style="display:block;text-align:center;text-decoration:none;">
+                <i class="fas fa-sign-in-alt"></i> 前往登录
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // ===== 全局状态 =====
+        const creds = { username: '', email: '', phone: '' };
+
+        // ===== 背景装饰 =====
+        (function initStars() {
+            const c = document.getElementById('stars');
+            for (let i = 0; i < 80; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--dl:${Math.random()*3}s;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;`;
+                c.appendChild(s);
+            }
+        })();
+
+        (function initParticles() {
+            const c = document.getElementById('particles');
+            const ics = ['fa-paw','fa-heart','fa-key','fa-shield-halved','fa-lock'];
+            function mk() {
+                const p = document.createElement('i');
+                p.className = `fas ${ics[Math.floor(Math.random()*ics.length)]} pet-particle`;
+                p.style.cssText = `left:-60px;top:${Math.random()*110}vh;font-size:${Math.random()*16+18}px;animation-duration:${Math.random()*12+18}s;opacity:${Math.random()*0.25};`;
+                c.appendChild(p);
+                setTimeout(() => p.remove(), 30000);
+            }
+            setInterval(mk, 3000);
+            for (let i = 0; i < 5; i++) mk();
+        })();
+
+        // ===== API =====
+        // 统一 API 端口配置（所有 HTML 共享此值）
+        const API = (function() {
+            if (window.API_BASE_URL) return window.API_BASE_URL;
+            if (['localhost','127.0.0.1','[::1]'].includes(location.hostname))
+                return `http://localhost:${window.API_PORT}/api`;
+            return location.protocol + '//' + location.host + '/api';
+        })();
+
+        // ===== 消息 =====
+        function msg(id, text, type) {
+            const b = document.getElementById(id);
+            b.textContent = text; b.className = `message ${type}`; b.style.display = 'block';
+        }
+
+        // ===== 步骤切换 =====
+        function goStep(n) {
+            for (let i = 1; i <= 2; i++) {
+                document.getElementById(`panel${i}`).classList.remove('active');
+                document.getElementById(`sc${i}`).classList.remove('active','done');
+                document.getElementById(`sl${i}`).classList.remove('active','done');
+                if (i < 2) {
+                    const l = document.getElementById(`line${i}`);
+                    l.classList.remove('done');
+                    l.querySelector('.step-line-fill').style.transform = 'scaleX(0)';
+                }
+            }
+            if (n <= 2) {
+                document.getElementById(`panel${n}`).classList.add('active');
+                for (let i = 1; i < n; i++) {
+                    document.getElementById(`sc${i}`).classList.add('done');
+                    document.getElementById(`sc${i}`).innerHTML = '<i class="fas fa-check" style="font-size:0.7rem"></i>';
+                    document.getElementById(`sl${i}`).classList.add('done');
+                    document.getElementById(`line${i}`).classList.add('done');
+                    document.getElementById(`line${i}`).querySelector('.step-line-fill').style.transform = 'scaleX(1)';
+                }
+                document.getElementById(`sc${n}`).classList.add('active');
+                document.getElementById(`sl${n}`).classList.add('active');
+            } else {
+                // 成功页隐藏步骤条
+                document.getElementById('stepsBar').style.display = 'none';
+                document.getElementById('panel3').classList.add('active');
+            }
+        }
+
+        // ===== 验证 → 进入重置 ======
+        async function goToReset() {
+            const username = document.getElementById('f-username').value.trim();
+            const email    = document.getElementById('f-email').value.trim();
+            const phone    = document.getElementById('f-phone').value.trim();
+
+            if (!username) { msg('msg1','请输入用户名','error'); return; }
+            if (!email)    { msg('msg1','请输入邮箱地址','error'); return; }
+            if (!phone)    { msg('msg1','请输入手机号码','error'); return; }
+
+            const btn = document.getElementById('btnNext');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> 验证中...';
+
+            try {
+                // 先用 /api/lost-password 预验证（不重置，只检查三要素）
+                // 后端目前只做一个接口，所以前端先展示确认信息
+                // 实际提交在 submitReset 中统一完成
+                creds.username = username;
+                creds.email    = email;
+                creds.phone    = phone;
+
+                // 填充确认卡
+                document.getElementById('d-username').textContent = username;
+                document.getElementById('d-email').textContent    = email;
+                document.getElementById('d-phone').textContent    = phone;
+
+                goStep(2);
+                document.getElementById('f-password').focus();
+            } catch(e) {
+                msg('msg1','网络错误，请重试','error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '下一步：重置密码 <i class="fas fa-arrow-right" style="margin-left:6px;font-size:0.9em;"></i>';
+            }
+        }
+
+        // ===== 重置失败回到步骤1 =====
+        function resetStep() {
+            document.getElementById('f-password').value = '';
+            document.getElementById('f-confirm').value   = '';
+            checkStrength('');
+            checkMatch();
+            goStep(1);
+        }
+
+        // ===== 密码强度 =====
+        function checkStrength(pwd) {
+            let s = 0;
+            if (pwd.length >= 6) s++;
+            if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) s++;
+            if (/\d/.test(pwd)) s++;
+            if (/[!@#$%^&*(),.?":{}|<>]/.test(pwd) && pwd.length >= 8) s++;
+
+            const texts  = ['', '太弱', '较弱', '中等', '较强'];
+            const cls    = ['', 'weak', 'weak', 'medium', 'strong'];
+            const bars   = ['sb1','sb2','sb3'];
+
+            bars.forEach((id, i) => {
+                const b = document.getElementById(id);
+                b.classList.remove('on','weak','medium','strong');
+                if (i < s) b.classList.add('on', cls[s]);
+            });
+            const t = document.getElementById('strengthText');
+            t.textContent = texts[s];
+            t.className = `strength-text ${cls[s]}`;
+
+            checkMatch();
+        }
+
+        // ===== 确认密码一致性 =====
+        function checkMatch() {
+            const pwd  = document.getElementById('f-password').value;
+            const conf = document.getElementById('f-confirm').value;
+            const hint = document.getElementById('matchHint');
+
+            if (!conf) { hint.style.opacity = '0'; return; }
+            hint.style.opacity = '1';
+
+            if (conf === pwd && pwd.length >= 6) {
+                hint.textContent = '两次密码一致 ✓';
+                hint.style.color = 'var(--success)';
+            } else if (pwd.length < 6) {
+                hint.textContent = '密码长度不足6位';
+                hint.style.color = 'var(--danger)';
+            } else {
+                hint.textContent = '两次密码不一致';
+                hint.style.color = 'var(--danger)';
+            }
+        }
+
+        // ===== 密码可见切换 =====
+        function togglePwd(id, btn) {
+            const input = document.getElementById(id);
+            const icon  = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        // ===== 提交重置 ======
+        async function submitReset() {
+            const password = document.getElementById('f-password').value;
+            const confirm  = document.getElementById('f-confirm').value;
+
+            if (!password) { msg('msg2','请输入新密码','error'); return; }
+            if (password.length < 6) { msg('msg2','密码至少6位','error'); return; }
+            if (password !== confirm) { msg('msg2','两次密码不一致','error'); return; }
+
+            const btn = document.getElementById('btnReset');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> 重置中...';
+
+            try {
+                const res = await fetch(`${API}/lost-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username:    creds.username,
+                        email:       creds.email,
+                        phone:       creds.phone,
+                        newPassword: password
+                    })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    goStep(3); // 成功
+                } else {
+                    msg('msg2', data.message || '验证失败，请检查输入信息', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-key"></i> 确认重置密码';
+                }
+            } catch(e) {
+                msg('msg2','网络连接失败，请检查网络','error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-key"></i> 确认重置密码';
+            }
+        }
+
+    </script>
+    <script src="ai-pet-widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,2703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexPet | AI 创作工坊</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Noto+Serif+SC:wght@300;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* 调色方案：赛博霓虹美学 */
+            --primary-accent: #6c5ce7;
+            --secondary-accent: #a29bfe;
+            --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-dark: #121214;
+            --text-light: #6e6e73;
+            --text-muted: #86868b;
+            --ios-blur: blur(20px) saturate(200%);
+            --bg-gradient-1: rgba(108, 92, 231, 0.08);
+            --bg-gradient-2: rgba(200, 115, 220, 0.12);
+
+            /* 自定义强缓动曲线 */
+            --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+            --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-sharp: cubic-bezier(0.4, 0, 0.2, 1);
+
+            /* 动画时长标准 */
+            --duration-fast: 160ms;
+            --duration-normal: 250ms;
+            --duration-slow: 400ms;
+
+            /* 阴影层级 */
+            --shadow-sm: 0 4px 20px rgba(108, 92, 231, 0.08);
+            --shadow-md: 0 10px 40px rgba(108, 92, 231, 0.12);
+            --shadow-lg: 0 20px 60px rgba(108, 92, 231, 0.18);
+            --shadow-glow: 0 0 40px rgba(108, 92, 231, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-font-smoothing: antialiased; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Serif SC', sans-serif;
+            background-color: #fbfcff;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(at 0% 0%, var(--bg-gradient-1) 0px, transparent 45%),
+                radial-gradient(at 100% 100%, var(--bg-gradient-2) 0px, transparent 45%);
+        }
+
+        /* 背景画布 */
+        #bgCanvas { position: fixed; top: 0; left: 0; z-index: -1; pointer-events: none; opacity: 0.6; }
+
+        /* 滚动进度条 */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #6c5ce7, #a29bfe, #ffabe1);
+            z-index: 9999;
+            transform-origin: left;
+            transform: scaleX(0);
+            transition: transform 0.1s linear;
+            will-change: transform;
+        }
+
+        /* 创作中遮罩层 */
+        .generation-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 26, 46, 0.92);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .generation-overlay.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .generation-content {
+            text-align: center;
+            padding: 60px 80px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 40px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            animation: scaleIn 0.5s var(--ease-out) 0.2s both;
+        }
+        @keyframes scaleIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .generation-loader {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+        .generation-loader::before,
+        .generation-loader::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px solid transparent;
+        }
+        .generation-loader::before {
+            border-top-color: #6c5ce7;
+            animation: spin 1s linear infinite;
+        }
+        .generation-loader::after {
+            border-bottom-color: #a29bfe;
+            animation: spin 1s linear infinite reverse;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .generation-loader .inner-ring {
+            position: absolute;
+            inset: 15px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-left-color: #ffabe1;
+            animation: spin 1.5s linear infinite;
+        }
+
+        .generation-title {
+            font-family: 'Marcellus', serif;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .generation-subtitle {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 30px;
+        }
+
+        .generation-steps {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .generation-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            transition: all 0.3s var(--ease-out);
+        }
+        .generation-step.active {
+            background: rgba(108, 92, 231, 0.3);
+            transform: scale(1.05);
+        }
+
+        .generation-step .step-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .generation-step.active .step-number {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(108, 92, 231, 0.5); }
+            50% { box-shadow: 0 0 0 10px rgba(108, 92, 231, 0); }
+        }
+
+        .generation-step .step-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+            white-space: nowrap;
+        }
+
+        .generation-warning {
+            margin-top: 30px;
+            padding: 15px 25px;
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .generation-warning i {
+            color: #ffc107;
+            font-size: 1.2rem;
+        }
+        .generation-warning span {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* ========================================
+           导航栏 - 与 index.html 风格一致
+        ======================================== */
+        header {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            padding: 12px 30px;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass-bg);
+            backdrop-filter: var(--ios-blur);
+            -webkit-backdrop-filter: var(--ios-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            transition: transform var(--duration-normal) var(--ease-out),
+                        width var(--duration-normal) var(--ease-out),
+                        top var(--duration-normal) var(--ease-out),
+                        border-radius var(--duration-normal) var(--ease-out),
+                        background var(--duration-normal) var(--ease-out);
+            will-change: transform, width, top;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        header.scrolled {
+            top: 0;
+            width: 100%;
+            border-radius: 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            background: rgba(255,255,255,0.85);
+        }
+
+        .logo { 
+            font-size: 1.4rem; 
+            font-weight: 800; 
+            text-decoration: none; 
+            color: #1a1a1a; 
+            letter-spacing: -1.2px; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+        }
+        .logo i { 
+            color: var(--primary-accent); 
+            transition: transform 0.5s var(--ease-spring); 
+        }
+        .logo:hover i { 
+            transform: rotate(20deg) scale(1.2); 
+        }
+        .logo span { 
+            font-family: 'Marcellus', serif; 
+            opacity: 0.5; 
+            font-weight: 300; 
+        }
+
+        nav ul { list-style: none; display: flex; gap: 20px; align-items: center; }
+        nav li a { 
+            text-decoration: none; 
+            font-size: 0.82rem; 
+            color: var(--text-light); 
+            font-weight: 700;
+            padding: 10px 16px;
+            border-radius: 100px;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+        }
+        nav li a::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 20px;
+            height: 3px;
+            background: var(--primary-accent);
+            border-radius: 2px;
+            transition: transform 0.3s var(--ease-out);
+        }
+        nav li a:hover { 
+            color: var(--primary-accent); 
+            background: rgba(108, 92, 231, 0.05);
+            transform: translateY(-2px);
+        }
+        nav li a:hover::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+        nav li a.active {
+            color: var(--primary-accent);
+            background: rgba(108, 92, 231, 0.08);
+        }
+        nav li a.active::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+        nav li a i { 
+            font-size: 0.9rem; 
+            transition: transform 0.3s var(--ease-spring);
+        }
+        nav li a:hover i {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .cta-group { display: flex; align-items: center; gap: 15px; }
+
+        /* 用户状态组件 */
+        .user-identity { display: flex; align-items: center; cursor: pointer; border: none; gap: 12px; }
+        
+        .pet-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important;
+            color: white !important;
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            border-radius: 50px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .pet-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.6s var(--ease-out);
+        }
+        .pet-card:hover::before { left: 100%; }
+        .pet-card:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 40px rgba(108, 92, 231, 0.3);
+            border-color: rgba(108, 92, 231, 0.5);
+        }
+        .pet-card:active {
+            transform: translateY(-1px) scale(0.99);
+        }
+
+        .pet-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+            flex-shrink: 0;
+            overflow: hidden;
+            transition: transform 0.3s var(--ease-spring);
+        }
+        .pet-card:hover .pet-avatar {
+            transform: scale(1.1);
+        }
+        .pet-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .pet-info { display: flex; flex-direction: column; gap: 2px; }
+        .pet-label { font-size: 0.6rem; opacity: 0.5; letter-spacing: 1px; text-transform: uppercase; }
+        .pet-name { font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
+        .pet-badge {
+            font-size: 0.55rem;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .pet-status { font-size: 0.7rem; color: #10b981; display: flex; align-items: center; gap: 4px; }
+        .pet-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #10b981;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.9); }
+        }
+
+        .user-card {
+            background: rgba(0,0,0,0.03) !important;
+            color: var(--text-dark) !important;
+            padding: 8px 20px;
+            font-size: 0.8rem;
+            border-radius: 50px;
+            margin-left: -5px;
+            transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), background 0.3s;
+            border: 1px solid rgba(0,0,0,0.05) !important;
+        }
+        .user-card:hover {
+            background: #fff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        .user-card:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .merchant-entry-btn {
+            height: 36px;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+            box-shadow: 0 2px 8px rgba(0, 184, 148, 0.3);
+            text-decoration: none;
+            padding: 0 14px;
+            gap: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        }
+        .merchant-entry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 184, 148, 0.4);
+        }
+        .merchant-entry-btn:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border: none;
+            border-radius: 50%;
+            color: #e17055;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+        }
+        .logout-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 4px 12px rgba(225, 112, 85, 0.3);
+        }
+        .logout-btn:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        /* 导航容器 */
+        .nav-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* ========================================
+           主页面 Hero 区域
+        ======================================== */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 140px 8% 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 背景装饰光圈 */
+        .hero-bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: float 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .hero-bg-orb-1 {
+            width: 500px;
+            height: 500px;
+            background: rgba(108, 92, 231, 0.3);
+            top: -100px;
+            right: -100px;
+            animation-delay: 0s;
+        }
+        .hero-bg-orb-2 {
+            width: 400px;
+            height: 400px;
+            background: rgba(200, 115, 220, 0.25);
+            bottom: -50px;
+            left: -100px;
+            animation-delay: -7s;
+        }
+        .hero-bg-orb-3 {
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 171, 225, 0.2);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -14s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -30px) scale(1.05); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(20px, 30px) scale(1.02); }
+        }
+
+        /* 标题区域 */
+        .hero-content {
+            text-align: center;
+            max-width: 800px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: rgba(108, 92, 231, 0.08);
+            border: 1px solid rgba(108, 92, 231, 0.15);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary-accent);
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s var(--ease-out) 0.2s forwards;
+        }
+        .hero-badge i { animation: sparkle 2s ease-in-out infinite; }
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(10deg); }
+        }
+
+        .hero-title {
+            font-family: 'Marcellus', serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            letter-spacing: -2px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.7s var(--ease-out) 0.4s forwards;
+        }
+        .hero-title .accent {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 50%, #ffabe1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.7s var(--ease-out) 0.6s forwards;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.7s var(--ease-out) 0.8s forwards;
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 主按钮样式 */
+        .btn-primary {
+            padding: 18px 45px;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.35);
+            text-decoration: none;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(108, 92, 231, 0.45);
+        }
+        .btn-primary:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+        .btn-primary i { transition: transform 0.3s var(--ease-spring); }
+        .btn-primary:hover i { transform: translateX(4px); }
+
+        .btn-secondary {
+            padding: 18px 45px;
+            background: white;
+            color: var(--text-dark);
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), background 0.3s;
+            text-decoration: none;
+        }
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background: #fafafa;
+        }
+        .btn-secondary:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        /* ========================================
+           功能展示卡片区
+        ======================================== */
+        .features-section {
+            padding: 80px 8%;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        .section-header h2 {
+            font-family: 'Marcellus', serif;
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+        .section-header p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--ios-blur);
+            -webkit-backdrop-filter: var(--ios-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out), border-color 0.4s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-accent), #a29bfe);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s var(--ease-out);
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(108, 92, 231, 0.2);
+        }
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        .feature-card:active {
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 1.8rem;
+            transition: transform 0.4s var(--ease-spring);
+        }
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(-5deg);
+        }
+        .feature-icon.purple { background: linear-gradient(135deg, rgba(108,92,231,0.15), rgba(162,155,254,0.15)); color: #6c5ce7; }
+        .feature-icon.pink { background: linear-gradient(135deg, rgba(236,72,153,0.15), rgba(251,146,60,0.15)); color: #ec4899; }
+        .feature-icon.green { background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(59,130,246,0.15)); color: #10b981; }
+        .feature-icon.orange { background: linear-gradient(135deg, rgba(249,115,22,0.15), rgba(245,158,11,0.15)); color: #f97316; }
+        .feature-icon.blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(99,102,241,0.15)); color: #3b82f6; }
+        .feature-icon.red { background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(220,38,38,0.15)); color: #ef4444; }
+
+        .feature-card h3 {
+            font-family: 'Marcellus', serif;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            line-height: 1.7;
+        }
+
+        /* ========================================
+           AI 创作实验室主区域
+        ======================================== */
+        .studio-section {
+            padding: 60px 8% 100px;
+            position: relative;
+        }
+
+        .studio-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        /* 工作室面板 */
+        .studio-panel {
+            background: var(--glass-bg);
+            backdrop-filter: var(--ios-blur);
+            -webkit-backdrop-filter: var(--ios-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 50px 40px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .studio-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+        }
+        .studio-panel-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+        }
+        .studio-panel-title h3 {
+            font-family: 'Marcellus', serif;
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+        }
+        .studio-panel-title span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* 上传区域 */
+        .upload-zone {
+            border: 2px dashed rgba(108, 92, 231, 0.3);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            transition: all 0.4s var(--ease-out);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            background: rgba(108, 92, 231, 0.02);
+        }
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.05), rgba(162, 155, 254, 0.05));
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .upload-zone:hover {
+            border-color: var(--primary-accent);
+            background: rgba(108, 92, 231, 0.05);
+        }
+        .upload-zone:hover::before {
+            opacity: 1;
+        }
+        .upload-zone.dragover {
+            border-color: var(--primary-accent);
+            background: rgba(108, 92, 231, 0.08);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(162,155,254,0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+            color: var(--primary-accent);
+            transition: transform 0.4s var(--ease-spring);
+        }
+        .upload-zone:hover .upload-icon {
+            transform: scale(1.1) translateY(-5px);
+        }
+
+        .upload-zone h4 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        .upload-zone p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* 图片预览 */
+        .image-preview {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            display: none;
+        }
+        .image-preview.active {
+            display: block;
+        }
+        .image-preview img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+        .image-preview-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%);
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+        }
+        .preview-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .preview-action-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .preview-action-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+        }
+        .preview-action-btn.danger:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        /* 风格选择器 */
+        .style-section {
+            margin-top: 30px;
+        }
+        .style-section h4 {
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .style-section h4 i { color: var(--primary-accent); }
+
+        .style-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .style-option {
+            padding: 15px 10px;
+            border: 2px solid rgba(0,0,0,0.06);
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s var(--ease-out);
+            background: white;
+        }
+        .style-option:hover {
+            border-color: var(--primary-accent);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.12);
+        }
+        .style-option.selected {
+            border-color: var(--primary-accent);
+            background: rgba(108, 92, 231, 0.05);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+        }
+        .style-option:active {
+            transform: translateY(-1px);
+        }
+        .style-option i {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .style-option span {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* 提示词输入 */
+        .prompt-section {
+            margin-top: 25px;
+        }
+        .prompt-section label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .prompt-section label i { color: var(--primary-accent); }
+        .prompt-section textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 16px;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            font-family: inherit;
+        }
+        .prompt-section textarea:focus {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+        }
+        .prompt-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* 生成按钮 */
+        .generate-section {
+            margin-top: 30px;
+        }
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.4s var(--ease-out);
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.35);
+        }
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(108, 92, 231, 0.45);
+        }
+        .generate-btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .generate-btn i {
+            transition: transform 0.4s var(--ease-spring);
+        }
+        .generate-btn:hover:not(:disabled) i {
+            transform: rotate(15deg) scale(1.2);
+        }
+
+        /* 加载动画 */
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: bounce 1.4s ease-in-out infinite;
+        }
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ========================================
+           历史作品展示
+        ======================================== */
+        .gallery-panel {
+            background: var(--glass-bg);
+            backdrop-filter: var(--ios-blur);
+            -webkit-backdrop-filter: var(--ios-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 50px 40px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .gallery-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .gallery-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .gallery-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+        }
+        .gallery-title h3 {
+            font-family: 'Marcellus', serif;
+            font-size: 1.5rem;
+        }
+        .gallery-title span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .gallery-stats {
+            display: flex;
+            gap: 20px;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 12px 20px;
+            background: rgba(108, 92, 231, 0.05);
+            border-radius: 12px;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-accent);
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+        }
+        .gallery-item:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: var(--shadow-lg);
+        }
+        .gallery-item:active {
+            transform: translateY(-2px);
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            transition: transform 0.6s var(--ease-out);
+        }
+        .gallery-item:hover img {
+            transform: scale(1.08);
+        }
+        .gallery-item-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 15px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .gallery-item:hover .gallery-item-overlay {
+            opacity: 1;
+        }
+        .gallery-item-title {
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        .gallery-item-meta {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gallery-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 30px;
+            color: var(--text-muted);
+        }
+        .gallery-empty i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+        .gallery-empty h4 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--text-light);
+        }
+        .gallery-empty p {
+            font-size: 0.85rem;
+        }
+
+        /* ========================================
+           入场动画
+        ======================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+        }
+        .reveal-left.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+        }
+        .reveal-right.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* 交错延迟 */
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+        .delay-5 { transition-delay: 0.5s; }
+        .delay-6 { transition-delay: 0.6s; }
+
+        /* ========================================
+           底部
+        ======================================== */
+        footer {
+            padding: 80px 8%;
+            background: #121214;
+            color: white;
+            border-radius: 100px 100px 0 0;
+            margin-top: 60px;
+            text-align: center;
+        }
+        footer h2 {
+            font-family: 'Marcellus';
+            letter-spacing: -2px;
+            margin-bottom: 15px;
+            opacity: 0.8;
+            font-size: 2rem;
+        }
+        footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            opacity: 0.4;
+        }
+        footer a {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            transition: opacity 0.3s;
+        }
+        footer a:hover {
+            opacity: 0.8;
+        }
+
+        /* ========================================
+           响应式
+        ======================================== */
+        @media (max-width: 1024px) {
+            .studio-container {
+                grid-template-columns: 1fr;
+            }
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .hero-title {
+                font-size: 3.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 10px 20px;
+                width: 95%;
+            }
+            header nav ul {
+                display: none;
+            }
+            .hero-section {
+                padding: 120px 5% 60px;
+            }
+            .hero-title {
+                font-size: 2.8rem;
+            }
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .style-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            .studio-panel, .gallery-panel {
+                padding: 30px 25px;
+            }
+            footer {
+                border-radius: 60px 60px 0 0;
+                padding: 60px 5%;
+            }
+            footer h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* 触控设备优化 */
+        @media (hover: none) {
+            .feature-card:hover,
+            .pet-card:hover,
+            .upload-zone:hover,
+            .style-option:hover,
+            .gallery-item:hover {
+                transform: none;
+            }
+            .feature-card:hover::before,
+            .upload-zone:hover::before {
+                transform: scaleX(1);
+                opacity: 1;
+            }
+            .gallery-item-overlay {
+                opacity: 1;
+            }
+        }
+
+        /* 减少动效 */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .reveal, .reveal-left, .reveal-right {
+                opacity: 1;
+                transform: none;
+            }
+            .hero-badge, .hero-title, .hero-subtitle, .hero-actions {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.4s var(--ease-out);
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .modal-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+        .modal-icon.lock { background: rgba(108,92,231,0.1); color: #6c5ce7; }
+        .modal-icon.paw { background: rgba(193,122,94,0.1); color: #C17A5E; }
+        .modal-title h3 { font-size: 1.3rem; margin-bottom: 4px; }
+        .modal-title p { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* 图片查看器 */
+        #imageViewerModal {
+            background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(12px);
+        }
+        #imageViewerModal .viewer-content {
+            max-width: 90vw;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        #viewerImage {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 16px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+        }
+        #viewerInfo {
+            text-align: center;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        #viewerPrompt {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.9);
+            max-width: 600px;
+            line-height: 1.5;
+        }
+        #viewerMeta {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+        }
+        .viewer-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .viewer-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+        .viewer-btn-download {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+        }
+        .viewer-btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108,92,231,0.4);
+        }
+        .viewer-btn-delete {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        .viewer-btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(231,76,60,0.4);
+        }
+        .viewer-btn-close {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .viewer-btn-close:hover {
+            background: rgba(255,255,255,0.25);
+        }
+        .viewer-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .viewer-close:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.1);
+        }
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+        .modal-actions button, .modal-actions a {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        /* 隐藏类 */
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- 背景画布 -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- 滚动进度条 -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- 创作中遮罩层 -->
+    <div class="generation-overlay" id="generationOverlay">
+        <div class="generation-content">
+            <div class="generation-loader">
+                <div class="inner-ring"></div>
+            </div>
+            <h2 class="generation-title">AI 创作中</h2>
+            <p class="generation-subtitle">正在为您的宠物生成独特的艺术作品...</p>
+            
+            <div class="generation-steps" id="generationSteps">
+                <div class="generation-step" id="step1">
+                    <div class="step-number">1</div>
+                    <span class="step-label">上传图片</span>
+                </div>
+                <div class="generation-step" id="step2">
+                    <div class="step-number">2</div>
+                    <span class="step-label">AI 生成</span>
+                </div>
+                <div class="generation-step" id="step3">
+                    <div class="step-number">3</div>
+                    <span class="step-label">保存作品</span>
+                </div>
+            </div>
+
+            <div class="generation-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>请不要刷新页面或关闭浏览器，创作过程需要一点时间...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导航栏 -->
+    <header id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><i class="fas fa-paw"></i> Nex<span>Pet</span></a>
+            <nav>
+                <ul>
+                    <li><a href="index.html"><i class="fas fa-home"></i> 首页</a></li>
+                    <li><a href="ai-center.html"><i class="fas fa-robot"></i> AI中心</a></li>
+                    <li><a href="modeling.html" class="active"><i class="fas fa-wand-magic-sparkles"></i> AI创作</a></li>
+                    <li><a href="social.html"><i class="fas fa-users"></i> 社交圈</a></li>
+                    <li><a href="Game/monopoly.html"><i class="fas fa-gamepad"></i> 联机游戏</a></li>
+                    <li><a href="mall.html"><i class="fas fa-store"></i> 商城</a></li>
+                    <li><a href="pet.html"><i class="fas fa-heart"></i> 我的宠物</a></li>
+                </ul>
+            </nav>
+            <div class="cta-group" id="userArea">
+                <div id="landingAccess">
+                    <a href="login.html" id="loginBtn" style="color: #1d1d1f; text-decoration: none; font-size:0.85rem; font-weight: 700; margin-right: 25px;">登录</a>
+                    <a href="register.html" class="btn-primary" style="padding: 12px 28px; font-size:0.8rem;">立即加入</a>
+                </div>
+                <div id="userInfo" style="display: none; align-items: center; gap: 8px;">
+                    <div id="petnameDisplay" class="pet-card" onclick="window.location.href='pet.html'" style="cursor: pointer;">
+                        <div class="pet-avatar" id="petAvatar">
+                            <i class="fas fa-paw" style="font-size: 1.2rem;"></i>
+                        </div>
+                        <div class="pet-info">
+                            <div class="pet-label">MY PET</div>
+                            <div class="pet-name">
+                                <span id="petNameDisplay">档案载入中</span>
+                                <span class="pet-badge" id="petBadge" style="display: none;">主</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-card" onclick="window.location.href='user.html'" title="进入个人中心" style="cursor: pointer;">
+                        <div style="width: 28px; height: 28px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-user" style="font-size: 0.9rem;"></i>
+                        </div>
+                        <span id="usernameDisplay" style="font-weight: 700; font-size: 0.85rem;"></span>
+                    </div>
+                    <a href="merchant.html" id="merchantEntry" class="merchant-entry-btn" title="商家后台" style="display: none;">
+                        <i class="fas fa-store"></i>
+                        <span>商家</span>
+                    </a>
+                    <a href="admin.html" id="adminEntry" style="display: none; color: gold; margin-left: 8px;" title="管理后台">
+                        <i class="fas fa-shield-halved" style="font-size: 1.1rem;"></i>
+                    </a>
+                    <button onclick="logout()" class="logout-btn" title="退出登录">
+                        <i class="fas fa-power-off"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero 区域 -->
+    <section class="hero-section">
+        <div class="hero-bg-orb hero-bg-orb-1"></div>
+        <div class="hero-bg-orb hero-bg-orb-2"></div>
+        <div class="hero-bg-orb hero-bg-orb-3"></div>
+        
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-wand-magic-sparkles"></i>
+                AI 图像生成技术
+            </div>
+            <h1 class="hero-title">
+                <span class="accent">AI 创作工坊</span><br>
+                让你的宠物闪耀数字世界
+            </h1>
+            <p class="hero-subtitle">
+                上传宠物照片，AI 将为你生成独一无二的艺术作品。<br>
+                从 Q 版萌宠到赛博朋克，八种风格任你选择。
+            </p>
+            <div class="hero-actions">
+                <button class="btn-primary" onclick="scrollToStudio()">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    开始创作
+                </button>
+                <a href="ai-center.html" class="btn-secondary">
+                    <i class="fas fa-robot"></i>
+                    AI 中心
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 功能展示区 -->
+    <section class="features-section">
+        <div class="section-header reveal">
+            <h2>发现无限创作可能</h2>
+            <p>从日常记录到艺术创作，满足你的所有灵感</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card reveal delay-1">
+                <div class="feature-icon purple">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                </div>
+                <h3>AI 风格生成</h3>
+                <p>7种精选艺术风格，包括 Q 版萌宠、日漫、油画、水彩、像素、黏土和赛博朋克。</p>
+            </div>
+            <div class="feature-card reveal delay-2">
+                <div class="feature-icon pink">
+                    <i class="fas fa-image"></i>
+                </div>
+                <h3>AI 创作</h3>
+                <p>输入提示词生成专属宠物形象，支持自定义风格参数，打造独一无二的赛博伙伴。</p>
+            </div>
+            <div class="feature-card reveal delay-3">
+                <div class="feature-icon green">
+                    <i class="fas fa-images"></i>
+                </div>
+                <h3>AI 相册分析</h3>
+                <p>自动识别宠物情绪、健康状况、行为特征，智能评分让爱宠更受关注。</p>
+            </div>
+            <div class="feature-card reveal delay-4">
+                <div class="feature-icon orange">
+                    <i class="fas fa-share-nodes"></i>
+                </div>
+                <h3>一键分享</h3>
+                <p>作品可分享到社交圈，与其他宠物爱好者交流创作心得。</p>
+            </div>
+            <div class="feature-card reveal delay-5">
+                <div class="feature-icon blue">
+                    <i class="fas fa-bookmark"></i>
+                </div>
+                <h3>作品收藏</h3>
+                <p>所有创作自动保存在相册，随时回顾精彩瞬间。</p>
+            </div>
+            <div class="feature-card reveal delay-6">
+                <div class="feature-icon red">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3>极速生成</h3>
+                <p>基于大模型图像生成技术，几秒钟内完成高质量作品。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI 创作实验室 -->
+    <section class="studio-section" id="studio">
+        <div class="studio-container">
+            <!-- 创作面板 -->
+            <div class="studio-panel reveal-left">
+                <div class="studio-panel-header">
+                    <div class="studio-panel-icon">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div class="studio-panel-title">
+                        <h3>AI 创作实验室</h3>
+                        <span>上传照片，开启创意之旅</span>
+                    </div>
+                </div>
+
+                <!-- 上传区域 -->
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                    </div>
+                    <h4>拖拽或点击上传</h4>
+                    <p>支持 JPG / PNG / WEBP 格式</p>
+                    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileSelect(event)">
+                </div>
+
+                <!-- 图片预览 -->
+                <div class="image-preview" id="imagePreview">
+                    <img id="previewImage" src="" alt="预览">
+                    <div class="image-preview-overlay">
+                        <div class="preview-actions">
+                            <button class="preview-action-btn" onclick="event.stopPropagation(); document.getElementById('fileInput').click()">
+                                <i class="fas fa-arrows-rotate"></i> 更换
+                            </button>
+                            <button class="preview-action-btn danger" onclick="removeImage()">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 风格选择 -->
+                <div class="style-section">
+                    <h4><i class="fas fa-palette"></i> 选择风格</h4>
+                    <div class="style-grid" id="styleSelector">
+                        <div class="style-option selected" data-style="q cute" onclick="selectStyle('q cute', this)">
+                            <i class="fas fa-face-smile" style="color:#a78bfa"></i>
+                            <span>Q版萌宠</span>
+                        </div>
+                        <div class="style-option" data-style="anime" onclick="selectStyle('anime', this)">
+                            <i class="fas fa-star" style="color:#f472b6"></i>
+                            <span>日漫风</span>
+                        </div>
+                        <div class="style-option" data-style="oil painting" onclick="selectStyle('oil painting', this)">
+                            <i class="fas fa-paintbrush" style="color:#fb923c"></i>
+                            <span>油画质感</span>
+                        </div>
+                        <div class="style-option" data-style="watercolor" onclick="selectStyle('watercolor', this)">
+                            <i class="fas fa-droplet" style="color:#38bdf8"></i>
+                            <span>水彩插画</span>
+                        </div>
+                        <div class="style-option" data-style="pixel art" onclick="selectStyle('pixel art', this)">
+                            <i class="fas fa-grid-2" style="color:#4ade80"></i>
+                            <span>像素艺术</span>
+                        </div>
+                        <div class="style-option" data-style="clay style" onclick="selectStyle('clay style', this)">
+                            <i class="fas fa-hard-hat" style="color:#fbbf24"></i>
+                            <span>黏土风格</span>
+                        </div>
+                        <div class="style-option" data-style="cyberpunk" onclick="selectStyle('cyberpunk', this)">
+                            <i class="fas fa-robot" style="color:#818cf8"></i>
+                            <span>赛博朋克</span>
+                        </div>
+                        <div class="style-option" data-style="3d render" onclick="selectStyle('3d render', this)">
+                            <i class="fas fa-cube" style="color:#fb7185"></i>
+                            <span>3D渲染</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 提示词 -->
+                <div class="prompt-section">
+                    <label><i class="fas fa-comment-dots"></i> 自定义提示词（可选）</label>
+                    <textarea id="customPrompt" placeholder="输入你想要生成的图片描述，如：穿着圣诞装的柯基，森林背景，雪花飘落..."></textarea>
+                    <p class="prompt-hint">留空将自动根据宠物信息和风格生成提示词</p>
+                </div>
+
+                <!-- 生成按钮 -->
+                <div class="generate-section">
+                    <button class="generate-btn" id="generateBtn" onclick="startGeneration()">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                        <span>开始创作</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 画廊面板 -->
+            <div class="gallery-panel reveal-right">
+                <div class="gallery-header">
+                    <div class="gallery-title">
+                        <div class="gallery-icon">
+                            <i class="fas fa-images"></i>
+                        </div>
+                        <div>
+                            <h3>我的创作</h3>
+                            <span>AI 生成作品集</span>
+                        </div>
+                    </div>
+                    <div class="gallery-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalImages">0</div>
+                            <div class="stat-label">作品数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalStyles">0</div>
+                            <div class="stat-label">风格数</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-grid" id="galleryGrid">
+                    <div class="gallery-empty">
+                        <i class="fas fa-camera"></i>
+                        <h4>暂无创作作品</h4>
+                        <p>上传宠物照片，AI 将为你生成精美作品</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 登录/宠物档案提示模态框 -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon lock">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div class="modal-title">
+                    <h3>登录后解锁创作</h3>
+                    <p>AI 创作功能需要登录后才能使用</p>
+                </div>
+            </div>
+            <p style="color: var(--text-muted); line-height: 1.7; margin-bottom: 20px;">
+                上传宠物照片，我们将通过 AI 深度学习与图像生成技术，为您的宠物创作独一无二的艺术作品。
+            </p>
+            <div class="modal-actions">
+                <button onclick="closeLoginModal()" class="btn-secondary" style="background: #f5f5f5; border: none;">
+                    稍后再说
+                </button>
+                <a href="login.html" class="btn-primary" style="text-decoration: none;">
+                    <i class="fas fa-sign-in-alt"></i>
+                    立即登录
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="petModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon paw">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div class="modal-title">
+                    <h3>请先创建宠物档案</h3>
+                    <p>完善档案后解锁 AI 创作功能</p>
+                </div>
+            </div>
+            <p style="color: var(--text-muted); line-height: 1.7; margin-bottom: 20px;">
+                上传照片需要先完善宠物档案，这样 AI 才能更准确地识别与分析您的宠物。
+            </p>
+            <div class="modal-actions">
+                <button onclick="closePetModal()" class="btn-secondary" style="background: #f5f5f5; border: none;">
+                    稍后再说
+                </button>
+                <a href="pet.html" class="btn-primary" style="text-decoration: none;">
+                    <i class="fas fa-address-card"></i>
+                    去创建档案
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片查看器 -->
+    <div class="modal-overlay" id="imageViewerModal">
+        <button class="viewer-close" onclick="closeImageViewer()">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="viewer-content">
+            <img id="viewerImage" src="" alt="AI创作">
+            <div id="viewerInfo">
+                <div id="viewerPrompt"></div>
+                <div id="viewerMeta"></div>
+                <div class="viewer-actions">
+                    <button class="viewer-btn viewer-btn-delete" onclick="deleteCurrentImage()">
+                        <i class="fas fa-trash"></i>
+                        删除作品
+                    </button>
+                    <button class="viewer-btn viewer-btn-download" onclick="downloadCurrentImage()">
+                        <i class="fas fa-download"></i>
+                        下载图片
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <footer>
+        <div style="display: flex; justify-content: center; gap: 40px; margin-bottom: 40px; opacity: 0.4;">
+            <a href="#">服务条款</a>
+            <a href="#">隐私政策</a>
+            <a href="#">联系我们</a>
+        </div>
+        <h2>NexPet - 让 AI 伙伴连接世界</h2>
+        <div style="color:#aaa; font-size: 0.6rem; letter-spacing: 5px; text-transform:uppercase;">AI Creation Studio</div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // API 配置
+        const API_BASE = (function() {
+            if (window.API_BASE) return window.API_BASE;
+            if (['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) {
+                return `http://localhost:${window.API_PORT || 3001}/api`;
+            }
+            return window.location.protocol + '//' + window.location.host + '/api';
+        })();
+
+        // 风格预设
+        const STYLE_PRESETS = [
+            { id: 'q cute', name: 'Q版萌宠', icon: 'fa-face-smile' },
+            { id: 'anime', name: '日漫风', icon: 'fa-star' },
+            { id: 'oil painting', name: '油画质感', icon: 'fa-paintbrush' },
+            { id: 'watercolor', name: '水彩插画', icon: 'fa-droplet' },
+            { id: 'pixel art', name: '像素艺术', icon: 'fa-grid-2' },
+            { id: 'clay style', name: '黏土风格', icon: 'fa-hard-hat' },
+            { id: 'cyberpunk', name: '赛博朋克', icon: 'fa-robot' },
+            { id: '3d render', name: '3D渲染', icon: 'fa-cube' }
+        ];
+
+        // 状态
+        let selectedStyle = 'q cute';
+        let uploadedImage = null;
+        let currentPet = null; // 当前宠物信息（优先使用主档案）
+        let generatedImages = [];
+
+        // ==================== 获取当前宠物（优先主档案） ====================
+        function getCurrentPet() {
+            // 优先从 localStorage 读取主档案
+            const primaryPet = localStorage.getItem('petdigital_primary_pet');
+            if (primaryPet) {
+                try {
+                    const petData = JSON.parse(primaryPet);
+                    return {
+                        id: petData.id || petData._id || null,
+                        name: petData.name || '我的宠物',
+                        avatar: petData.avatar || '',
+                        type: petData.type || '',
+                        breed: petData.breed || '',
+                        isPrimary: true
+                    };
+                } catch (e) {}
+            }
+            
+            // 尝试从宠物列表获取第一个
+            const petsData = localStorage.getItem('petdigital_pets');
+            if (petsData) {
+                try {
+                    const pets = JSON.parse(petsData);
+                    if (pets.length > 0) {
+                        const primary = pets.find(p => p.isPrimary) || pets[0];
+                        return {
+                            id: primary.id || primary._id || null,
+                            name: primary.name || '我的宠物',
+                            avatar: primary.avatar || '',
+                            type: primary.type || '',
+                            breed: primary.breed || '',
+                            isPrimary: !!primary.isPrimary
+                        };
+                    }
+                } catch (e) {}
+            }
+            
+            return null;
+        }
+
+        // ==================== 检查是否可以使用创作功能 ====================
+        function canCreateArt() {
+            const pet = getCurrentPet();
+            const token = localStorage.getItem('petdigital_token');
+            return {
+                isLoggedIn: !!token,
+                hasPet: !!pet && !!pet.id,
+                pet: pet
+            };
+        }
+
+        // ==================== 背景画布 ====================
+        const can = document.getElementById('bgCanvas');
+        const ct = can.getContext('2d');
+        let dots = [];
+
+        function resizeCanvas() {
+            can.width = window.innerWidth;
+            can.height = window.innerHeight;
+            dots = [];
+            for(let i = 0; i < 35; i++) {
+                dots.push({ 
+                    x: Math.random() * can.width, 
+                    y: Math.random() * can.height, 
+                    r: Math.random() * 120 + 40, 
+                    color: Math.random() > 0.5 ? 'rgba(108, 92, 231, 0.07)' : 'rgba(200, 115, 220, 0.07)',
+                    vx: Math.random() * 0.4 - 0.2, 
+                    vy: Math.random() * 0.4 - 0.2 
+                });
+            }
+        }
+
+        function drawCanvas() {
+            ct.clearRect(0, 0, can.width, can.height);
+            dots.forEach(d => {
+                const grad = ct.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r);
+                grad.addColorStop(0, d.color);
+                grad.addColorStop(1, 'rgba(255,255,255,0)');
+                ct.fillStyle = grad;
+                ct.beginPath();
+                ct.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                ct.fill();
+                d.x += d.vx; 
+                d.y += d.vy;
+                if(d.x > can.width || d.x < 0) d.vx *= -1;
+                if(d.y > can.height || d.y < 0) d.vy *= -1;
+            });
+            requestAnimationFrame(drawCanvas);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        drawCanvas();
+
+        // ==================== 滚动效果 ====================
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('navbar');
+            const scrollProgress = document.getElementById('scrollProgress');
+
+            if (window.scrollY > 40) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+
+            if (scrollProgress) {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollPercent = (scrollTop / docHeight) * 100;
+                scrollProgress.style.transform = `scaleX(${scrollPercent / 100})`;
+            }
+        });
+
+        // ==================== 入场动画 ====================
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+
+        // ==================== 滚动到工作室 ====================
+        function scrollToStudio() {
+            document.getElementById('studio').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==================== 用户状态 ====================
+        function isUserLoggedIn() {
+            const token = localStorage.getItem('petdigital_token');
+            const userData = localStorage.getItem('petdigital_user');
+            if (token && userData) {
+                try {
+                    const user = JSON.parse(userData);
+                    return { loggedIn: true, user };
+                } catch {
+                    return { loggedIn: true, user: { username: userData } };
+                }
+            }
+            return { loggedIn: false, user: null };
+        }
+
+        async function updateUserStatus() {
+            const { loggedIn, user } = isUserLoggedIn();
+
+            const loginBtn = document.getElementById('loginBtn');
+            const landingAccess = document.getElementById('landingAccess');
+            const userInfo = document.getElementById('userInfo');
+            const usernameDisplay = document.getElementById('usernameDisplay');
+            const adminEntry = document.getElementById('adminEntry');
+            const merchantEntry = document.getElementById('merchantEntry');
+
+            if (loggedIn && user) {
+                window.userName = user.username || '用户';
+                window.isLoggedIn = true;
+
+                if (landingAccess) landingAccess.style.display = 'none';
+                if (userInfo) userInfo.style.display = 'flex';
+                if (usernameDisplay) usernameDisplay.textContent = window.userName;
+
+                // 检查管理员/商家权限
+                let latestUser = user;
+                const token = localStorage.getItem('petdigital_token');
+                if (token) {
+                    try {
+                        const r = await fetch(`${API_BASE}/user`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        const d = await r.json();
+                        if (d.success && d.user) {
+                            latestUser = d.user;
+                            localStorage.setItem('petdigital_user', JSON.stringify(d.user));
+                            window.userName = latestUser.username || '用户';
+                            if (usernameDisplay) usernameDisplay.textContent = window.userName;
+                        }
+                    } catch (_) {}
+                }
+
+                let isAdmin = latestUser.role === 'admin';
+                let isMerchant = false;
+                try {
+                    const mr = await fetch(`${API_BASE}/merchant/products?username=${encodeURIComponent(latestUser.username || '')}`);
+                    const md = await mr.json();
+                    isMerchant = !!md.success;
+                } catch (_) {}
+
+                if (adminEntry) adminEntry.style.display = isAdmin ? 'block' : 'none';
+                if (merchantEntry) merchantEntry.style.display = isMerchant ? 'flex' : 'none';
+            } else {
+                window.isLoggedIn = false;
+                window.userName = '';
+                if (landingAccess) landingAccess.style.display = 'flex';
+                if (userInfo) userInfo.style.display = 'none';
+                if (adminEntry) adminEntry.style.display = 'none';
+                if (merchantEntry) merchantEntry.style.display = 'none';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('petdigital_token');
+            localStorage.removeItem('petdigital_user');
+            localStorage.removeItem('petdigital_primary_pet');
+            window.location.href = 'index.html';
+        }
+
+        // ==================== 宠物信息 ====================
+        function updatePrimaryPetDisplay() {
+            const pet = getCurrentPet();
+            if (!pet) return;
+
+            const petNameDisplay = document.getElementById('petNameDisplay');
+            const petAvatar = document.getElementById('petAvatar');
+            const petBadge = document.getElementById('petBadge');
+
+            if (petNameDisplay) {
+                petNameDisplay.textContent = pet.name || '我的宠物';
+            }
+
+            if (petAvatar) {
+                if (pet.avatar) {
+                    const avatarSrc = pet.avatar.startsWith('images/') ? '/' + pet.avatar : pet.avatar;
+                    petAvatar.innerHTML = `<img src="${avatarSrc}" alt="${pet.name}">`;
+                } else {
+                    petAvatar.innerHTML = `<i class="fas fa-paw" style="font-size: 1.2rem;"></i>`;
+                }
+            }
+
+            if (petBadge) {
+                petBadge.style.display = pet.isPrimary ? 'inline-block' : 'none';
+            }
+        }
+
+        async function loadUserPets() {
+            const { loggedIn } = isUserLoggedIn();
+            if (!loggedIn) return;
+
+            const token = localStorage.getItem('petdigital_token');
+            try {
+                const response = await fetch(`${API_BASE}/pets`, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success && data.pets) {
+                    localStorage.setItem('petdigital_pets', JSON.stringify(data.pets));
+
+                    // 找到主档案并保存到 localStorage
+                    const primaryPet = data.pets.find(p => p.isPrimary) || data.pets[0];
+                    if (primaryPet) {
+                        // 保存主档案信息
+                        localStorage.setItem('petdigital_primary_pet', JSON.stringify({
+                            id: primaryPet.id || primaryPet._id,
+                            name: primaryPet.name,
+                            avatar: primaryPet.avatar || '',
+                            type: primaryPet.type || '',
+                            breed: primaryPet.breed || '',
+                            isPrimary: !!primaryPet.isPrimary
+                        }));
+                    } else {
+                        // 如果没有主档案，设置为第一只宠物
+                        if (data.pets.length > 0) {
+                            localStorage.setItem('petdigital_primary_pet', JSON.stringify({
+                                id: data.pets[0].id || data.pets[0]._id,
+                                name: data.pets[0].name,
+                                avatar: data.pets[0].avatar || '',
+                                type: data.pets[0].type || '',
+                                breed: data.pets[0].breed || '',
+                                isPrimary: true
+                            }));
+                        }
+                    }
+
+                    // 更新导航栏宠物卡片
+                    updatePrimaryPetDisplay();
+                }
+            } catch (error) {
+                console.log('加载宠物列表失败:', error);
+            }
+        }
+
+        // ==================== 文件上传 ====================
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('请上传图片文件');
+                return;
+            }
+
+            const status = canCreateArt();
+            
+            if (!status.isLoggedIn) {
+                document.getElementById('loginModal').classList.add('active');
+                return;
+            }
+
+            if (!status.hasPet) {
+                document.getElementById('petModal').classList.add('active');
+                return;
+            }
+
+            currentPet = status.pet;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImage = e.target.result;
+                document.getElementById('previewImage').src = uploadedImage;
+                document.getElementById('uploadZone').style.display = 'none';
+                document.getElementById('imagePreview').classList.add('active');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage() {
+            uploadedImage = null;
+            currentPet = null;
+            document.getElementById('uploadZone').style.display = 'block';
+            document.getElementById('imagePreview').classList.remove('active');
+            document.getElementById('fileInput').value = '';
+        }
+
+        // ==================== 风格选择 ====================
+        function selectStyle(style, element) {
+            selectedStyle = style;
+            document.querySelectorAll('.style-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+
+        // 更新生成步骤状态
+        function updateGenerationStep(stepNumber) {
+            document.querySelectorAll('.generation-step').forEach((step, index) => {
+                if (index + 1 === stepNumber) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+        }
+
+        // ==================== 生成图片 ====================
+        async function startGeneration() {
+            if (!uploadedImage) {
+                alert('请先上传宠物照片');
+                return;
+            }
+
+            const { loggedIn, user } = isUserLoggedIn();
+            if (!loggedIn || !user) {
+                document.getElementById('loginModal').classList.add('active');
+                return;
+            }
+
+            const status = canCreateArt();
+            
+            if (!status.hasPet) {
+                document.getElementById('petModal').classList.add('active');
+                return;
+            }
+
+            // 使用主档案信息
+            currentPet = status.pet;
+            const petName = currentPet.name;
+
+            const generateBtn = document.getElementById('generateBtn');
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>创作中<span class="loading-dots"><span></span><span></span><span></span></span></span>';
+
+            // 显示创作中遮罩层
+            document.getElementById('generationOverlay').classList.add('active');
+            updateGenerationStep(1);
+
+            const customPrompt = document.getElementById('customPrompt').value.trim();
+            const prompt = customPrompt || generatePrompt(petName, selectedStyle);
+
+            try {
+                // 保存原图（使用 JSON + base64 格式）
+                addLog('正在保存原始图片...', 'info');
+                const uploadResp = await fetch(`${API_BASE}/photo/upload`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('petdigital_token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: user.username,
+                        imageBase64: uploadedImage,
+                        petId: currentPet.id
+                    })
+                });
+                
+                const uploadResponseText = await uploadResp.text();
+                
+                if (!uploadResp.ok) {
+                    throw new Error(uploadResponseText || `HTTP 错误: ${uploadResp.status}`);
+                }
+                
+                let uploadData;
+                try {
+                    uploadData = JSON.parse(uploadResponseText);
+                } catch (e) {
+                    throw new Error(uploadResponseText || '响应格式错误');
+                }
+                
+                if (!uploadData.success) throw new Error(uploadData.message || '上传失败');
+
+                // 更新步骤：上传完成，开始AI生成
+                updateGenerationStep(2);
+
+                // 获取上传后的图片 URL（用于图生图）
+                const imageUrl = uploadData.photo?.url || uploadData.url;
+                if (!imageUrl) throw new Error('未能获取上传图片的URL');
+
+                // 调用 AI 生成（图生图）
+                addLog('正在调用 AI 生成图片...', 'ai');
+                const genResp = await fetch(`${API_BASE}/ai/doubao-generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('petdigital_token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: user.username,
+                        prompt: prompt,
+                        image: imageUrl
+                    })
+                });
+                
+                const responseText = await genResp.text();
+                
+                if (!genResp.ok) {
+                    throw new Error(responseText || `HTTP 错误: ${genResp.status}`);
+                }
+                
+                let genData;
+                try {
+                    genData = JSON.parse(responseText);
+                } catch (e) {
+                    throw new Error(responseText || '响应格式错误');
+                }
+                
+                if (!genData.success) throw new Error(genData.message || '生成失败');
+
+                generatedImages = genData.images;
+                addLog(`生成完成！获得 ${generatedImages.length} 张图片`, 'success');
+
+                // 更新步骤：AI生成完成，开始保存
+                updateGenerationStep(3);
+
+                // 保存生成的图片
+                const saveResp = await fetch(`${API_BASE}/ai/images/save`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('petdigital_token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: user.username,
+                        photoId: uploadData.photoId,
+                        prompt: prompt,
+                        images: generatedImages.map(url => ({ url: url })),
+                        selectedIndex: 0
+                    })
+                });
+
+                // 隐藏创作中遮罩层
+                document.getElementById('generationOverlay').classList.remove('active');
+
+                // 刷新画廊
+                loadGallery();
+                
+                // 重置按钮
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> <span>开始创作</span>';
+
+            } catch (error) {
+                console.error('生成失败:', error);
+                // 隐藏创作中遮罩层
+                document.getElementById('generationOverlay').classList.remove('active');
+                alert('生成失败: ' + error.message);
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> <span>开始创作</span>';
+            }
+        }
+
+        function generatePrompt(petName, style) {
+            if (!petName || petName === '我的宠物' || petName === '档案载入中') {
+                petName = '可爱的宠物';
+            }
+            
+            const qualityTerms = '专业摄影，超高清，8K 分辨率，照片级真实，惊艳美丽，获奖品质，专业灯光设置，完美曝光，清晰对焦，细节丰富，杰作艺术品，画廊品质，博物馆级别，令人屏息的美感';
+            
+            const petTerms = `${petName}，心爱的宠物肖像，快乐的表情，迷人的神情，深情的眼睛，柔软的毛发质感，摇摆的尾巴，嬉戏的姿势，温馨时刻，忠诚伙伴，珍爱的朋友，可爱的生物，珍贵的小动物`;
+            
+            const basePrompt = `${petTerms}, ${qualityTerms}, 完美构图，艺术性取景，专业色彩分级，审美愉悦，情感丰富，引人入胜，令人难忘的肖像`;
+            
+            const stylePrompts = {
+                'q cute': `${basePrompt}, Q 版动漫风格，超级变形比例，可爱的 Q 版角色，水汪汪的大眼睛，圆圆的可爱脸蛋，胖嘟嘟的脸颊，柔和的粉彩色调，柔和渐变，卡哇伊美学，动漫 Q 版艺术，蓬松毛发，梦幻魔法氛围，柔焦效果，温暖微笑，白色背景或柔和云朵背景，可爱的小爪子，小巧鼻子，丰富表情，童真 wonder`,
+                'anime': `${basePrompt}, 日本动漫风格，吉卜力工作室杰作，新海诚电影美学，鲜艳色彩，美丽风景背景，高度细节的富有表现力的眼睛，情感丰富的面部表情，戏剧性电影灯光，浪漫氛围，情感化叙事场景，干净流畅的线条艺术，专业动漫插画，出色的角色设计，动态构图，魔幻现实主义元素`,
+                'oil painting': `${basePrompt}, 经典油画风格，文艺复兴时期纯艺术，丰富的厚涂笔触纹理，伦勃朗式明暗对比，博物馆级杰作，戏剧性光影对比，逼真的纹理笔触，画廊展览艺术品，专业纯艺术，艺术杰作，永恒优雅，古典美，传统艺术技法，油画布纹理`,
+                'watercolor': `${basePrompt}, 精致水彩画，柔和流畅的笔触，温和的色彩渲染，真实的水彩纸纹理，空灵梦幻氛围，柔和温柔的色彩调色板，透明色彩层次，优雅艺术风格，浪漫怀旧情调，精致艺术触感，优雅构图，诗意美学，柔和漫射光，绘画艺术表现`,
+                'pixel art': `${basePrompt}, 复古像素艺术风格，经典 16 位游戏画面，怀旧游戏美学，鲜艳像素色彩，迷人的方块状角色设计，复古电脑艺术风格，8 位复古灵感，经典电子游戏精灵艺术，像素完美细节，复古游戏氛围，怀旧复古感，多彩像素构图，复古数字艺术`,
+                'clay style': `${basePrompt}, 3D 黏土动画风格，皮克斯迪士尼动画灵感，柔和圆润的角色形态，温暖舒适环境光，可爱角色设计，橡皮泥质感，定格动画美学，迷人异想天开风格，可爱俏皮设计，友好角色表情，柔和黏土外观，触觉质感，欢快乐观情绪`,
+                'cyberpunk': `${basePrompt}, 赛博朋克未来主义风格，霓虹城市灯光，未来都市夜景背景，全息数字效果，发光霓虹点缀，高科技数字艺术，科幻氛围，雨淋霓虹街道，暗黑情绪电影灯光，反乌托邦未来主义，赛博科技美学，霓虹色彩调色板，未来角色设计，数字赛博艺术`,
+                '3d render': `${basePrompt}, 超写实 3D 渲染，Octane Render 引擎，虚幻引擎 5 品质，照片级真实纹理，专业工作室灯光设置，超细节渲染，电影级输出，逼真角色渲染，高端 CGI 艺术品，基于物理的渲染，逼真毛发模拟，专业 3D 角色艺术，3A 游戏品质`
+            };
+            return stylePrompts[style] || `${basePrompt}, 数字艺术插画，专业数字艺术作品，当代艺术风格`;
+        }
+
+        function addLog(message, type) {
+            console.log(`[${type}] ${message}`);
+        }
+
+        // ==================== 画廊 ====================
+        async function loadGallery() {
+            const { loggedIn, user } = isUserLoggedIn();
+            if (!loggedIn || !user) return;
+
+            try {
+                const resp = await fetch(`${API_BASE}/ai/images?username=${encodeURIComponent(user.username || '')}`);
+                const data = await resp.json();
+
+                if (data.success && data.images && data.images.length > 0) {
+                    const grid = document.getElementById('galleryGrid');
+                    grid.innerHTML = '';
+
+                    const uniqueStyles = new Set();
+                    data.images.slice(0, 8).forEach(img => {
+                        uniqueStyles.add(img.style || 'default');
+                        
+                        const item = document.createElement('div');
+                        item.className = 'gallery-item';
+                        item.innerHTML = `
+                            <img src="${img.url}" alt="AI创作" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%27200%27 style=%27background:%23f1f5f9%27%3E%3Ctext x=%2750%25%27 y=%2750%25%27 dominant-baseline=%27middle%27 text-anchor=%27middle%27 fill=%27%233b82f6%27 font-family=%27sans-serif%27 font-size=%2712%27%3E图片加载失败%3C/text%3E%3C/svg%3E'">
+                            <div class="gallery-item-overlay">
+                                <div class="gallery-item-title">${img.prompt?.substring(0, 30) || 'AI 创作'}...</div>
+                                <div class="gallery-item-meta">
+                                    <i class="fas fa-palette"></i> ${img.style || '默认风格'}
+                                </div>
+                            </div>
+                        `;
+                        item.onclick = () => openImageViewer(img);
+                        grid.appendChild(item);
+                    });
+
+                    document.getElementById('totalImages').textContent = data.images.length;
+                    document.getElementById('totalStyles').textContent = uniqueStyles.size;
+                }
+            } catch (error) {
+                console.log('加载画廊失败:', error);
+            }
+        }
+
+        // ==================== 图片查看器 ====================
+        let currentImageData = null;
+
+        function openImageViewer(img) {
+            currentImageData = img;
+            document.getElementById('viewerImage').src = img.url;
+            document.getElementById('viewerPrompt').textContent = img.prompt || 'AI 创作';
+            document.getElementById('viewerMeta').textContent = `风格: ${img.style || '默认'} | 生成时间: ${img.createdAt ? new Date(img.createdAt).toLocaleString() : '未知'}`;
+            document.getElementById('imageViewerModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageViewer() {
+            document.getElementById('imageViewerModal').classList.remove('active');
+            document.body.style.overflow = '';
+            currentImageData = null;
+        }
+
+        function downloadCurrentImage() {
+            if (!currentImageData || !currentImageData.url) return;
+
+            const link = document.createElement('a');
+            link.href = currentImageData.url;
+            link.download = `ai-artwork-${Date.now()}.png`;
+            link.target = '_blank';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function deleteCurrentImage() {
+            if (!currentImageData || !currentImageData.id) {
+                alert('无法获取图片信息');
+                return;
+            }
+
+            if (!confirm('确定要删除这个作品吗？此操作不可撤销。')) {
+                return;
+            }
+
+            try {
+                const { user } = isUserLoggedIn();
+                const resp = await fetch(`${API_BASE}/ai/images/${currentImageData.id}?username=${encodeURIComponent(user.username || '')}`, {
+                    method: 'DELETE'
+                });
+                const data = await resp.json();
+
+                if (data.success) {
+                    alert('作品已删除');
+                    closeImageViewer();
+                    // 重新加载画廊
+                    loadGallery();
+                } else {
+                    alert(data.message || '删除失败');
+                }
+            } catch (error) {
+                console.error('删除作品失败:', error);
+                alert('删除失败，请重试');
+            }
+        }
+
+        // ESC 键关闭图片查看器
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const viewer = document.getElementById('imageViewerModal');
+                if (viewer && viewer.classList.contains('active')) {
+                    closeImageViewer();
+                }
+            }
+        });
+
+        // ==================== 模态框 ====================
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+
+        function closePetModal() {
+            document.getElementById('petModal').classList.remove('active');
+        }
+
+        // 点击模态框外部关闭
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        // ==================== 初始化 ====================
+        async function init() {
+            // 立即从 localStorage 更新宠物显示（同步操作）
+            updatePrimaryPetDisplay();
+            
+            // 然后异步检查并更新
+            await updateUserStatus();
+            await loadUserPets();
+            await loadGallery();
+            
+            // 再次更新确保数据同步
+            updatePrimaryPetDisplay();
+        }
+
+        init();
+
+        // 监听宠物变更
+        window.addEventListener('petPrimaryChanged', () => {
+            updatePrimaryPetDisplay();
+            loadUserPets();
+        });
+
+        // 监听 localStorage 变化
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'petdigital_primary_pet') {
+                updatePrimaryPetDisplay();
+            }
+            if (e.key === 'petdigital_token' || e.key === 'petdigital_user') {
+                updateUserStatus();
+                loadUserPets();
+                loadGallery();
+            }
+        });
+        
+        // 监听 pet.html 的宠物更新事件（同标签页）
+        setTimeout(() => {
+            const petFrame = document.querySelector('iframe') || window;
+            if (window.addEventListener) {
+                window.addEventListener('message', (e) => {
+                    if (e.data && e.data.type === 'petUpdated') {
+                        updatePrimaryPetDisplay();
+                        loadUserPets();
+                    }
+                });
+            }
+        }, 1000);
+    </script>
+    <!-- AI 桌宠组件 -->
+    <script src="ai-pet-widget.js"></script>
+</body>
+</html>

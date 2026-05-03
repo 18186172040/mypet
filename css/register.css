@@ -1,0 +1,210 @@
+:root {
+            --primary: #6366f1; /* 稍微活泼一点的靛紫色 */
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --glass-bg: rgba(255, 255, 255, 0.88);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; 
+            background-color: #0b0e14;
+        }
+
+        /* --- 动态宠物背景层 (与登录页呼应) --- */
+        .bg-container {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            /* 使用一张更有“创造感”的宠物背景图 */
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1551717743-49959800b1f6?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat;
+            filter: brightness(0.7) contrast(1.1);
+        }
+
+        /* 浮动的宠物粒子动画 */
+        .floating-elements {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .pet-particle {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.35);
+            animation: float-around 22s linear infinite;
+            filter: blur(0.5px);
+        }
+
+        @keyframes float-around {
+            0% { transform: translate(-10%, 10%) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.5; }
+            85% { opacity: 0.5; }
+            100% { transform: translate(110vw, -110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- 注册卡片 (加宽大屏版) --- */
+        .auth-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 55px 60px;
+            border-radius: 35px;
+            width: 100%;
+            max-width: 550px; 
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            animation: card-slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        @keyframes card-slide-up {
+            from { opacity: 0; transform: translateY(50px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 35px;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+        .back-link:hover { transform: translateX(-6px); }
+
+        h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        p.desc {
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        /* 表单输入框 */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s;
+            outline: none;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 5px var(--primary-glow);
+            background: #fff;
+        }
+
+        /* 注册按钮 */
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 15px;
+            box-shadow: 0 12px 24px var(--primary-glow);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-4px);
+            filter: brightness(1.1);
+            box-shadow: 0 18px 36px var(--primary-glow);
+        }
+
+        .submit-btn:active { transform: scale(0.97); }
+
+        .switch {
+            margin-top: 35px;
+            text-align: center;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .switch a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 800;
+            transition: 0.2s;
+        }
+        .switch a:hover { text-decoration: underline; }
+
+        /* 特色装饰：徽章 */
+        .badge {
+            position: absolute;
+            top: -15px;
+            right: 40px;
+            background: var(--primary);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+                .message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .message.error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .message.success {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        .submit-btn:disabled {
+            background: #94a3b8 !important;
+            cursor: not-allowed !important;
+            transform: none !important;
+        }

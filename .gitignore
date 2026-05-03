@@ -1,0 +1,18 @@
+# 环境配置（包含数据库密码等敏感信息）
+.env
+
+# Node.js 依赖
+node_modules/
+
+# 上传的照片
+uploads/
+
+# 临时文件
+*.log
+npm-debug.log*
+
+# IDE 配置
+.idea/
+.vscode/
+*.swp
+*.swo

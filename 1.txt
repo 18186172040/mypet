@@ -1,0 +1,874 @@
+# NexPet 数字生命社交平台
+
+> **空间识宠 · 数字试衣** — 集宠物档案管理、AI 数字头像、社交动态、虚拟商城与大富翁游戏于一体的数字生命社交平台。
+
+---
+
+## 目录
+
+- [1. 项目简介](#1-项目简介)
+- [2. 技术架构](#2-技术架构)
+- [3. 项目结构](#3-项目结构)
+- [4. 前端模块](#4-前端模块)
+- [5. 后端模块](#5-后端模块)
+- [6. 游戏系统](#6-游戏系统)
+- [7. 数据库设计](#7-数据库设计)
+- [8. API 文档](#8-api-文档)
+- [9. AI 服务集成](#9-ai-服务集成)
+- [10. 部署指南](#10-部署指南)
+- [11. 开发规范](#11-开发规范)
+
+---
+
+## 1. 项目简介
+
+### 1.1 项目概述
+
+NexPet 是一个多功能的数字宠物社交平台，融合了以下核心功能：
+
+| 模块 | 说明 |
+|------|------|
+| **宠物档案** | 宠物的增删改查、头像上传、健康记录 |
+| **AI 数字穿搭** | 用户上传照片，AI 分析后生成个性化数字宠物形象 |
+| **AI 图像生成** | 基于豆包大模型生成宠物虚拟形象与服饰搭配 |
+| **社交动态** | 帖子发布、评论、点赞、关注、收藏、打赏 |
+| **宠物商城** | 虚拟宠物服饰商品浏览、购买、订单管理 |
+| **多人游戏** | 大富翁风格多人实时对战游戏 |
+| **私信系统** | 用户之间一对一即时消息 |
+| **通知系统** | 点赞、评论、关注、订单等实时通知 |
+
+### 1.2 项目目标
+
+- 构建一个具有生命感的数字宠物系统，使宠物能够响应用户交互、维持基础生命状态
+- 实现 AI 驱动的数字头像生成与虚拟穿搭推荐
+- 提供完整的社交互动体系，增强用户粘性与社区活跃度
+- 支持多人实时游戏，拓展平台娱乐维度
+- 保存宠物状态与用户数据，支持后续扩展多宠物、成长系统、AI 对话等
+
+### 1.3 核心特性
+
+1. 多宠物角色管理
+2. 宠物健康档案与记录
+3. AI 照片分析与图像生成
+4. 社交帖子与动态流
+5. 商品展示与订单交易
+6. 大富翁实时多人游戏
+7. WebSocket 实时通信
+8. 本地数据持久化（MySQL + Redis）
+
+---
+
+## 2. 技术架构
+
+### 2.1 技术栈
+
+#### 前端
+- **HTML5 / CSS3** — 页面结构与样式
+- **原生 JavaScript** — 交互逻辑（无 React/Vue 依赖）
+- **Motion.js (GSAP/motion-v)** — 高性能动画效果
+- **Tailwind CSS v4** — 原子化 CSS 框架
+- **Canvas API** — 粒子背景、游戏棋盘等绘制
+- **Socket.io Client** — 实时游戏通信
+- **Font Awesome 6** — 图标库
+
+#### 后端
+- **Node.js** — 服务端运行环境
+- **原生 HTTP 模块** — 无 Express 依赖，轻量路由
+- **MySQL2 (Promise)** — 关系型数据库连接池
+- **Socket.io** — WebSocket 实时通信
+- **Redis** — 可选缓存层（不可用时回退内存）
+- **Multer** — 文件上传处理
+- **node-fetch** — AI API HTTP 调用
+- **uuid** — 唯一 ID 生成
+
+#### AI 服务
+- **DeepSeek API** — 宠物照片 AI 分析、图像描述生成
+- **豆包 (Volcengine)** — AI 图像生成（宠物数字形象）
+
+### 2.2 架构图
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                         客户端 (Browser)                          │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐   │
+│  │ index    │ │ social   │ │ modeling │ │  monopoly.html  │   │
+│  │ .html    │ │ .html    │ │ .html    │ │  (游戏客户端)    │   │
+│  └────┬─────┘ └────┬─────┘ └────┬─────┘ └────────┬─────────┘   │
+│       │            │            │                 │              │
+│       └────────────┴────────────┴─────────────────┘              │
+│                              │                                    │
+│                    HTTP REST API + Socket.io                     │
+└──────────────────────────────┼───────────────────────────────────┘
+                               │
+┌──────────────────────────────┼───────────────────────────────────┐
+│                    Node.js 后端服务 (端口 3001)                     │
+│  ┌─────────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐   │
+│  │  用户系统   │ │  宠物系统 │ │  社交系统 │ │   游戏系统      │   │
+│  │ login/      │ │ pet.js   │ │ social-  │ │ socketService   │   │
+│  │ register/   │ │ photo.js │ │ api.js   │ │ gameEngine      │   │
+│  │ user        │ │          │ │          │ │ roomService      │   │
+│  └─────────────┘ └──────────┘ └──────────┘ └──────────────────┘   │
+│  ┌─────────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐   │
+│  │  商品系统   │ │  订单系统 │ │  AI 服务 │ │   管理后台      │   │
+│  │ products    │ │ order-   │ │ aiService│ │ admin.js        │   │
+│  │             │ │ Manager  │ │          │ │                 │   │
+│  └─────────────┘ └──────────┘ └──────────┘ └──────────────────┘   │
+└──────────────────────────────┼───────────────────────────────────┘
+                               │
+              ┌────────────────┼────────────────┐
+              ▼                ▼                ▼
+        ┌──────────┐   ┌────────────┐   ┌────────────┐
+        │  MySQL   │   │   Redis    │   │ AI 服务商  │
+        │  数据库   │   │  (可选)    │   │ DeepSeek  │
+        │  mypet   │   │            │   │ 豆包 API  │
+        └──────────┘   └────────────┘   └────────────┘
+```
+
+### 2.3 前后端通信机制
+
+```
+前端请求 → 检测环境
+  ├── 本地开发: http://localhost:3001/api/*
+  └── 生产环境: {protocol}://{host}/api/*
+
+认证方式: Bearer Token (JWT)
+实时通信: Socket.io WebSocket
+```
+
+---
+
+## 3. 项目结构
+
+```
+mypet/
+│
+├── index.html                  # 首页 — 宠物档案列表、AI 数字穿搭入口
+├── login.html                  # 登录页
+├── register.html               # 注册页
+├── user.html                  # 用户档案管理
+├── pet.html                   # 宠物详情页
+├── social.html                # 社交动态页（帖子流、评论、点赞）
+├── mall.html                  # 宠物服饰商城
+├── modeling.html              # AI 数字穿搭 / 3D 建模页
+├── ai-center.html             # AI 图像生成中心
+├── merchant.html              # 商户入驻与后台
+├── admin.html                 # 管理后台
+│
+├── js/                        # 后端核心模块（Node.js）
+│   ├── server.js              # 主服务器 — 路由分发、静态文件、HTTP 处理
+│   ├── db.js                  # MySQL 连接池管理 (mysql2/promise)
+│   ├── config.js              # 前端全局配置 (API 端口、AI 密钥等)
+│   │
+│   ├── auth.js                # 认证中间件
+│   ├── login.js               # 登录/登出/Token 验证
+│   ├── register.js            # 用户注册
+│   ├── user.js                # 用户档案增删改查
+│   ├── userManager.js         # 管理员用户管理
+│   │
+│   ├── pet.js                 # 宠物档案 CRUD
+│   ├── photo.js               # 照片上传、AI 分析、AI 图像生成
+│   │
+│   ├── products.js            # 商品/商户管理 API
+│   ├── orderManager.js        # 订单创建与状态管理
+│   │
+│   ├── social-api.js          # 社交圈 API — 帖子/评论/点赞/关注/私信/通知
+│   │
+│   └── admin.js               # 管理后台 API — 用户/订单/内容审核
+│
+├── Game/                      # 大富翁游戏系统
+│   ├── monopoly.html          # 游戏前端入口
+│   │
+│   ├── modules/               # 前端游戏模块
+│   │   ├── config.js          # 前端游戏配置
+│   │   ├── auth.js            # 游戏房间认证
+│   │   ├── board.js           # 棋盘渲染
+│   │   ├── dice.js            # 骰子动画与逻辑
+│   │   ├── actions.js         # 玩家操作处理
+│   │   ├── trade.js           # 交易系统
+│   │   ├── auction.js         # 拍卖系统
+│   │   ├── property.js        # 房产系统
+│   │   ├── modals.js          # UI 弹窗
+│   │   ├── ui.js              # UI 更新
+│   │   ├── events.js          # 棋盘事件
+│   │   ├── room.js            # 房间管理 UI
+│   │   ├── socket.js          # Socket.io 连接
+│   │   ├── game-state.js      # 游戏状态管理
+│   │   ├── custom-rules.js    # 自定义规则
+│   │   ├── styles.css         # 游戏样式
+│   │   └── MODULES.md         # 模块说明文档
+│   │
+│   └── server/                # 游戏后端服务
+│       ├── config/
+│       │   ├── gameConfig.js  # 游戏常量 (起始金额、回合超时等)
+│       │   └── boardData.js  # 40 格棋盘定义
+│       ├── services/
+│       │   ├── database.js    # MySQL 游戏历史持久化
+│       │   ├── redisService.js # Redis 房间/状态缓存
+│       │   ├── roomService.js # 房间创建/加入/离开/就绪
+│       │   ├── gameEngine.js  # 核心游戏逻辑
+│       │   └── socketService.js # Socket.io 事件处理
+│       ├── routes/
+│       │   └── api.js         # 游戏 HTTP API
+│       ├── src/
+│       │   └── config.js      # 环境配置
+│       ├── examples/
+│       │   └── client-example.js
+│       ├── .env.example
+│       ├── jest.config.js
+│       └── package.json
+│
+├── images/                    # 上传图片存储目录
+│   ├── pets_icon/             # 宠物头像
+│   └── socialUser/            # 社交用户上传图片
+│
+├── .env                       # 环境变量配置 (git ignore)
+├── .env.example               # 环境变量示例
+│
+├── package.json               # 主项目依赖
+├── CLAUDE.md                  # Claude Code 项目指南
+└── README.md                  # 项目说明文档
+```
+
+---
+
+## 4. 前端模块
+
+### 4.1 页面路由
+
+| 页面 | 文件 | 功能描述 |
+|------|------|----------|
+| 首页 | `index.html` | 宠物档案列表、快速入口、AI 数字穿搭 |
+| 登录 | `login.html` | 用户登录表单 |
+| 注册 | `register.html` | 用户注册表单 |
+| 用户中心 | `user.html` | 用户档案管理、个人信息编辑 |
+| 宠物详情 | `pet.html` | 单个宠物的详细信息与操作 |
+| 社交动态 | `social.html` | 帖子流、评论、点赞、关注、收藏 |
+| 宠物商城 | `mall.html` | 商品列表、分类筛选、购物车 |
+| AI 建模 | `modeling.html` | 照片上传、AI 分析、建模动态 |
+| AI 中心 | `ai-center.html` | AI 生成图像展示与管理 |
+| 商户后台 | `merchant.html` | 商户入驻、商品管理 |
+| 管理后台 | `admin.html` | 平台运营管理 |
+| 大富翁游戏 | `Game/monopoly.html` | 多人实时对战游戏 |
+
+### 4.2 全局样式系统
+
+CSS 变量定义在 `index.html` 的 `:root` 中：
+
+```css
+:root {
+    /* 主色调 */
+    --primary: #6366f1;
+    --primary-light: #818cf8;
+    --primary-dark: #4f46e5;
+    --secondary: #ec4899;
+    --accent: #06b6d4;
+    
+    /* 深色主题 */
+    --dark: #0f172a;
+    --darker: #020617;
+    
+    /* 文字色 */
+    --text: #334155;
+    --text-light: #94a3b8;
+    
+    /* 动画时长 */
+    --duration-instant: 100ms;
+    --duration-fast: 200ms;
+    --duration-normal: 300ms;
+    --duration-slow: 500ms;
+    
+    /* 缓动曲线 */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+```
+
+### 4.3 前端 API 调用方式
+
+```javascript
+// API_PORT 定义在 js/config.js
+const API_BASE = location.port === '3001' 
+    ? 'http://localhost:3001/api' 
+    : '/api';
+
+// 带认证的请求
+async function apiRequest(endpoint, options = {}) {
+    const token = localStorage.getItem('token');
+    const headers = {
+        'Content-Type': 'application/json',
+        ...(token && { 'Authorization': `Bearer ${token}` }),
+        ...options.headers
+    };
+    
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+        ...options,
+        headers
+    });
+    
+    return response.json();
+}
+```
+
+---
+
+## 5. 后端模块
+
+### 5.1 主服务器 (server.js)
+
+主入口文件，使用原生 Node.js HTTP 模块处理所有请求。
+
+**核心功能：**
+- 静态文件服务
+- API 路由分发
+- WebSocket (Socket.io) 初始化
+- CORS 跨域处理
+- 游戏服务集成
+
+**路由模式：**
+```
+/api/login              → login.js
+/api/register           → register.js
+/api/user/*             → user.js
+/api/pet/*              → pet.js
+/api/photo/*            → photo.js
+/api/products/*         → products.js
+/api/orders/*           → orderManager.js
+/api/social/*           → social-api.js
+/api/admin/*            → admin.js
+/monopoly/*             → Game/server/routes/api.js
+/socket.io/*            → Socket.io
+```
+
+### 5.2 数据库模块 (db.js)
+
+MySQL 连接池管理，支持查询与事务。
+
+```javascript
+// 连接池配置
+const DB_CONFIG = {
+    host:     env.DB_HOST     || 'localhost',
+    port:     parseInt(env.DB_PORT) || 3306,
+    database: env.DB_NAME     || 'mypet',
+    user:     env.DB_USER     || 'root',
+    password: env.DB_PASSWORD || '',
+    connectionLimit: 10,
+    charset: 'utf8mb4'
+};
+
+// 查询接口
+async function query(sql, params)
+async function getOne(sql, params)
+async function insert(table, data)
+async function update(table, id, data)
+async function delete(table, id)
+```
+
+### 5.3 认证模块
+
+#### login.js
+- `handleLogin(req, res)` — 用户登录，签发 Token
+- `handleLogout(req, res)` — 用户登出
+- `verifyToken(req, res)` — Token 验证中间件
+
+#### register.js
+- `handleRegister(req, res)` — 用户注册
+
+#### auth.js
+- Token 生成与验证
+- 用户会话管理
+
+### 5.4 宠物系统
+
+#### pet.js
+- 获取宠物列表 (`handleGetPets`)
+- 获取单个宠物 (`handleGetPetById`)
+- 创建宠物 (`handleCreatePet`)
+- 更新宠物 (`handleUpdatePet`)
+- 删除宠物 (`handleDeletePet`)
+- 添加健康记录 (`handleAddHealthRecord`)
+- 头像上传 (`handlePetAvatarUpload`)
+- 设置主宠物 (`handleSetPrimaryPet`)
+
+#### photo.js
+- 照片上传 (`handlePhotoUpload`)
+- 获取照片列表 (`handleGetPhotos`)
+- 删除照片 (`handleDeletePhoto`)
+- AI 照片分析 (`handleAnalyzePhoto`)
+- AI 图片描述 (`handleAiCaption`)
+- 建模动态记录 (`handleModelingLog`)
+- AI 图像生成 (`handleSaveAiImages`, `handleDoubaoGenerate`)
+- AI 禁令检查 (`handleCheckAiBan`)
+
+### 5.5 社交系统 (social-api.js)
+
+#### 帖子模块
+- 创建帖子 / 获取帖子列表 / 获取单个帖子
+- 帖子可见性（公开/私密/仅粉丝）
+- 图片、位置、话题标签、@提及支持
+- 富文本样式（字体大小、颜色、加粗、斜体）
+
+#### 互动模块
+- 点赞 / 取消点赞
+- 评论 / 回复评论
+- 收藏 / 取消收藏
+- 打赏
+
+#### 社交关系
+- 关注 / 取关
+- 获取粉丝列表 / 关注列表
+- 检查关注状态
+
+#### 私信模块
+- 发送私信
+- 获取会话列表
+- 获取消息历史
+- 标记已读
+
+#### 通知模块
+- 生成通知（点赞/评论/关注/打赏/订单）
+- 获取通知列表
+- 标记通知已读
+- 未读计数
+
+### 5.6 商城系统
+
+#### products.js
+- 商品 CRUD
+- 分类管理
+- 商户管理
+- 商户入驻申请
+
+#### orderManager.js
+- 创建订单
+- 订单状态流转
+- 订单查询
+
+### 5.7 管理后台 (admin.js)
+
+- 数据看板 (`handleDashboard`)
+- 用户管理 (`handleAdminUsers`)
+- 商品审核 (`handleAdminProducts`)
+- 商户管理 (`handleAdminMerchants`)
+- 订单管理 (`handleAdminOrders`)
+- 宠物管理 (`handleAdminPets`)
+- 内容审核 (`handleAdminPhotos`, `handleAdminAiImages`)
+- 用户 AI 禁令 (`handleAdminUserAiBan`)
+- 游戏记录 (`handleAdminGameHistory`)
+- 社交内容审核 (`handleAdminSocial`)
+
+---
+
+## 6. 游戏系统
+
+### 6.1 概述
+
+基于大富翁（Monopoly）玩法的多人实时对战游戏，支持 2-4 名玩家同时进行。
+
+### 6.2 游戏规则
+
+| 要素 | 说明 |
+|------|------|
+| 起始资金 | 由 `gameConfig.js` 配置 |
+| 棋盘格子 | 40 格（含房产、机会、命运、车站等） |
+| 回合超时 | 60 秒（超时自动跳过） |
+| 房间超时 | 10 分钟无活动自动解散 |
+| 胜利条件 | 所有其他玩家破产，或最高资产者获胜 |
+
+### 6.3 棋盘设计 (boardData.js)
+
+40 格棋盘包含：
+- **棕色/浅蓝色房产** — 低价地段
+- **绿色房产** — 中价地段
+- **红色/橙色房产** — 高价地段
+- **深蓝/黑色房产** — 顶级地段
+- **车站 (4个)** — 通用过路费
+- **公用事业** — 水厂/电厂
+- **机会卡格** — 随机事件
+- **命运卡格** — 随机奖惩
+- **起始格/监狱/免费停车场** — 特殊格
+
+### 6.4 游戏流程
+
+```
+房间创建 → 等待玩家加入 → 所有玩家准备 → 游戏开始
+    ↓
+玩家1投骰子 → 移动 → 触发格子上事件 → 购买/交租/抽卡等
+    ↓
+轮流制 → 回合超时检测 → 资产计算 → 判定胜负
+    ↓
+游戏结束 → 记录历史 → 展示排名
+```
+
+### 6.5 服务端架构
+
+```
+socketService.js
+├── 'join-room'      — 玩家加入房间
+├── 'leave-room'     — 玩家离开房间
+├── 'ready'          — 玩家准备
+├── 'roll-dice'      — 投骰子
+├── 'buy-property'   — 购买房产
+├── 'trade'          — 交易
+├── 'auction'        — 拍卖
+├── 'mortgage'       — 抵押
+└── 'end-turn'       — 结束回合
+
+gameEngine.js
+├── 骰子逻辑与移动
+├── 房产购买与租金计算
+├── 交易验证与执行
+├── 破产判定
+└── 游戏结束判定
+```
+
+---
+
+## 7. 数据库设计
+
+### 7.1 ER 关系图
+
+```
+users ─────┬───── pets ─────── health_records
+           │        │
+           │        └── photos ── ai_generated_images
+           │
+           ├───── orders ────── order_items
+           │        │
+           │        └── products ── merchants
+           │
+           ├───── social_posts ── social_comments ── social_likes
+           │        │
+           │        └── social_follows / social_bookmarks
+           │
+           ├───── social_messages
+           │
+           └───── social_notifications
+
+game_history ── monopoly_rooms ── player_stats
+```
+
+### 7.2 核心表结构
+
+#### users 用户表
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | VARCHAR(32) | 主键 |
+| username | VARCHAR(50) | 用户名 |
+| password_hash | VARCHAR(255) | 密码哈希 |
+| email | VARCHAR(100) | 邮箱 |
+| avatar | VARCHAR(255) | 头像 URL |
+| phone | VARCHAR(20) | 手机号 |
+| role | ENUM | user/admin |
+| ai_ban | TINYINT | AI 功能禁令 |
+| created_at | DATETIME | 注册时间 |
+
+#### pets 宠物表
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | VARCHAR(32) | 主键 |
+| user_id | VARCHAR(32) | 所属用户 |
+| name | VARCHAR(50) | 宠物名 |
+| type | VARCHAR(30) | 种类（猫/狗等） |
+| breed | VARCHAR(50) | 品种 |
+| gender | ENUM | male/female/unknown |
+| birthday | DATE | 生日 |
+| weight | DECIMAL | 体重 |
+| color | VARCHAR(30) | 毛色 |
+| vaccine | ENUM | 疫苗状态 |
+| icon | VARCHAR(255) | 头像路径 |
+| is_primary | TINYINT | 是否主宠物 |
+| created_at | DATETIME | 创建时间 |
+
+#### social_posts 帖子表
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | VARCHAR(32) | 主键 |
+| user_id | VARCHAR(32) | 发布者 |
+| username | VARCHAR(50) | 发布者名 |
+| pet_id | VARCHAR(32) | 关联宠物 |
+| content | TEXT | 正文 |
+| images | JSON | 图片数组 |
+| visibility | ENUM | public/private/friends |
+| location | VARCHAR(100) | 位置 |
+| tags | JSON | 话题标签 |
+| layout | VARCHAR(20) | 布局样式 |
+| likes_count | INT | 点赞数 |
+| comments_count | INT | 评论数 |
+| latitude/longitude | DECIMAL | 地理坐标 |
+
+#### products 商品表
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | VARCHAR(32) | 主键 |
+| merchant_id | VARCHAR(32) | 商户 ID |
+| name | VARCHAR(100) | 商品名 |
+| description | TEXT | 描述 |
+| price | DECIMAL | 价格 |
+| category | VARCHAR(50) | 分类 |
+| images | JSON | 图片数组 |
+| stock | INT | 库存 |
+| status | ENUM | active/inactive/sold_out |
+
+#### game_history 游戏记录表
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | VARCHAR(32) | 主键 |
+| room_id | VARCHAR(32) | 房间 ID |
+| players | JSON | 玩家信息 |
+| winner_id | VARCHAR(32) | 获胜者 |
+| final_assets | JSON | 最终资产 |
+| start_time | DATETIME | 开始时间 |
+| end_time | DATETIME | 结束时间 |
+
+---
+
+## 8. API 文档
+
+### 8.1 认证 API
+
+```
+POST /api/login
+Body: { username, password }
+Response: { success, token, user }
+
+POST /api/register
+Body: { username, password, email, phone }
+Response: { success, token, user }
+
+POST /api/logout
+Headers: Authorization: Bearer <token>
+Response: { success }
+```
+
+### 8.2 宠物 API
+
+```
+GET    /api/pets              # 获取宠物列表
+GET    /api/pets/:id          # 获取单个宠物
+POST   /api/pets              # 创建宠物
+PUT    /api/pets/:id          # 更新宠物
+DELETE /api/pets/:id          # 删除宠物
+POST   /api/pets/:id/avatar   # 上传头像
+POST   /api/pets/:id/health   # 添加健康记录
+PUT    /api/pets/:id/primary  # 设置主宠物
+```
+
+### 8.3 照片与 AI API
+
+```
+POST   /api/photo/upload           # 上传照片
+GET    /api/photos                 # 获取照片列表
+DELETE /api/photos/:id             # 删除照片
+POST   /api/photo/analyze          # AI 分析照片
+POST   /api/photo/caption          # AI 生成描述
+POST   /api/photo/doubao-generate  # 豆包 AI 生成图像
+GET    /api/modeling-logs          # 获取建模动态
+DELETE /api/modeling-logs/:id      # 删除建模记录
+```
+
+### 8.4 社交 API
+
+```
+GET    /api/social/posts           # 获取帖子列表
+POST   /api/social/posts           # 创建帖子
+GET    /api/social/posts/:id       # 获取单个帖子
+DELETE /api/social/posts/:id       # 删除帖子
+
+POST   /api/social/like/:postId    # 点赞
+DELETE /api/social/like/:postId    # 取消点赞
+
+GET    /api/social/comments/:postId # 获取评论
+POST   /api/social/comments/:postId # 添加评论
+
+POST   /api/social/follow/:userId  # 关注
+DELETE /api/social/follow/:userId  # 取关
+
+GET    /api/social/messages        # 获取私信会话
+POST   /api/social/messages        # 发送私信
+
+GET    /api/social/notifications   # 获取通知
+PUT    /api/social/notifications/read # 标记已读
+```
+
+### 8.5 商城 API
+
+```
+GET    /api/products              # 商品列表
+GET    /api/products/:id           # 商品详情
+POST   /api/products               # 创建商品 (商户)
+PUT    /api/products/:id           # 更新商品
+DELETE /api/products/:id           # 删除商品
+GET    /api/categories             # 分类列表
+GET    /api/merchants             # 商户列表
+POST   /api/merchants/apply       # 商户入驻申请
+```
+
+### 8.6 订单 API
+
+```
+POST   /api/orders                # 创建订单
+GET    /api/orders                # 获取订单列表
+GET    /api/orders/:id            # 订单详情
+PUT    /api/orders/:id/status     # 更新订单状态
+```
+
+### 8.7 游戏 API (HTTP)
+
+```
+POST   /monopoly/create-room      # 创建房间
+POST   /monopoly/join-room       # 加入房间
+GET    /monopoly/rooms           # 获取房间列表
+```
+
+---
+
+## 9. AI 服务集成
+
+### 9.1 DeepSeek API
+
+用于宠物照片分析和内容理解。
+
+```javascript
+// 配置 (js/config.js)
+window.DEEPSEEK_API_KEY = 'sk-df1aa13d524f4d279bed69baeef564f4';
+window.DEEPSEEK_BASE_URL = 'https://api.deepseek.com';
+
+// 调用方式 (js/photo.js)
+async function callDeepSeek(messages) {
+    const response = await fetch(`${DEEPSEEK_BASE_URL}/chat/completions`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+        },
+        body: JSON.stringify({
+            model: 'deepseek-chat',
+            messages
+        })
+    });
+    return response.json();
+}
+```
+
+### 9.2 豆包 (Volcengine) API
+
+用于 AI 生成宠物数字形象图像。
+
+```javascript
+// 配置 (js/photo.js)
+const DOUBAO_API_URL = 'https://ark.cn-beijing.volces.com/api/v3/images/generations';
+const DOUBAO_MODEL = 'doubao-seedream-4-0-250828';
+```
+
+---
+
+## 10. 部署指南
+
+### 10.1 环境要求
+
+- Node.js >= 18.x
+- MySQL >= 8.0
+- Redis >= 6.x (可选)
+- Nginx (生产环境反向代理)
+
+### 10.2 环境变量 (.env)
+
+```bash
+# 数据库
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=mypet
+DB_USER=root
+DB_PASSWORD=your_password
+
+# Redis (可选)
+REDIS_HOST=localhost
+REDIS_PORT=6379
+
+# 服务器
+PORT=3001
+
+# AI 服务 (已在 config.js 中配置，可选覆盖)
+DEEPSEEK_API_KEY=your_key
+```
+
+### 10.3 启动步骤
+
+```bash
+# 1. 安装依赖
+npm install
+
+# 2. 配置数据库
+mysql -u root -p < init-db.sql
+
+# 3. 启动服务
+pm2 start js/server.js --name NexPet
+
+# 4. 访问
+# 本地: http://localhost:3001
+```
+
+### 10.4 Nginx 反向代理配置
+
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;
+
+    location / {
+        root /path/to/mypet;
+        index index.html;
+    }
+
+    location /api {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    location /socket.io {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+    }
+}
+```
+
+---
+
+## 11. 开发规范
+
+### 11.1 代码规范
+
+- **语言**: 所有代码注释、提交信息、文档内容统一使用简体中文
+- **缩进**: 4 空格缩进
+- **命名**: 变量/函数使用 camelCase，类名使用 PascalCase
+- **API 响应**: 统一 `{ success, message, data }` 格式
+
+### 11.2 安全规范
+
+- 密码使用 bcrypt 或 crypto 哈希存储
+- Token 设置过期时间
+- SQL 使用参数化查询防止注入
+- 文件上传限制类型与大小
+- 管理后台接口需验证 admin 角色
+
+### 11.3 Git 规范
+
+- 分支命名: `feature/xxx`, `fix/xxx`, `docs/xxx`
+- 提交信息: `[模块] 描述` (如 `[宠物] 添加头像上传功能`)
+
+---
+
+## 附录：游戏模块说明
+
+详细游戏模块说明请参见 `Game/modules/MODULES.md`。
+
+---
+
+*文档版本: 1.0.0*
+*最后更新: 2026-04-25*

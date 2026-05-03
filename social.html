@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>社交圈 | NexPet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 20px 80px rgba(15, 23, 42, 0.12)'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@200;300;400;500;600;700;800&family=Noto+Serif+SC:wght@300;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+  <style>
+    :root{--bg:#f6f3ee;--bg2:#ece7df;--card:rgba(255,255,255,.66);--line:rgba(15,23,42,.08);--text:#0f172a;--muted:#64748b;--accent:#7c8cff;--accent2:#8b5cf6}
+    .dark{--bg:#070b14;--bg2:#0f1724;--card:rgba(15,23,42,.55);--line:rgba(255,255,255,.09);--text:#eef2ff;--muted:#94a3b8;--accent:#8fa2ff;--accent2:#a78bfa}
+    html{scroll-behavior:smooth}
+    body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at top left,rgba(124,140,255,.14),transparent 35%),radial-gradient(circle at 85% 15%,rgba(139,92,246,.11),transparent 28%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text);overflow-x:hidden}
+    .glass{backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);background:var(--card);border:1px solid var(--line)}
+    .grid-bg:before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(127,127,127,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.05) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(circle at center,black,transparent 78%);pointer-events:none;opacity:.35}
+    .floaty{animation:floaty 7s ease-in-out infinite}
+    @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    .shine{position:relative;overflow:hidden}
+    .shine:after{content:'';position:absolute;top:-140%;left:-45%;width:40%;height:380%;transform:rotate(28deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.24),transparent);animation:shine 6.5s linear infinite}
+    @keyframes shine{0%{left:-55%}100%{left:130%}}
+    .nav-blur{transition:all .35s ease}
+    .nav-scrolled{background:rgba(10,15,25,.72)!important;box-shadow:0 12px 30px rgba(0,0,0,.12)}
+    .soft-card{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease,background .3s ease}
+    .soft-card:hover{transform:translateY(-6px);box-shadow:0 24px 70px rgba(15,23,42,.14);border-color:rgba(124,140,255,.24)}
+    .hero-grid{background:radial-gradient(circle at 20% 20%,rgba(124,140,255,.16),transparent 24%),radial-gradient(circle at 80% 80%,rgba(167,139,250,.13),transparent 22%)}
+    .btn-elevate{transition:transform .25s ease,background .25s ease,box-shadow .25s ease,color .25s ease}
+    .btn-elevate:hover{transform:translateY(-2px)}
+    .scrollbar-hide::-webkit-scrollbar{display:none}
+    .scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}
+    #pageLoader{transition:opacity .45s ease,visibility .45s ease}
+    .animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+    .compose-toggle{transition:all .35s ease}
+    .compose-toggle.collapsed .compose-content{max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin-top:0;overflow:hidden}
+    .compose-toggle .compose-content{transition:all .35s ease;max-height:2000px;opacity:1}
+    .compose-toggle.collapsed .compose-toggle-icon{transform:rotate(-180deg)}
+    .compose-toggle .compose-toggle-icon{transition:transform .35s ease}
+    .compose-toggle .compose-toggle-icon i{transition:transform .3s ease, color .2s ease}
+    .compose-toggle .compose-toggle-icon:hover i{transform:scale(1.2)}
+
+    /* ========== 导航栏样式 ========== */
+    header {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 92%;
+        max-width: 1400px;
+        padding: 14px 30px;
+        z-index: 1000;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 100px;
+        transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        box-shadow: 
+            0 8px 32px rgba(0, 0, 0, 0.2),
+            0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+            0 1px 0 rgba(255, 255, 255, 0.1) inset;
+    }
+
+    header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 20%;
+        right: 20%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    }
+
+    header.scrolled {
+        top: 0;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 0;
+        background: rgba(15, 23, 42, 0.88);
+        padding: 12px 30px;
+        box-shadow: 
+            0 4px 24px rgba(0, 0, 0, 0.25),
+            0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+    }
+
+    .logo {
+        font-size: 1.5rem;
+        font-weight: 800;
+        text-decoration: none;
+        color: white;
+        letter-spacing: -1px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .logo-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation: float-slow 3s ease-in-out infinite;
+        box-shadow: 
+            0 4px 16px rgba(99, 102, 241, 0.4),
+            0 0 20px rgba(139, 92, 246, 0.2);
+    }
+
+    @keyframes float-slow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .logo:hover .logo-icon {
+        transform: rotate(20deg) scale(1.12);
+        box-shadow: 0 0 35px rgba(99, 102, 241, 0.6);
+    }
+
+    .logo span {
+        font-family: 'Marcellus', serif;
+        background: linear-gradient(135deg, #a5b4fc, #c084fc, #f472b6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        background-size: 200% 200%;
+        animation: gradient-shift 3s ease infinite;
+        letter-spacing: -0.02em;
+    }
+
+    @keyframes gradient-shift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    nav ul {
+        list-style: none;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
+
+    nav li a {
+        text-decoration: none;
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.65);
+        font-weight: 500;
+        padding: 10px 18px;
+        border-radius: 100px;
+        transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+        letter-spacing: 0.01em;
+    }
+
+    nav li a::after {
+        content: '';
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #818cf8, #c084fc, #f472b6);
+        border-radius: 2px;
+        transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        transform: translateX(-50%);
+        box-shadow: 0 0 8px rgba(139, 92, 246, 0.5);
+    }
+
+    nav li a:hover {
+        color: white;
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateY(-2px);
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+    }
+
+    nav li a:hover::after { 
+        width: 50%; 
+    }
+
+    nav li a.active {
+        color: white;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.2));
+        box-shadow: 
+            0 0 20px rgba(99, 102, 241, 0.15),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    nav li a.active::after { 
+        width: 35%;
+        background: linear-gradient(90deg, #a5b4fc, #c084fc);
+    }
+
+    nav li a:focus-visible {
+        outline: 2px solid #818cf8;
+        outline-offset: 2px;
+    }
+
+    nav li a i { font-size: 0.9rem; transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1); }
+    nav li a:hover i { transform: scale(1.1); }
+
+    .cta-group { display: flex; align-items: center; gap: 12px; }
+
+    /* 按钮样式 */
+    .btn-primary {
+        padding: 12px 28px;
+        background: linear-gradient(135deg, #6366f1, #7c3aed);
+        color: white;
+        border-radius: 100px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        box-shadow: 
+            0 4px 20px rgba(99, 102, 241, 0.35),
+            0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+        border: none;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        letter-spacing: 0.02em;
+    }
+
+    .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+        transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-primary:hover::before { left: 100%; }
+
+    .btn-primary:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-primary:active {
+        transform: scale(0.97) translateY(0);
+    }
+
+    .btn-outline {
+        padding: 12px 28px;
+        background: transparent;
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 100px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-outline::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(236, 72, 153, 0.2));
+        opacity: 0;
+        transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-outline:hover::before { opacity: 1; }
+
+    .btn-outline:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.4);
+        transform: translateY(-2px);
+    }
+
+    .btn-outline:active {
+        transform: scale(0.97) translateY(0);
+    }
+
+    /* Focus Ring */
+    .btn-primary:focus-visible,
+    .btn-outline:focus-visible {
+        outline: 2px solid #818cf8;
+        outline-offset: 3px;
+    }
+
+    /* 用户卡片 */
+    .user-identity { display: flex; align-items: center; gap: 10px; }
+
+    .pet-card {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(236, 72, 153, 0.2));
+        backdrop-filter: blur(10px);
+        color: white;
+        padding: 8px 16px 8px 8px;
+        font-size: 0.85rem;
+        border-radius: 100px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pet-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.1));
+        opacity: 0;
+        transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .pet-card:hover {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(236, 72, 153, 0.3));
+        transform: translateY(-2px);
+        border-color: rgba(99, 102, 241, 0.4);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+    }
+
+    .pet-card:hover::before {
+        opacity: 1;
+    }
+
+    .pet-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #ec4899);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        overflow: hidden;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pet-card:hover .pet-avatar {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .pet-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .pet-name { font-weight: 600; position: relative; z-index: 1; }
+
+    .user-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 8px 20px;
+        border-radius: 100px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+        font-weight: 500;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .user-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(236, 72, 153, 0.2));
+        opacity: 0;
+        transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .user-card:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.2);
+    }
+
+    .user-card:hover::before {
+        opacity: 1;
+    }
+
+    .user-card i {
+        position: relative;
+        z-index: 1;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .user-card:hover i {
+        transform: rotate(10deg) scale(1.1);
+    }
+
+    .logout-btn {
+        background: rgba(239, 68, 68, 0.2);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 50%;
+        color: #f87171;
+        cursor: pointer;
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .logout-btn:hover {
+        background: rgba(239, 68, 68, 0.4);
+        transform: translateY(-2px) scale(1.1);
+        box-shadow: 0 5px 20px rgba(239, 68, 68, 0.3);
+    }
+
+    .logout-btn:active {
+        transform: scale(0.95);
+    }
+
+    .merchant-btn {
+        background: linear-gradient(135deg, #10b981, #059669);
+        padding: 10px 20px;
+        border-radius: 100px;
+        color: white;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .merchant-btn::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+        opacity: 0;
+        transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .merchant-btn:hover::before {
+        opacity: 1;
+    }
+
+    .merchant-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+    }
+
+    .merchant-btn:active {
+        transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="grid-bg dark:selection:bg-indigo-300/30 selection:bg-indigo-400/20">
+  <div id="pageLoader" class="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--bg)]/95 backdrop-blur-xl">
+    <div class="text-center">
+      <div class="mx-auto mb-4 h-16 w-16 rounded-full border border-white/10 border-t-indigo-500 animate-spin"></div>
+      <p class="text-sm tracking-[0.3em] uppercase text-slate-500 dark:text-slate-400">Loading NexPet</p>
+    </div>
+  </div>
+
+  <div class="fixed inset-0 -z-10 opacity-70">
+    <div class="absolute left-1/4 top-24 h-72 w-72 rounded-full bg-indigo-400/15 blur-3xl"></div>
+    <div class="absolute right-16 top-40 h-80 w-80 rounded-full bg-violet-400/12 blur-3xl"></div>
+    <div class="absolute bottom-10 left-10 h-96 w-96 rounded-full bg-cyan-400/8 blur-3xl"></div>
+  </div>
+
+  <header id="navbar">
+    <a href="index.html" class="logo">
+        <div class="logo-icon"><i class="fas fa-paw"></i></div>
+        Nex<span>Pet</span>
+    </a>
+    <nav>
+        <ul>
+            <li><a href="index.html"><i class="fas fa-home"></i> 首页</a></li>
+            <li><a href="ai-center.html"><i class="fas fa-robot"></i> AI中心</a></li>
+            <li><a href="modeling.html"><i class="fas fa-wand-magic-sparkles"></i> AI创作</a></li>
+            <li><a href="social.html" class="active"><i class="fas fa-users"></i> 社交圈</a></li>
+            <li><a href="monopoly.html"><i class="fas fa-gamepad"></i> 联机游戏</a></li>
+            <li><a href="mall.html"><i class="fas fa-store"></i> 商城</a></li>
+            <li><a href="pet.html"><i class="fas fa-heart"></i> 我的宠物</a></li>
+        </ul>
+    </nav>
+    <div class="cta-group" id="userArea">
+        <!-- 未登录 -->
+        <div id="landingAccess">
+            <a href="login.html" class="btn-outline">登录</a>
+            <a href="register.html" class="btn-primary">立即加入</a>
+        </div>
+        <!-- 已登录 -->
+        <div id="userInfo" style="display: none; align-items: center; gap: 10px;">
+            <div class="pet-card" onclick="window.location.href='pet.html'" style="cursor: pointer;">
+                <div class="pet-avatar" id="petAvatar">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <span class="pet-name" id="petNameDisplay">加载中...</span>
+            </div>
+            <div class="user-card" onclick="window.location.href='user.html'" style="cursor: pointer;">
+                <i class="fas fa-user"></i>
+                <span id="usernameDisplay"></span>
+            </div>
+            <a href="merchant.html" id="merchantEntry" class="merchant-btn" style="display: none;">
+                <i class="fas fa-store"></i> 商家
+            </a>
+            <a href="admin.html" id="adminEntry" style="display: none; color: gold;">
+                <i class="fas fa-shield-halved"></i>
+            </a>
+            <button onclick="logout()" class="logout-btn" title="退出登录">
+                <i class="fas fa-power-off"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+  <main class="relative mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+    <section id="compose" class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div>
+        <div id="composeCard" class="soft-card glass rounded-[2rem] p-6 lg:p-8 compose-toggle collapsed" data-aos="fade-up">
+          <div class="flex items-start gap-4">
+            <div id="profileAvatar" class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-soft"><i class="fa-solid fa-user"></i></div>
+            <div class="flex-1">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 class="text-xl font-semibold">发布一条动态</h2>
+                  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">支持布局、字号、加粗、颜色与话题，做出更有表现力的宠物动态。</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><i class="fa-solid fa-wand-magic-sparkles"></i> Rich Compose</div>
+                  <button id="toggleCompose" class="compose-toggle-icon flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-lg hover:shadow-xl hover:scale-105 active:scale-95" title="展开/收起发布框">
+                    <i class="fa-solid fa-chevron-down text-lg"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-5 space-y-4 rounded-[1.75rem] border border-white/15 bg-white/35 p-4 dark:bg-slate-950/20 compose-content">
+                <!-- Word风格工具栏 -->
+                <div class="rounded-xl border border-white/10 bg-white/40 dark:bg-slate-900/30">
+                  <!-- 第一行: 撤销/重做 + 字体选择 -->
+                  <div class="flex flex-wrap items-center gap-2 border-b border-white/10 p-2">
+                    <div class="flex items-center gap-1">
+                      <button id="undoBtn" title="撤销 (Ctrl+Z)" class="rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20"><i class="fa-solid fa-rotate-left"></i></button>
+                      <button id="redoBtn" title="重做 (Ctrl+Y)" class="rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20"><i class="fa-solid fa-rotate-right"></i></button>
+                    </div>
+                    <div class="h-6 w-px bg-white/20"></div>
+                    <div class="flex items-center gap-1">
+                      <select id="fontFamilySelect" title="字体" class="rounded-lg border border-white/20 bg-white/60 px-2 py-1.5 text-xs outline-none hover:bg-white/80 focus:border-indigo-400 dark:bg-slate-800/60 dark:border-white/10 dark:text-slate-200 dark:hover:bg-slate-800/80">
+                        <option value="inherit">默认字体</option>
+                        <option value="'Microsoft YaHei', 'PingFang SC', sans-serif">微软雅黑</option>
+                        <option value="'SimSun', serif">宋体</option>
+                        <option value="'KaiTi', serif">楷体</option>
+                        <option value="Georgia, serif">Georgia</option>
+                        <option value="'Times New Roman', serif">Times New Roman</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                        <option value="Impact, sans-serif">Impact</option>
+                      </select>
+                      <select id="fontSizeSelect" title="字号" class="rounded-lg border border-white/20 bg-white/60 px-2 py-1.5 text-xs outline-none hover:bg-white/80 focus:border-indigo-400 dark:bg-slate-800/60 dark:border-white/10 dark:text-slate-200 dark:hover:bg-slate-800/80">
+                        <option value="12px">8</option>
+                        <option value="14px">10</option>
+                        <option value="16px">12</option>
+                        <option value="18px">14</option>
+                        <option value="20px">16</option>
+                        <option value="24px">18</option>
+                        <option value="28px">22</option>
+                        <option value="36px">26</option>
+                        <option value="48px">36</option>
+                      </select>
+                    </div>
+                    <div class="h-6 w-px bg-white/20"></div>
+                    <div class="flex items-center gap-1">
+                      <button id="clearFormatBtn" title="清除格式" class="rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20"><i class="fa-solid fa-remove-format"></i></button>
+                    </div>
+                  </div>
+                  <!-- 第二行: 格式按钮 + 颜色 -->
+                  <div class="flex flex-wrap items-center gap-2 p-2">
+                    <div class="flex items-center gap-0.5 rounded-lg bg-white/30 p-0.5 dark:bg-slate-800/30">
+                      <button class="format-btn rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20" data-format="bold" title="加粗 (Ctrl+B)"><i class="fa-solid fa-bold"></i></button>
+                      <button class="format-btn rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20" data-format="italic" title="斜体 (Ctrl+I)"><i class="fa-solid fa-italic"></i></button>
+                      <button class="format-btn rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20" data-format="underline" title="下划线 (Ctrl+U)"><i class="fa-solid fa-underline"></i></button>
+                      <button class="format-btn rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20" data-format="strikethrough" title="删除线"><i class="fa-solid fa-strikethrough"></i></button>
+                    </div>
+                    <div class="h-6 w-px bg-white/20"></div>
+                    <div class="flex items-center gap-0.5 rounded-lg bg-white/30 p-0.5 dark:bg-slate-800/30">
+                      <button id="alignLeftBtn" class="align-btn rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20" data-align="left" title="左对齐"><i class="fa-solid fa-align-left"></i></button>
+                      <button id="alignCenterBtn" class="align-btn rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20" data-align="center" title="居中对齐"><i class="fa-solid fa-align-center"></i></button>
+                      <button id="alignRightBtn" class="align-btn rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20" data-align="right" title="右对齐"><i class="fa-solid fa-align-right"></i></button>
+                    </div>
+                    <div class="h-6 w-px bg-white/20"></div>
+                    <div class="flex items-center gap-0.5 rounded-lg bg-white/30 p-0.5 dark:bg-slate-800/30">
+                      <button id="listUlBtn" class="list-btn rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20" data-list="ul" title="项目符号"><i class="fa-solid fa-list-ul"></i></button>
+                      <button id="listOlBtn" class="list-btn rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20" data-list="ol" title="编号"><i class="fa-solid fa-list-ol"></i></button>
+                    </div>
+                    <div class="h-6 w-px bg-white/20"></div>
+                    <div class="flex items-center gap-1 rounded-lg bg-white/30 px-2 py-1 dark:bg-slate-800/30">
+                      <span class="text-xs text-slate-500" title="文字颜色"><i class="fa-solid fa-font"></i></span>
+                      <input id="fontColorPicker" type="color" value="#1d4ed8" title="文字颜色" class="h-6 w-6 cursor-pointer rounded border border-white/20 bg-transparent p-0.5" />
+                      <span class="text-xs text-slate-500" title="背景颜色"><i class="fa-solid fa-highlighter"></i></span>
+                      <input id="bgColorPicker" type="color" value="#ffff00" title="背景高亮颜色" class="h-6 w-6 cursor-pointer rounded border border-white/20 bg-transparent p-0.5" />
+                    </div>
+                    <div class="h-6 w-px bg-white/20"></div>
+                    <div class="flex items-center gap-1">
+                      <button id="addEmojiBtn" title="插入表情" class="rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20"><i class="fa-regular fa-face-smile"></i></button>
+                      <button id="addLocationBtn" title="添加位置" class="rounded-lg p-2 text-slate-600 hover:bg-white/50 active:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:active:bg-white/20"><i class="fa-solid fa-location-dot"></i></button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 布局选择 + 字数统计 -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <button class="layout-btn rounded-full bg-slate-950 px-4 py-2 text-xs font-semibold text-white dark:bg-white dark:text-slate-950" data-layout="default">默认</button>
+                    <button class="layout-btn rounded-full bg-white/60 px-4 py-2 text-xs font-semibold text-slate-600 dark:bg-white/5 dark:text-slate-300" data-layout="card">卡片</button>
+                    <button class="layout-btn rounded-full bg-white/60 px-4 py-2 text-xs font-semibold text-slate-600 dark:bg-white/5 dark:text-slate-300" data-layout="poster">海报</button>
+                    <button class="layout-btn rounded-full bg-white/60 px-4 py-2 text-xs font-semibold text-slate-600 dark:bg-white/5 dark:text-slate-300" data-layout="split">左右分栏</button>
+                  </div>
+                  <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                    <span id="locationTag" class="hidden"><i class="fa-solid fa-location-dot mr-1"></i><span id="locationText"></span></span>
+                    <span><i class="fa-solid fa-pen mr-1"></i><span id="charCount">0</span>/500</span>
+                  </div>
+                </div>
+
+                <!-- 编辑器 + @提及面板 -->
+                <div class="relative">
+                  <div id="mentionPanel" class="absolute left-4 top-full z-20 mt-2 hidden max-h-48 w-64 overflow-auto rounded-xl border border-white/20 bg-white/95 p-2 shadow-lg dark:bg-slate-900/95"></div>
+                  <div id="postContent" contenteditable="true" data-placeholder="写下今天最打动你的宠物瞬间... 支持@提及好友 #添加话题" class="min-h-[180px] w-full overflow-auto rounded-[1.5rem] border border-white/20 bg-white/50 px-5 py-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400/50 dark:bg-slate-950/30 dark:placeholder:text-slate-500"></div>
+                </div>
+
+                <!-- 话题选择区 -->
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <label class="text-sm font-medium">添加话题</label>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">点击添加或输入自定义话题</span>
+                  </div>
+                  <div class="flex gap-2">
+                    <input id="topicInput" type="text" placeholder="输入自定义话题后回车" class="flex-1 rounded-xl border border-white/20 bg-white/50 px-4 py-2 text-sm outline-none focus:border-indigo-400 dark:bg-slate-950/30 dark:placeholder:text-slate-500" />
+                    <button id="addTopicBtn" class="btn-elevate rounded-xl bg-indigo-500 px-4 py-2 text-sm font-medium text-white">添加</button>
+                  </div>
+                  <div id="topicSelector" class="flex flex-wrap gap-2"></div>
+                  <div id="topicChips" class="flex min-h-[32px] flex-wrap gap-2"></div>
+                </div>
+
+                <!-- 图片预览 + 发布区 -->
+                <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <button id="imageUploadBtn" class="btn-elevate inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-medium text-white dark:bg-white dark:text-slate-950"><i class="fa-regular fa-image"></i> 图片/视频</button>
+                    <select id="postVisibility" class="rounded-full border border-white/20 bg-white/60 px-4 py-3 text-sm text-slate-700 outline-none dark:bg-slate-950/40 dark:text-slate-200">
+                      <option value="public">🌐 公开</option>
+                      <option value="followers">👥 仅粉丝</option>
+                      <option value="private">🔒 私密</option>
+                    </select>
+                    <button id="previewBtn" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/50 px-4 py-3 text-sm font-medium text-slate-700 dark:bg-white/5 dark:text-slate-200"><i class="fa-regular fa-eye"></i> 预览</button>
+                  </div>
+                  <button id="publishBtn" class="btn-elevate inline-flex items-center justify-center rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 px-6 py-3.5 text-sm font-semibold text-white shadow-soft">
+                    <i class="fa-solid fa-paper-plane mr-2"></i> 发布动态
+                  </button>
+                </div>
+              </div>
+              <input id="imageInput" type="file" accept="image/*,video/*" multiple class="hidden" />
+              <div id="uploadedImages" class="mt-5 hidden grid-cols-2 gap-4 md:grid-cols-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-center gap-3 overflow-x-auto rounded-full border border-white/15 bg-white/35 p-2 scrollbar-hide dark:bg-slate-950/25" data-aos="fade-up">
+          <button class="filter-tab rounded-full bg-slate-950 px-5 py-3 text-sm font-medium text-white dark:bg-white dark:text-slate-950" data-filter="latest">最新</button>
+          <button class="filter-tab rounded-full px-5 py-3 text-sm font-medium text-slate-500 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white" data-filter="hot">热门</button>
+          <button class="filter-tab rounded-full px-5 py-3 text-sm font-medium text-slate-500 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white" data-filter="following">关注</button>
+          <button class="filter-tab rounded-full px-5 py-3 text-sm font-medium text-slate-500 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white" data-filter="likes"><i class="fa-solid fa-heart mr-1 text-rose-400"></i>点赞</button>
+          <button class="filter-tab rounded-full px-5 py-3 text-sm font-medium text-slate-500 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white" data-filter="my-comments"><i class="fa-solid fa-comment mr-1 text-indigo-400"></i>我的评论</button>
+        </div>
+
+        <div id="feed" class="mt-6 space-y-6"></div>
+
+        <!-- 我的评论列表 -->
+        <div id="commentsList" class="mt-6 hidden space-y-4"></div>
+
+        <div id="loadMoreContainer" class="mt-8 hidden text-center">
+          <button id="loadMoreBtn" class="btn-elevate rounded-full border border-white/20 bg-white/50 px-6 py-3 text-sm font-medium text-slate-700 dark:bg-white/5 dark:text-slate-200">加载更多</button>
+        </div>
+      </div>
+
+      <aside class="space-y-6">
+        <div id="stats" class="soft-card glass rounded-[2rem] p-6" data-aos="fade-left">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm text-slate-500 dark:text-slate-400">个人数据</div>
+              <div id="profileName" class="mt-1 text-lg font-semibold">加载中...</div>
+            </div>
+            <div class="rounded-2xl bg-white/50 p-3 dark:bg-white/10"><i class="fa-solid fa-chart-simple text-indigo-500"></i></div>
+          </div>
+          <div class="mt-6 grid grid-cols-3 gap-3">
+            <div class="rounded-3xl bg-white/40 p-4 text-center dark:bg-white/5"><div id="postsCount" class="text-xl font-semibold">0</div><div class="mt-1 text-xs text-slate-500 dark:text-slate-400">帖子</div></div>
+            <div class="rounded-3xl bg-white/40 p-4 text-center dark:bg-white/5"><div id="followersCount" class="text-xl font-semibold">0</div><div class="mt-1 text-xs text-slate-500 dark:text-slate-400">粉丝</div></div>
+            <div class="rounded-3xl bg-white/40 p-4 text-center dark:bg-white/5"><div id="followingCount" class="text-xl font-semibold">0</div><div class="mt-1 text-xs text-slate-500 dark:text-slate-400">关注</div></div>
+          </div>
+        </div>
+
+        <div class="soft-card glass rounded-[2rem] p-6" data-aos="fade-left" data-aos-delay="80">
+          <div class="mb-4 flex items-center justify-between"><h3 class="font-semibold">热门话题</h3><i class="fa-solid fa-hashtag text-slate-400"></i></div>
+          <div id="hashtagList" class="space-y-3"></div>
+        </div>
+
+        <div class="soft-card glass rounded-[2rem] p-6" data-aos="fade-left" data-aos-delay="140">
+          <div class="mb-4 flex items-center justify-between"><h3 class="font-semibold">我的宠物</h3><i class="fa-solid fa-paw text-slate-400"></i></div>
+          <div id="myPets" class="space-y-3"></div>
+        </div>
+
+        <div class="soft-card glass rounded-[2rem] p-6" data-aos="fade-left" data-aos-delay="200">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="font-semibold">我的关注</h3>
+            <i class="fa-solid fa-user-plus text-slate-400"></i>
+          </div>
+          <!-- 搜索用户 -->
+          <div class="mb-4">
+            <div class="relative">
+              <input id="searchUserInput" type="text" placeholder="搜索用户ID或邮箱..." class="w-full rounded-xl border border-white/20 bg-white/50 px-4 py-2.5 text-sm outline-none focus:border-indigo-400 dark:bg-slate-900/30 dark:placeholder:text-slate-500" />
+              <button id="searchUserBtn" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10">
+                <i class="fa-solid fa-search"></i>
+              </button>
+            </div>
+            <!-- 搜索结果 -->
+            <div id="searchResults" class="mt-2 space-y-2 hidden"></div>
+          </div>
+          <div id="followingUsers" class="space-y-3"></div>
+        </div>
+
+        <!-- 我的粉丝 -->
+        <div class="soft-card glass rounded-[2rem] p-6" data-aos="fade-left" data-aos-delay="260">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="font-semibold">我的粉丝</h3>
+            <button id="viewAllFollowersBtn" class="text-xs text-indigo-500 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">查看全部</button>
+          </div>
+          <div id="followersPreview" class="space-y-3"></div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="mt-12 border-t border-white/15 pt-8 text-center text-sm text-slate-500 dark:text-slate-400" data-aos="fade-up">
+      <div class="flex flex-col items-center gap-3">
+        <div class="flex items-center gap-2 text-slate-900 dark:text-white"><i class="fa-solid fa-paw"></i><span class="font-medium tracking-[0.22em]">NexPet</span></div>
+        <p>简洁、舒适、科技感的宠物社交体验。</p>
+      </div>
+    </footer>
+  </main>
+
+  <div id="deleteModal" class="fixed inset-0 z-[10050] hidden items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-[2rem] border border-white/15 bg-white p-6 shadow-soft dark:bg-slate-950">
+      <h3 class="text-lg font-semibold">删除动态</h3>
+      <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">删除后将无法恢复，是否确认继续？</p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="cancelDeleteBtn" class="rounded-full border border-white/15 bg-white/50 px-5 py-3 text-sm text-slate-700 dark:bg-white/5 dark:text-slate-200">取消</button>
+        <button id="confirmDeleteBtn" class="rounded-full bg-rose-600 px-5 py-3 text-sm font-medium text-white">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 评论面板 -->
+  <div id="commentModal" class="fixed inset-0 z-[10050] hidden items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm">
+    <div class="flex max-h-[85vh] w-full max-w-lg flex-col rounded-[2rem] border border-white/15 bg-white p-6 shadow-soft dark:bg-slate-950">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold">评论 <span id="commentCount" class="text-sm font-normal text-slate-400"></span></h3>
+        <div class="flex items-center gap-3">
+          <select id="commentSortSelect" class="rounded-lg border border-white/20 bg-white/50 px-3 py-1.5 text-xs outline-none dark:bg-slate-900/30">
+            <option value="likes">按点赞排序</option>
+            <option value="latest">按时间排序</option>
+          </select>
+          <button id="closeCommentModal" class="rounded-full p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div id="commentList" class="mt-4 flex-1 overflow-auto space-y-4"></div>
+      <!-- 回复输入框（点击回复时显示） -->
+      <div id="replyInputBox" class="mt-3 hidden">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-xs text-slate-500">回复 @<span id="replyToUsername"></span></span>
+          <button id="cancelReplyBtn" class="text-xs text-rose-500 hover:text-rose-600">取消</button>
+        </div>
+        <div class="flex gap-2">
+          <input type="hidden" id="replyCommentId" value="" />
+          <input id="replyInput" type="text" placeholder="写下你的回复..." class="flex-1 rounded-xl border border-white/20 bg-white/50 px-4 py-2.5 text-sm outline-none focus:border-indigo-400 dark:bg-slate-900/30 dark:placeholder:text-slate-500" />
+          <button id="submitReply" class="btn-elevate rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white">回复</button>
+        </div>
+      </div>
+      <div class="mt-4 flex gap-2 border-t border-white/10 pt-4">
+        <input type="hidden" id="commentPostId" value="" />
+        <input id="commentInput" type="text" placeholder="写下你的评论..." class="flex-1 rounded-xl border border-white/20 bg-white/50 px-4 py-3 text-sm outline-none focus:border-indigo-400 dark:bg-slate-900/30 dark:placeholder:text-slate-500" />
+        <button id="submitComment" class="btn-elevate rounded-xl bg-indigo-500 px-5 py-3 text-sm font-medium text-white">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通知面板 -->
+  <div id="notifPanel" class="fixed right-4 top-20 z-[10060] hidden max-h-[60vh] w-80 overflow-auto rounded-[1.5rem] border border-white/15 bg-white/95 p-4 shadow-2xl backdrop-blur-xl dark:bg-slate-950/95">
+    <div class="mb-3 flex items-center justify-between">
+      <h3 class="font-semibold">通知</h3>
+      <button id="markAllRead" class="text-xs text-indigo-500 hover:text-indigo-700">全部已读</button>
+    </div>
+    <div id="notifList" class="space-y-2"></div>
+  </div>
+
+  <!-- 私信面板 -->
+  <div id="dmPanel" class="fixed right-4 top-20 z-[10060] hidden max-h-[70vh] w-96 overflow-hidden rounded-[1.5rem] border border-white/15 bg-white/95 shadow-2xl backdrop-blur-xl dark:bg-slate-950/95">
+    <div class="flex items-center justify-between border-b border-white/10 p-4">
+      <h3 class="font-semibold">私信</h3>
+      <button id="closeDmPanel" class="rounded-full p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="dmList" class="overflow-auto"></div>
+  </div>
+
+  <!-- 私信会话窗口 -->
+  <div id="dmChatPanel" class="fixed bottom-4 right-4 z-[10070] hidden max-h-[70vh] w-96 overflow-hidden rounded-[1.5rem] border border-white/15 bg-white shadow-2xl dark:bg-slate-950">
+    <div class="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-indigo-500 to-violet-500 p-4 text-white">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 overflow-hidden rounded-full bg-white/20 flex items-center justify-center text-sm font-semibold" id="dmChatAvatar"></div>
+        <div><div class="font-semibold text-sm" id="dmChatName"></div></div>
+      </div>
+      <button id="closeDmChat" class="rounded-full p-1 hover:bg-white/20"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="dmMessages" class="max-h-60 overflow-auto p-4 space-y-3"></div>
+    <div class="flex gap-2 border-t border-white/10 p-3">
+      <input id="dmInput" type="text" placeholder="输入消息..." class="flex-1 rounded-xl border border-white/20 bg-white/50 px-3 py-2 text-sm outline-none dark:bg-slate-900/30" />
+      <button id="sendDm" class="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-medium text-white">发送</button>
+    </div>
+  </div>
+
+  <!-- 粉丝面板 -->
+  <div id="followersModal" class="fixed inset-0 z-[10060] hidden items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm">
+    <div class="flex max-h-[70vh] w-full max-w-lg flex-col rounded-[2rem] border border-white/15 bg-white p-6 shadow-soft dark:bg-slate-950">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold">我的粉丝</h3>
+        <button id="closeFollowersModal" class="rounded-full p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="followersModalList" class="mt-4 flex-1 overflow-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    const API_BASE_URL = window.API_BASE_URL || ((['localhost','127.0.0.1','[::1]'].includes(location.hostname)) ? `http://localhost:${window.API_PORT || 3001}/api` : `${location.protocol}//${location.host}/api`);
+    let currentUser = null, currentUserId = null, posts = [], page = 1, currentFilter = 'latest', uploadedImages = [], composerLayout = 'default', composerFormats = new Set(), composerTopics = [], historyStack = [], historyIndex = -1, mentionedUsers = [], currentLocation = '', charLimit = 500;
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => document.querySelectorAll(s);
+
+    function escapeHtml(text){ const div = document.createElement('div'); div.textContent = text ?? ''; return div.innerHTML; }
+    // 安全渲染富文本内容（用于显示帖子原文内容，保留富文本格式但防止XSS）
+    function safeRenderHtml(text) {
+      if (!text) return '';
+      // 创建临时容器
+      const temp = document.createElement('div');
+      temp.innerHTML = text;
+      // 移除可能有危险的脚本标签和事件属性
+      temp.querySelectorAll('script,iframe,object,embed,form,input,button').forEach(el => el.remove());
+      // 移除所有 onclick, onerror 等事件属性
+      const allElements = temp.querySelectorAll('*');
+      for (const el of allElements) {
+        const attrs = [...el.attributes];
+        for (const attr of attrs) {
+          if (attr.name.startsWith('on')) {
+            el.removeAttribute(attr.name);
+          }
+        }
+      }
+      return temp.innerHTML;
+    }
+    function formatTime(dateString){ const d = new Date(dateString), n = new Date(), diff = (n-d)/1000; if(diff<60) return '刚刚'; if(diff<3600) return `${Math.floor(diff/60)}分钟前`; if(diff<86400) return `${Math.floor(diff/3600)}小时前`; if(diff<604800) return `${Math.floor(diff/86400)}天前`; return d.toLocaleDateString('zh-CN'); }
+    function getAvatarHtml(username, avatar){ return avatar ? `<img src="${avatar}" alt="${escapeHtml(username)}" class="h-full w-full object-cover">` : `<span class="text-sm font-semibold">${(username || 'U').charAt(0).toUpperCase()}</span>`; }
+    function toast(msg){ console.log(msg); }
+
+    function checkAuth(){ if(!window.Auth?.isLoggedIn?.()){ location.href = 'login.html'; return false; } currentUser = Auth.getUserData(); currentUserId = currentUser?.id; return true; }
+    function updateUserUI(){ if(!currentUser) return; $('#profileAvatar').innerHTML = currentUser.avatar ? `<img src="${currentUser.avatar}" class="h-full w-full object-cover" alt="avatar">` : `<i class="fa-solid fa-user"></i>`; }
+
+    const availableTopics = ['萌宠日常','宠物成长','今日打卡','遛狗散步','猫咪治愈','狗狗日常','毛孩子日记','互动时刻'];
+    function normalizeTopic(topic){ return (topic || '').replace(/^#+/, '').trim().replace(/\s+/g, ''); }
+    function renderTopicSelector(){ const wrap = $('#topicSelector'); if(!wrap) return; wrap.innerHTML = availableTopics.map(topic => { const active = composerTopics.includes(topic); return `<button class="topic-option inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition ${active ? 'border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-200' : 'border-white/15 bg-white/50 text-slate-600 dark:bg-slate-900/30 dark:text-slate-300'}" data-topic-option="${escapeHtml(topic)}"><i class="fa-solid fa-hashtag"></i>${escapeHtml(topic)}</button>`; }).join(''); }
+    function syncTopicChips(){ const wrap = $('#topicChips'); if(!wrap) return; wrap.innerHTML = composerTopics.map(topic => `<button class="topic-chip inline-flex items-center gap-2 rounded-full bg-indigo-500/10 px-4 py-2 text-xs font-medium text-indigo-600 dark:text-indigo-300" data-topic="${escapeHtml(topic)}"><span>#${escapeHtml(topic)}</span><i class="fa-solid fa-xmark"></i></button>`).join('') || `<div class="text-sm text-slate-500 dark:text-slate-400">还没有选择话题</div>`; renderTopicSelector(); }
+
+    // 字数统计更新
+    function updateCharCount(){ const root = getContentRoot(); if(!root) return; const count = root.innerText?.length || 0; const countEl = $('#charCount'); if(countEl) countEl.textContent = count; const countNum = parseInt(countEl?.textContent) || 0; countEl?.classList.toggle('text-rose-500', countNum > charLimit); }
+
+    // @提及功能
+    async function searchUsers(query){ if(!query) return []; try{ const res = await fetch(`${API_BASE_URL}/users?search=${encodeURIComponent(query)}`); const data = await res.json(); return (data.users || []).slice(0, 5); }catch(e){ console.error(e); return []; } }
+    function showMentionPanel(users){ const panel = $('#mentionPanel'); if(!panel) return; if(!users.length){ panel.classList.add('hidden'); return; } panel.innerHTML = users.map(u => `<button class="mention-item flex w-full items-center gap-3 rounded-lg p-3 text-left hover:bg-indigo-50 dark:hover:bg-white/5" data-user-id="${u.id || u.username}" data-username="${escapeHtml(u.username)}"><div class="h-8 w-8 overflow-hidden rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center text-xs">${(u.username || 'U').charAt(0).toUpperCase()}</div><div><div class="text-sm font-medium">${escapeHtml(u.username)}</div><div class="text-xs text-slate-500">${escapeHtml(u.petname || '宠物爱好者')}</div></div></button>`).join(''); panel.classList.remove('hidden'); }
+    function insertMention(username, userId){ mentionedUsers.push({id: userId, name: username}); const root = getContentRoot(); if(!root) return; const mention = document.createElement('span'); mention.contentEditable = 'false'; mention.className = 'mention inline-block rounded bg-indigo-100 px-1 py-0.5 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-300'; mention.textContent = `@${username} `; mention.dataset.userId = userId; root.focus(); const sel = window.getSelection(); if(sel && sel.rangeCount > 0){ const range = sel.getRangeAt(0); if(root.contains(range.commonAncestorContainer)){ range.collapse(false); range.insertNode(mention); range.setStartAfter(mention); range.collapse(true); sel.removeAllRanges(); sel.addRange(range); } } $('#mentionPanel')?.classList.add('hidden'); saveHistory(); }
+    async function handleMentionInput(e){ const root = getContentRoot(); if(!root) return; const sel = window.getSelection(); if(!sel || sel.rangeCount === 0) return; const range = sel.getRangeAt(0); const textNode = range.startContainer; if(textNode.nodeType !== Node.TEXT_NODE) return; const text = textNode.textContent; const cursorPos = range.startOffset; const atIndex = text.lastIndexOf('@', cursorPos - 1); if(atIndex === -1){ $('#mentionPanel')?.classList.add('hidden'); return; } const query = text.slice(atIndex + 1, cursorPos); if(query.includes(' ') || query.includes('\n')){ $('#mentionPanel')?.classList.add('hidden'); return; } if(query.length < 1){ $('#mentionPanel')?.classList.add('hidden'); return; } const users = await searchUsers(query); showMentionPanel(users); }
+
+    // 表情选择
+    function showEmojiPicker(){ const panel = $('#emojiPicker'); if(panel){ panel.classList.toggle('hidden'); return; } const emojis = ['😺','😸','😹','😻','😼','😽','🙀','😿','😾','🐱','🐶','🐕','🐩','🐺','🦊','🐱','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🦟','🦗','🕷️','🦂','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐅','🐆','🦓','🦍','🦧','🐘','🦛','🦏','🐪','🐫','🦒','🦘','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🦮','🐈','🐓','🦃','🦚','🦜','🦢','🦩','🕊️','🐇','🦝','🦨','🦡','🦫','🦦','🦥','🐁','🐀','🐿️','🦔']; const panelEl = document.createElement('div'); panelEl.id = 'emojiPicker'; panelEl.className = 'fixed left-1/2 top-1/2 z-[10060] max-h-80 w-80 overflow-auto rounded-2xl border border-white/20 bg-white/95 p-4 shadow-2xl backdrop-blur-xl dark:bg-slate-900/95'; panelEl.innerHTML = `<div class="mb-3 flex items-center justify-between"><h3 class="font-semibold">选择表情</h3><button id="closeEmojiPicker" class="rounded-full p-1 hover:bg-slate-100 dark:hover:bg-white/10"><i class="fa-solid fa-xmark"></i></button></div><div class="grid grid-cols-8 gap-2">${emojis.map(e => `<button class="emoji-btn rounded-lg p-2 text-xl hover:bg-slate-100 dark:hover:bg-white/10">${e}</button>`).join('')}</div>`; document.body.appendChild(panelEl); $('#closeEmojiPicker').addEventListener('click', () => panelEl.classList.add('hidden')); panelEl.addEventListener('click', (e) => { if(e.target.classList.contains('emoji-btn')){ insertEmoji(e.target.textContent); panelEl.classList.add('hidden'); } }); }
+    function insertEmoji(emoji){ const root = getContentRoot(); if(!root) return; root.focus(); const sel = window.getSelection(); if(sel && sel.rangeCount > 0){ const range = sel.getRangeAt(0); range.deleteContents(); range.insertNode(document.createTextNode(emoji)); range.setStartAfter(range.endContainer); range.collapse(true); sel.removeAllRanges(); sel.addRange(range); } saveHistory(); }
+
+    // 位置添加
+    function toggleLocationModal(){ let modal = $('#locationModal'); if(modal){ modal.classList.toggle('hidden'); return; } modal = document.createElement('div'); modal.id = 'locationModal'; modal.className = 'fixed inset-0 z-[10060] flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm'; modal.innerHTML = `<div class="w-full max-w-sm rounded-2xl border border-white/15 bg-white p-6 shadow-2xl dark:bg-slate-950"><h3 class="text-lg font-semibold">添加位置</h3><div class="mt-4 space-y-3"><input id="locationInput" type="text" placeholder="例如：北京市朝阳区" class="w-full rounded-xl border border-white/20 bg-white/50 px-4 py-3 outline-none focus:border-indigo-400 dark:bg-slate-900/30 dark:placeholder:text-slate-500" /><div class="flex flex-wrap gap-2"><button class="loc-btn rounded-full bg-slate-100 px-3 py-1.5 text-xs dark:bg-white/10" data-loc="家附近">🏠 家附近</button><button class="loc-btn rounded-full bg-slate-100 px-3 py-1.5 text-xs dark:bg-white/10" data-loc="公司">🏢 公司</button><button class="loc-btn rounded-full bg-slate-100 px-3 py-1.5 text-xs dark:bg-white/10" data-loc="公园">🌳 公园</button><button class="loc-btn rounded-full bg-slate-100 px-3 py-1.5 text-xs dark:bg-white/10" data-loc="宠物店">🛒 宠物店</button></div></div><div class="mt-6 flex items-center justify-end gap-3"><button id="cancelLocation" class="rounded-full border border-white/15 bg-white/50 px-5 py-3 text-sm dark:bg-white/5">取消</button><button id="saveLocation" class="rounded-full bg-indigo-500 px-5 py-3 text-sm font-medium text-white">确认</button></div></div>`; document.body.appendChild(modal); modal.addEventListener('click', (e) => { if(e.target.id === 'locationModal') modal.classList.add('hidden'); }); $('#cancelLocation').addEventListener('click', () => modal.classList.add('hidden')); $('#saveLocation').addEventListener('click', () => { const loc = $('#locationInput').value.trim(); if(loc){ currentLocation = loc; const tag = $('#locationTag'); const text = $('#locationText'); if(tag && text){ tag.classList.remove('hidden'); text.textContent = loc; } } modal.classList.add('hidden'); }); modal.querySelectorAll('.loc-btn').forEach(btn => { btn.addEventListener('click', () => { const loc = btn.dataset.loc; currentLocation = loc; const tag = $('#locationTag'); const text = $('#locationText'); if(tag && text){ tag.classList.remove('hidden'); text.textContent = loc; } $('#locationInput').value = loc; }); }); }
+    function removeLocation(){ currentLocation = ''; const tag = $('#locationTag'); if(tag) tag.classList.add('hidden'); }
+
+    // Word风格格式化函数
+    function getFormatCommand(fmt){ return ({ bold:'bold', italic:'italic', underline:'underline', strikethrough:'strikeThrough' })[fmt] || fmt; }
+    function toggleFormat(fmt){ if(composerFormats.has(fmt)){ composerFormats.delete(fmt); } else { composerFormats.add(fmt); } updateToolbarState(); }
+    function execFormat(cmd, value){ try{ document.execCommand(cmd, false, value || null); saveHistory(); updateToolbarState(); }catch(e){ console.error('execFormat error:', e); } }
+    function updateToolbarState(){
+      const hasSel = hasSelectionInEditor();
+      $$('.format-btn').forEach(btn=>{
+        const fmt = btn.dataset.format;
+        const cmd = getFormatCommand(fmt);
+        let active = composerFormats.has(fmt);
+        if(hasSel){ try { active = document.queryCommandState(cmd); } catch(e){} }
+        btn.classList.toggle('bg-indigo-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('dark:bg-indigo-400', active);
+        btn.classList.toggle('dark:text-white', active);
+      });
+      $$('.align-btn').forEach(btn=>{
+        const root = getContentRoot();
+        const align = btn.dataset.align;
+        const isActive = root && root.style.textAlign === align;
+        btn.classList.toggle('bg-indigo-500', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('dark:bg-indigo-400', isActive);
+        btn.classList.toggle('dark:text-white', isActive);
+      });
+    }
+    function getComposerStyle(){ return { fontFamily: $('#fontFamilySelect')?.value || 'inherit', fontSize: $('#fontSizeSelect')?.value || '16px', color: $('#fontColorPicker')?.value || '#1d4ed8', bold: composerFormats.has('bold'), italic: composerFormats.has('italic'), underline: composerFormats.has('underline'), title: composerFormats.has('title') }; }
+    function getCurrentStyle(){ return { fontFamily: $('#fontFamilySelect')?.value || 'inherit', fontSize: $('#fontSizeSelect')?.value || '16px', color: $('#fontColorPicker')?.value || '#1d4ed8' }; }
+    function getContentRoot(){ return $('#postContent'); }
+    function saveHistory(){ const root = getContentRoot(); if(!root) return; const state = root.innerHTML; if(historyIndex >= 0 && historyStack[historyIndex] === state) return; historyStack = historyStack.slice(0, historyIndex + 1); historyStack.push(state); historyIndex = historyStack.length - 1; }
+    function restoreHistory(step){ const nextIndex = historyIndex + step; if(nextIndex < 0 || nextIndex >= historyStack.length) return; historyIndex = nextIndex; const root = getContentRoot(); if(root){ root.innerHTML = historyStack[historyIndex] || ''; applyComposerMode(); } }
+    function clearFormatting(){ const root = getContentRoot(); if(!root) return; const text = root.innerText || ''; root.innerHTML = ''; root.textContent = text; composerFormats.clear(); $('#fontFamilySelect').value = 'inherit'; $('#fontSizeSelect').value = '16px'; $('#fontColorPicker').value = '#1d4ed8'; applyComposerMode(); saveHistory(); }
+    function applyComposerMode(){ const content = getContentRoot(); if(!content) return; const style = getComposerStyle(); content.style.fontFamily = style.fontFamily; content.style.fontSize = style.fontSize; content.style.color = style.color; content.style.fontWeight = style.bold ? '700' : '400'; content.style.fontStyle = style.italic ? 'italic' : 'normal'; content.style.textDecoration = style.underline ? 'underline' : 'none'; content.querySelectorAll('[data-inline-wrap="1"]').forEach(node=>{ node.style.fontFamily = node.dataset.fontFamily || style.fontFamily; node.style.fontSize = node.dataset.fontSize || style.fontSize; node.style.color = node.dataset.fontColor || style.color; node.style.fontWeight = node.dataset.fontWeight || (style.bold ? '700' : '400'); node.style.fontStyle = node.dataset.fontStyle || (style.italic ? 'italic' : 'normal'); node.style.textDecoration = node.dataset.fontDecoration || (style.underline ? 'underline' : 'none'); node.style.background = node.dataset.highlight ? 'linear-gradient(transparent 60%, rgba(250, 204, 21, 0.35) 60%)' : 'none'; }); }
+    function serializeComposerContent(){ const root = getContentRoot(); return root ? root.innerHTML.trim().replace(/<div><br><\/div>/g, '<br>') : ''; }
+    function renderPreviewContent(){ const root = getContentRoot(); return root ? root.innerHTML : ''; }
+    function getPreviewHtml(){ const style = getComposerStyle(); const html = renderPreviewContent(); const bodyStyle = `font-family:${style.fontFamily};font-size:${style.fontSize};color:${style.color};font-weight:${style.bold ? '700' : '400'};${style.italic ? 'font-style:italic;' : ''}${style.underline ? 'text-decoration:underline;' : ''}`; const imagesHtml = uploadedImages.length ? `<div class="mt-4 grid gap-3 ${uploadedImages.length===1?'grid-cols-1':'md:grid-cols-2'}">${uploadedImages.map((img,i)=>`<div class="overflow-hidden rounded-[1.5rem] bg-slate-950/5"><img src="${img.preview}" class="h-full w-full object-cover" alt="preview ${i+1}"></div>`).join('')}</div>` : ''; const contentHtml = html || '这里会显示全部内容'; const topicsHtml = composerTopics.length ? `<div class="mt-4 flex flex-wrap gap-2">${composerTopics.map(t=>`<span class="rounded-full bg-indigo-500/10 px-3 py-1 text-xs text-indigo-600">#${escapeHtml(t)}</span>`).join('')}</div>` : ''; const layoutLabel = ({default:'默认布局', card:'卡片布局', poster:'海报布局', split:'左右分栏'})[composerLayout] || '默认布局'; const locTag = currentLocation ? `<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500 dark:bg-white/10"><i class="fa-solid fa-location-dot"></i>${escapeHtml(currentLocation)}</span>` : ''; let previewHtml = ''; if(composerLayout === 'card'){ previewHtml = `<div class="rounded-[2rem] border border-white/15 bg-white/70 p-6 shadow-soft"><div class="flex items-center gap-3 mb-4"><div class="h-10 w-10 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500"></div><div><div class="font-semibold text-sm">${escapeHtml(currentUser?.username || '当前用户')}</div><div class="text-xs text-slate-500">刚刚</div></div></div><div class="whitespace-pre-wrap text-sm leading-7" style="${bodyStyle}">${contentHtml}</div>${topicsHtml}${locTag}${imagesHtml}</div>`; } else if(composerLayout === 'poster'){ previewHtml = `<div class="rounded-[2.25rem] overflow-hidden shadow-soft"><div class="rounded-[1.5rem] bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 px-6 py-5 text-white"><div class="text-xs uppercase tracking-[0.3em] opacity-80">Poster Layout</div><div class="mt-2 text-xl font-semibold">${escapeHtml(currentUser?.username || '当前用户')} 的动态</div></div><div class="rounded-[1.5rem] bg-white p-6 dark:bg-slate-950"><div class="whitespace-pre-wrap text-sm leading-7" style="${bodyStyle}">${contentHtml}</div>${topicsHtml}${locTag}${imagesHtml}</div></div>`; } else if(composerLayout === 'split'){ previewHtml = `<div class="rounded-[2rem] border border-white/15 bg-white/65 p-6 shadow-soft"><div class="flex gap-4 items-stretch"><div class="w-40 shrink-0 overflow-hidden rounded-[1.5rem] bg-slate-950/5">${uploadedImages.length ? `<img src="${uploadedImages[0].preview}" class="h-full w-full object-cover" alt="preview">` : '<div class="flex h-full w-full items-center justify-center text-slate-400"><i class="fa-regular fa-image text-2xl"></i></div>'}</div><div><div class="flex items-center gap-3 mb-3"><div class="h-10 w-10 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500"></div><div><div class="font-semibold text-sm">${escapeHtml(currentUser?.username || '当前用户')}</div><div class="text-xs text-slate-500">刚刚</div></div></div><div class="whitespace-pre-wrap text-sm leading-7" style="${bodyStyle}">${contentHtml}</div>${topicsHtml}${locTag}${imagesHtml}</div></div></div>`; } else { previewHtml = `<div class="rounded-[2rem] border border-white/15 bg-white/65 p-6 shadow-soft"><div class="flex items-center gap-3 mb-4"><div class="h-10 w-10 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500"></div><div><div class="font-semibold text-sm">${escapeHtml(currentUser?.username || '当前用户')}</div><div class="text-xs text-slate-500">刚刚</div></div></div><div class="whitespace-pre-wrap text-sm leading-7" style="${bodyStyle}">${contentHtml}</div>${topicsHtml}${locTag}${imagesHtml}</div>`; } return `<div class="space-y-3"><div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-500">${layoutLabel}</span><span class="text-xs text-slate-400">${composerLayout}</span></div>${previewHtml}</div>`; }
+    function setLayout(layout){ composerLayout = layout; $$('.layout-btn').forEach(btn => { const active = btn.dataset.layout === layout; btn.className = `layout-btn rounded-full px-4 py-2 text-xs font-semibold ${active ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950' : 'bg-white/60 text-slate-600 dark:bg-white/5 dark:text-slate-300'}`; }); applyComposerMode(); }
+    function hasSelectionInEditor(){ const el = getContentRoot(); const selection = window.getSelection(); if(!el || !selection || selection.rangeCount === 0 || selection.isCollapsed) return false; const range = selection.getRangeAt(0); return el.contains(range.commonAncestorContainer); }
+    function applyInlineStyleToSelection(overrides = {}){ const el = getContentRoot(); const selection = window.getSelection(); if(!el || !selection || selection.rangeCount === 0) return false; const range = selection.getRangeAt(0); if(!el.contains(range.commonAncestorContainer) || selection.isCollapsed) return false; const span = document.createElement('span'); span.dataset.inlineWrap = '1'; span.dataset.fontFamily = overrides.fontFamily ?? ($('#fontFamilySelect')?.value || 'inherit'); span.dataset.fontSize = overrides.fontSize ?? ($('#fontSizeSelect')?.value || '16px'); span.dataset.fontColor = overrides.fontColor ?? ($('#fontColorPicker')?.value || '#1d4ed8'); span.dataset.fontWeight = overrides.fontWeight ?? (composerFormats.has('bold') ? '700' : '400'); span.dataset.fontStyle = overrides.fontStyle ?? (composerFormats.has('italic') ? 'italic' : 'normal'); span.dataset.fontDecoration = overrides.fontDecoration ?? (composerFormats.has('underline') ? 'underline' : 'none'); span.textContent = range.toString(); range.deleteContents(); range.insertNode(span); selection.removeAllRanges(); applyComposerMode(); saveHistory(); return true; }
+    function wrapSelection(){ const el = getContentRoot(); const selection = window.getSelection(); if(!el || !selection || selection.rangeCount === 0) return; const range = selection.getRangeAt(0); if(!el.contains(range.commonAncestorContainer)) return; const selectedText = range.toString() || '文本'; const tag = document.createElement('span'); tag.dataset.inlineWrap = '1'; tag.dataset.fontFamily = $('#fontFamilySelect')?.value || 'inherit'; tag.dataset.fontSize = $('#fontSizeSelect')?.value || '16px'; tag.dataset.fontColor = $('#fontColorPicker')?.value || '#1d4ed8'; tag.dataset.fontWeight = composerFormats.has('bold') ? '700' : '400'; tag.dataset.fontStyle = composerFormats.has('italic') ? 'italic' : 'normal'; tag.dataset.fontDecoration = composerFormats.has('underline') ? 'underline' : 'none'; tag.dataset.highlight = '1'; tag.style.background = 'linear-gradient(transparent 60%, rgba(250, 204, 21, 0.35) 60%)'; tag.textContent = selectedText; range.deleteContents(); range.insertNode(tag); selection.removeAllRanges(); applyComposerMode(); saveHistory(); }
+    function clearSelectionFormatting(){ const el = getContentRoot(); const selection = window.getSelection(); if(!el || !selection || selection.rangeCount === 0) return false; const range = selection.getRangeAt(0); if(!el.contains(range.commonAncestorContainer) || selection.isCollapsed) return false; const text = range.toString(); const span = document.createElement('span'); span.dataset.inlineWrap = '1'; span.textContent = text; range.deleteContents(); range.insertNode(span); selection.removeAllRanges(); applyComposerMode(); saveHistory(); return true; }
+    function addTopic(rawTopic){ const topic = normalizeTopic(rawTopic); if(!topic) return; if(!composerTopics.includes(topic)) composerTopics.push(topic); syncTopicChips(); applyComposerMode(); }
+    function toggleTopic(topic){ const clean = normalizeTopic(topic); if(!clean) return; composerTopics = composerTopics.includes(clean) ? composerTopics.filter(t => t !== clean) : [...composerTopics, clean]; syncTopicChips(); applyComposerMode(); }
+
+    async function fetchPosts(filter='latest', pageNum=1, append=false){
+      try{
+        const userIdParam = currentUserId ? `&userId=${encodeURIComponent(currentUserId)}` : '';
+
+        // 如果是点赞过滤，调用专门的API
+        if(filter === 'likes'){
+          const res = await fetch(`${API_BASE_URL}/social/user/likes?userId=${encodeURIComponent(currentUserId)}&page=${pageNum}&limit=10`);
+          const data = await res.json();
+          if(data.success){
+            posts = append ? [...posts, ...(data.posts||[])] : (data.posts||[]);
+            renderPosts(posts, append);
+            $('#loadMoreContainer').classList.toggle('hidden', (data.posts||[]).length < 10);
+          } else {
+            if(!append) renderPosts([], false);
+          }
+          return;
+        }
+
+        const res = await fetch(`${API_BASE_URL}/social/posts?type=${filter}&page=${pageNum}&limit=10${userIdParam}`);
+        const data = await res.json();
+        if(data.success){ posts = append ? [...posts, ...(data.posts||[])] : (data.posts||[]); renderPosts(posts, append); $('#loadMoreContainer').classList.toggle('hidden', (data.posts||[]).length < 10); } else { if(!append) renderPosts([], false); }
+      }catch(e){ console.error(e); if(!append) renderPosts([], false); }
+    }
+
+    function isOwnPost(post){ return String(post.user_id || post.user?.id || '') === String(currentUserId || ''); }
+    function getVisibilityMeta(visibility){ return ({ public: { label: '公开', cls: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/20' }, followers: { label: '仅粉丝可见', cls: 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/20' }, private: { label: '私密', cls: 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/20' } })[visibility] || { label: visibility || '公开', cls: 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/20' } }
+    function openDeleteModal(postId){ const modal = $('#deleteModal'); modal.dataset.postId = postId; modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    function closeDeleteModal(){ const modal = $('#deleteModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); modal.dataset.postId = ''; }
+    async function deletePost(postId){ try{ const res = await fetch(`${API_BASE_URL}/social/posts/${postId}?userId=${encodeURIComponent(currentUserId)}`, { method:'DELETE' }); const data = await res.json(); if(!data.success) throw new Error(data.message || '删除失败'); page=1; await fetchPosts(currentFilter,page,false); toast('删除成功'); }catch(err){ console.error(err); toast(err.message || '删除失败'); } }
+    async function updatePostVisibility(postId, visibility){ try{ const res = await fetch(`${API_BASE_URL}/social/posts/${postId}`, { method:'PUT', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ userId: currentUserId, visibility }) }); const data = await res.json(); if(!data.success) throw new Error(data.message || '更新失败'); page=1; await fetchPosts(currentFilter,page,false); toast('已更新可见性'); }catch(err){ console.error(err); toast(err.message || '更新失败'); } }
+
+    // 点赞
+    async function handleLike(btn){
+      if(!currentUserId) return toast('请先登录');
+      const postId = btn.dataset.postId;
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/like`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ postId, userId: currentUserId, username: currentUser?.username }) });
+        const data = await res.json();
+        if(data.success){
+          const icon = btn.querySelector('i');
+          const countEl = btn.querySelector('.like-count');
+          const isLiked = data.liked;
+          const newCount = data.likesCount;
+          if(icon){ icon.className = isLiked ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart'; }
+          if(countEl) countEl.textContent = newCount;
+          btn.classList.toggle('text-rose-500', isLiked);
+          btn.classList.toggle('bg-rose-50', isLiked);
+        }
+      } catch(e){ console.error(e); toast('操作失败'); }
+    }
+
+    // 收藏
+    async function handleCollect(btn){
+      if(!currentUserId) return toast('请先登录');
+      const postId = btn.dataset.postId;
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/collect`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ postId, userId: currentUserId, username: currentUser?.username }) });
+        const data = await res.json();
+        if(data.success){
+          const icon = btn.querySelector('i');
+          const countEl = btn.querySelector('.collect-count');
+          const isCollected = data.collected;
+          if(icon){ icon.className = isCollected ? 'fa-solid fa-bookmark text-amber-500' : 'fa-regular fa-bookmark'; }
+          if(countEl) countEl.textContent = data.count;
+          btn.classList.toggle('text-amber-500', isCollected);
+          btn.classList.toggle('bg-amber-50', isCollected);
+          toast(isCollected ? '已收藏' : '已取消收藏');
+        }
+      } catch(e){ console.error(e); toast('操作失败'); }
+    }
+
+    // 评论面板（展开式）
+    let currentCommentSort = 'likes'; // 默认按点赞排序
+    let expandedPostId = null; // 当前展开评论的帖子ID
+    function handleCommentClick(btn){
+      const postId = btn.dataset.postId;
+      const postArticle = btn.closest('article');
+      const commentSection = postArticle?.querySelector('.inline-comment-section');
+
+      // 如果点击的是同一个帖子，则收起
+      if (expandedPostId === postId) {
+        if (commentSection) {
+          commentSection.classList.add('hidden');
+          commentSection.classList.remove('block');
+        }
+        expandedPostId = null;
+        return;
+      }
+
+      // 收起之前的评论区
+      $$('.inline-comment-section').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('block');
+      });
+      expandedPostId = postId;
+
+      // 显示评论区
+      if (commentSection) {
+        commentSection.classList.remove('hidden');
+        commentSection.classList.add('block');
+        const commentList = commentSection.querySelector('.inline-comment-list');
+        const inlineCommentInput = commentSection.querySelector('.inline-comment-input');
+        if (commentList) {
+          commentList.innerHTML = '<div class="text-center text-slate-400 py-4"><i class="fa-solid fa-spinner fa-spin"></i> 加载中...</div>';
+        }
+        if (inlineCommentInput) {
+          inlineCommentInput.dataset.postId = postId;
+        }
+        loadInlineComments(postId, currentCommentSort, commentList);
+      }
+    }
+
+    async function loadInlineComments(postId, sort = 'likes', listEl = null){
+      if (!listEl) return;
+      try {
+        currentCommentSort = sort;
+        const res = await fetch(`${API_BASE_URL}/social/comments?postId=${postId}&sort=${sort}`);
+        const data = await res.json();
+        if(data.success){
+          const total = data.total || 0;
+
+          if(!data.comments?.length){
+            listEl.innerHTML = '<div class="text-center text-slate-400 py-4">还没有评论，快来抢沙发吧~</div>';
+            return;
+          }
+
+          // 获取当前用户对这些评论的点赞状态
+          const likeChecks = await Promise.all(data.comments.map(async c => {
+            if(!currentUserId) return { ...c, isLiked: false };
+            try {
+              const r = await fetch(`${API_BASE_URL}/social/comment/like/check?commentId=${c.id}&userId=${currentUserId}`);
+              const d = await r.json();
+              return { ...c, isLiked: d.liked || false };
+            } catch(e) { return { ...c, isLiked: false }; }
+          }));
+
+          listEl.innerHTML = likeChecks.map(c => {
+            const avatar = c.user_avatar || c.avatar || '';
+            const isOwner = String(c.user_id) === String(currentUserId);
+            return `
+            <div class="comment-item rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50/50 dark:bg-slate-800/20 p-3 mb-2" data-comment-id="${escapeHtml(c.id)}">
+              <div class="flex gap-3">
+                <div class="comment-user-avatar cursor-pointer shrink-0" data-user-id="${escapeHtml(c.user_id)}" data-username="${escapeHtml(c.username)}">
+                  <div class="h-8 w-8 overflow-hidden rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-white text-xs font-semibold">${getAvatarHtml(c.username, avatar)}</div>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="comment-username text-xs font-semibold text-slate-900 dark:text-white cursor-pointer hover:text-indigo-500" data-user-id="${escapeHtml(c.user_id)}" data-username="${escapeHtml(c.username)}">${escapeHtml(c.username)}</span>
+                    <span class="text-xs text-slate-400">${formatTime(c.created_at)}</span>
+                    ${isOwner ? `<button class="delete-comment-btn ml-auto text-xs text-slate-400 hover:text-rose-500" data-comment-id="${escapeHtml(c.id)}">删除</button>` : ''}
+                  </div>
+                  <div class="mt-1 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(c.content)}</div>
+                  <div class="mt-2 flex items-center gap-4">
+                    <button class="inline-comment-like-btn flex items-center gap-1.5 text-xs transition ${c.isLiked ? 'text-rose-500' : 'text-slate-400 hover:text-rose-500'}" data-comment-id="${escapeHtml(c.id)}" data-likes="${c.likes_count || 0}">
+                      <i class="${c.isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                      <span class="comment-like-count">${c.likes_count || 0}</span>
+                    </button>
+                    <button class="inline-reply-btn flex items-center gap-1.5 text-xs text-slate-400 hover:text-indigo-500 transition" data-comment-id="${escapeHtml(c.id)}" data-username="${escapeHtml(c.username)}">
+                      <i class="fa-regular fa-comment"></i>
+                      <span>回复</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              ${c.replies?.length ? `
+              <div class="replies-section mt-2 ml-11 pl-3 border-l-2 border-indigo-200 dark:border-indigo-700/50 space-y-2">
+                ${c.replies.map(r => {
+                  const replyAvatar = r.user_avatar || r.avatar || '';
+                  const isReplyOwner = String(r.user_id) === String(currentUserId);
+                  return `
+                  <div class="reply-item flex gap-2">
+                    <div class="reply-user-avatar cursor-pointer shrink-0" data-user-id="${escapeHtml(r.user_id)}" data-username="${escapeHtml(r.username)}">
+                      <div class="h-6 w-6 overflow-hidden rounded-full bg-gradient-to-br from-cyan-500 to-teal-500 flex items-center justify-center text-white text-xs">${getAvatarHtml(r.username, replyAvatar)}</div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="reply-username text-xs font-semibold text-slate-900 dark:text-white cursor-pointer hover:text-indigo-500" data-user-id="${escapeHtml(r.user_id)}" data-username="${escapeHtml(r.username)}">${escapeHtml(r.username)}</span>
+                        ${r.reply_to_username ? `<span class="text-xs text-slate-400">回复</span><span class="text-xs font-semibold text-indigo-500">@${escapeHtml(r.reply_to_username)}</span>` : ''}
+                        <span class="text-xs text-slate-400">${formatTime(r.created_at)}</span>
+                        ${isReplyOwner ? `<button class="delete-reply-btn ml-auto text-xs text-slate-400 hover:text-rose-500" data-reply-id="${escapeHtml(r.id)}" data-comment-id="${escapeHtml(c.id)}">删除</button>` : ''}
+                        <button class="inline-reply-to-reply-btn text-xs text-slate-400 hover:text-indigo-500 ml-2" data-comment-id="${escapeHtml(c.id)}" data-username="${escapeHtml(r.username)}">回复</button>
+                      </div>
+                      <div class="mt-0.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(r.content)}</div>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>` : ''}
+            </div>`;
+          }).join('');
+
+          // 绑定评论点赞事件
+          bindInlineCommentLikeEvents();
+          // 绑定回复事件
+          bindInlineReplyEvents();
+          // 绑定删除评论事件
+          bindDeleteCommentEvents();
+        }
+      } catch(e){ listEl.innerHTML = '<div class="text-center text-slate-400 py-4">加载失败</div>'; }
+    }
+
+    // 绑定内联评论点赞事件
+    function bindInlineCommentLikeEvents(){
+      $$('.inline-comment-like-btn').forEach(btn => {
+        btn.onclick = async () => {
+          if(!currentUserId) return toast('请先登录');
+          const commentId = btn.dataset.commentId;
+          try {
+            const res = await fetch(`${API_BASE_URL}/social/comment/like`, {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({ commentId, userId: currentUserId, username: currentUser?.username })
+            });
+            const data = await res.json();
+            if(data.success){
+              const icon = btn.querySelector('i');
+              const countEl = btn.querySelector('.comment-like-count');
+              const isLiked = data.liked;
+              if(icon){ icon.className = isLiked ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart'; }
+              if(countEl) countEl.textContent = data.likesCount;
+              btn.classList.toggle('text-rose-500', isLiked);
+              btn.classList.toggle('text-slate-400', !isLiked);
+            }
+          } catch(e){ toast('操作失败'); }
+        };
+      });
+    }
+
+    // 绑定内联回复事件
+    function bindInlineReplyEvents(){
+      $$('.inline-reply-btn').forEach(btn => {
+        btn.onclick = () => {
+          if(!currentUserId) return toast('请先登录');
+          const commentId = btn.dataset.commentId;
+          const username = btn.dataset.username;
+          const postArticle = btn.closest('article');
+          const replyBox = postArticle?.querySelector('.inline-reply-box');
+          const replyInput = postArticle?.querySelector('.inline-reply-input');
+          const replyToSpan = postArticle?.querySelector('.inline-reply-to');
+          const replyCommentIdInput = postArticle?.querySelector('.inline-reply-comment-id');
+
+          if(replyBox && replyInput && replyToSpan) {
+            replyBox.classList.remove('hidden');
+            replyToSpan.textContent = username;
+            replyInput.focus();
+            if(replyCommentIdInput) replyCommentIdInput.value = commentId;
+          }
+        };
+      });
+
+      // 绑定"回复的回复"按钮
+      $$('.inline-reply-to-reply-btn').forEach(btn => {
+        btn.onclick = () => {
+          if(!currentUserId) return toast('请先登录');
+          const commentId = btn.dataset.commentId;
+          const username = btn.dataset.username;
+          const postArticle = btn.closest('article');
+          const replyBox = postArticle?.querySelector('.inline-reply-box');
+          const replyInput = postArticle?.querySelector('.inline-reply-input');
+          const replyToSpan = postArticle?.querySelector('.inline-reply-to');
+          const replyCommentIdInput = postArticle?.querySelector('.inline-reply-comment-id');
+
+          if(replyBox && replyInput && replyToSpan) {
+            replyBox.classList.remove('hidden');
+            replyToSpan.textContent = username;
+            replyInput.focus();
+            if(replyCommentIdInput) replyCommentIdInput.value = commentId;
+          }
+        };
+      });
+    }
+
+    // 绑定删除评论事件
+    function bindDeleteCommentEvents(){
+      // 删除评论
+      $$('.delete-comment-btn').forEach(btn => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          if(!currentUserId) return toast('请先登录');
+          const commentId = btn.dataset.commentId;
+          if(!confirm('确定要删除这条评论吗？')) return;
+
+          try {
+            const res = await fetch(`${API_BASE_URL}/social/comments/${commentId}?userId=${encodeURIComponent(currentUserId)}`, {
+              method: 'DELETE'
+            });
+            const data = await res.json();
+            if(data.success){
+              toast('评论已删除');
+              // 重新加载评论
+              const postArticle = btn.closest('article');
+              const commentSection = postArticle?.querySelector('.inline-comment-section');
+              const commentList = commentSection?.querySelector('.inline-comment-list');
+              const postId = commentSection?.querySelector('.inline-comment-input')?.dataset.postId;
+              if(postId && commentList) loadInlineComments(postId, currentCommentSort, commentList);
+            } else {
+              toast(data.message || '删除失败');
+            }
+          } catch(e){ toast('删除失败'); }
+        };
+      });
+
+      // 删除回复
+      $$('.delete-reply-btn').forEach(btn => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          if(!currentUserId) return toast('请先登录');
+          const replyId = btn.dataset.replyId;
+          if(!confirm('确定要删除这条回复吗？')) return;
+
+          try {
+            const res = await fetch(`${API_BASE_URL}/social/comments/${replyId}?userId=${encodeURIComponent(currentUserId)}`, {
+              method: 'DELETE'
+            });
+            const data = await res.json();
+            if(data.success){
+              toast('回复已删除');
+              // 重新加载评论
+              const postArticle = btn.closest('article');
+              const commentSection = postArticle?.querySelector('.inline-comment-section');
+              const commentList = commentSection?.querySelector('.inline-comment-list');
+              const postId = commentSection?.querySelector('.inline-comment-input')?.dataset.postId;
+              if(postId && commentList) loadInlineComments(postId, currentCommentSort, commentList);
+            } else {
+              toast(data.message || '删除失败');
+            }
+          } catch(e){ toast('删除失败'); }
+        };
+      });
+    }
+
+    // 内联评论提交
+    async function submitInlineComment(postId) {
+      const postArticle = document.querySelector(`article[data-post-id="${postId}"]`) || Array.from($$('article')).find(a => a.querySelector(`.inline-comment-input[data-post-id="${postId}"]`));
+      if (!postArticle) return;
+      const input = postArticle.querySelector('.inline-comment-input');
+      const content = input?.value.trim();
+      if (!content) return toast('请输入评论内容');
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/comments`, {
+          method: 'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ postId, userId: currentUserId, username: currentUser?.username, content })
+        });
+        const data = await res.json();
+        if(data.success){
+          input.value = '';
+          // 隐藏回复框
+          const replyBox = postArticle.querySelector('.inline-reply-box');
+          if(replyBox) replyBox.classList.add('hidden');
+          // 重新加载评论
+          const listEl = postArticle.querySelector('.inline-comment-list');
+          if(listEl) loadInlineComments(postId, currentCommentSort, listEl);
+          // 更新评论数
+          const commentBtn = postArticle.querySelector('.comment-btn');
+          if(commentBtn) {
+            const count = parseInt(commentBtn.textContent.match(/\d+/)?.[0] || '0') + 1;
+            commentBtn.innerHTML = `<i class="fa-regular fa-comment"></i> ${count}`;
+          }
+          toast('评论成功');
+        }
+      } catch(e){ toast('评论失败'); }
+    }
+
+    // 内联回复提交
+    async function submitInlineReply(postId) {
+      const postArticle = document.querySelector(`article[data-post-id="${postId}"]`) || Array.from($$('article')).find(a => a.querySelector(`.inline-comment-input[data-post-id="${postId}"]`));
+      if (!postArticle) return;
+      const input = postArticle.querySelector('.inline-reply-input');
+      const content = input?.value.trim();
+      const replyCommentIdInput = postArticle.querySelector('.inline-reply-comment-id');
+      const parentId = replyCommentIdInput?.value;
+      const replyToSpan = postArticle.querySelector('.inline-reply-to');
+      const replyToUsername = replyToSpan?.textContent || '';
+
+      if (!content) return toast('请输入回复内容');
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/comments`, {
+          method: 'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({
+            postId,
+            userId: currentUserId,
+            username: currentUser?.username,
+            content,
+            parentId,
+            replyToUsername
+          })
+        });
+        const data = await res.json();
+        if(data.success){
+          input.value = '';
+          const replyBox = postArticle.querySelector('.inline-reply-box');
+          if(replyBox) replyBox.classList.add('hidden');
+          const listEl = postArticle.querySelector('.inline-comment-list');
+          if(listEl) loadInlineComments(postId, currentCommentSort, listEl);
+          toast('回复成功');
+        }
+      } catch(e){ toast('回复失败'); }
+    }
+
+    async function loadComments(postId, sort = 'likes'){
+      try {
+        currentCommentSort = sort;
+        const res = await fetch(`${API_BASE_URL}/social/comments?postId=${postId}&sort=${sort}`);
+        const data = await res.json();
+        if(data.success){
+          const list = $('#commentList');
+          const total = data.total || 0;
+          $('#commentCount').textContent = total > 0 ? `(${total})` : '';
+
+          if(!data.comments?.length){
+            list.innerHTML = '<div class="text-center text-slate-400 py-8">还没有评论，快来抢沙发吧~</div>';
+            return;
+          }
+
+          // 获取当前用户对这些评论的点赞状态
+          const likeChecks = await Promise.all(data.comments.map(async c => {
+            if(!currentUserId) return { ...c, isLiked: false };
+            try {
+              const r = await fetch(`${API_BASE_URL}/social/comment/like/check?commentId=${c.id}&userId=${currentUserId}`);
+              const d = await r.json();
+              return { ...c, isLiked: d.liked || false };
+            } catch(e) { return { ...c, isLiked: false }; }
+          }));
+
+          list.innerHTML = likeChecks.map(c => {
+            const avatar = c.user_avatar || c.avatar || '';
+            return `
+            <div class="comment-item rounded-2xl border border-slate-100 dark:border-slate-700/50 bg-slate-50/50 dark:bg-slate-800/20 p-4">
+              <div class="flex gap-3">
+                <div class="comment-user-avatar cursor-pointer shrink-0" data-user-id="${escapeHtml(c.user_id)}" data-username="${escapeHtml(c.username)}">
+                  <div class="h-10 w-10 overflow-hidden rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-white text-sm font-semibold">${getAvatarHtml(c.username, avatar)}</div>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="comment-username text-sm font-semibold text-slate-900 dark:text-white cursor-pointer hover:text-indigo-500" data-user-id="${escapeHtml(c.user_id)}" data-username="${escapeHtml(c.username)}">${escapeHtml(c.username)}</span>
+                    <span class="text-xs text-slate-400">${formatTime(c.created_at)}</span>
+                  </div>
+                  <div class="mt-2 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(c.content)}</div>
+                  <div class="mt-3 flex items-center gap-4">
+                    <button class="comment-like-btn flex items-center gap-1.5 text-xs transition ${c.isLiked ? 'text-rose-500' : 'text-slate-400 hover:text-rose-500'}" data-comment-id="${escapeHtml(c.id)}" data-likes="${c.likes_count || 0}">
+                      <i class="${c.isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                      <span class="comment-like-count">${c.likes_count || 0}</span>
+                    </button>
+                    <button class="reply-btn flex items-center gap-1.5 text-xs text-slate-400 hover:text-indigo-500 transition" data-comment-id="${escapeHtml(c.id)}" data-username="${escapeHtml(c.username)}">
+                      <i class="fa-regular fa-comment"></i>
+                      <span>回复</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              ${c.replies?.length ? `
+              <div class="replies-section mt-3 ml-13 pl-4 border-l-2 border-indigo-200 dark:border-indigo-700/50 space-y-3">
+                ${c.replies.map(r => {
+                  const replyAvatar = r.user_avatar || r.avatar || '';
+                  return `
+                  <div class="reply-item flex gap-2">
+                    <div class="reply-user-avatar cursor-pointer shrink-0" data-user-id="${escapeHtml(r.user_id)}" data-username="${escapeHtml(r.username)}">
+                      <div class="h-8 w-8 overflow-hidden rounded-full bg-gradient-to-br from-cyan-500 to-teal-500 flex items-center justify-center text-white text-xs">${getAvatarHtml(r.username, replyAvatar)}</div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="reply-username text-xs font-semibold text-slate-900 dark:text-white cursor-pointer hover:text-indigo-500" data-user-id="${escapeHtml(r.user_id)}" data-username="${escapeHtml(r.username)}">${escapeHtml(r.username)}</span>
+                        ${r.reply_to_username ? `<span class="text-xs text-slate-400">回复</span><span class="text-xs font-semibold text-indigo-500">@${escapeHtml(r.reply_to_username)}</span>` : ''}
+                        <span class="text-xs text-slate-400">${formatTime(r.created_at)}</span>
+                      </div>
+                      <div class="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(r.content)}</div>
+                      <div class="mt-2 flex items-center gap-3">
+                        <button class="reply-reply-btn text-xs text-slate-400 hover:text-indigo-500 transition" data-comment-id="${escapeHtml(c.id)}" data-reply-id="${escapeHtml(r.id)}" data-username="${escapeHtml(r.username)}">回复</button>
+                      </div>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>` : ''}
+            </div>`;
+          }).join('');
+
+          // 绑定评论点赞事件
+          bindCommentLikeEvents();
+          // 绑定回复事件
+          bindReplyEvents();
+          // 绑定用户点击事件
+          bindCommentUserClickEvents();
+        }
+      } catch(e){ $('#commentList').innerHTML = '<div class="text-center text-slate-400 py-8">加载失败</div>'; }
+    }
+
+    // 绑定评论点赞事件
+    function bindCommentLikeEvents(){
+      $$('.comment-like-btn').forEach(btn => {
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+        newBtn.addEventListener('click', async () => {
+          if(!currentUserId) return toast('请先登录');
+          const commentId = newBtn.dataset.commentId;
+          try {
+            const res = await fetch(`${API_BASE_URL}/social/comment/like`, {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({ commentId, userId: currentUserId, username: currentUser?.username })
+            });
+            const data = await res.json();
+            if(data.success){
+              const icon = newBtn.querySelector('i');
+              const countEl = newBtn.querySelector('.comment-like-count');
+              const isLiked = data.liked;
+              if(icon){ icon.className = isLiked ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart'; }
+              if(countEl) countEl.textContent = data.likesCount;
+              newBtn.classList.toggle('text-rose-500', isLiked);
+              newBtn.classList.toggle('text-slate-400', !isLiked);
+            }
+          } catch(e){ toast('操作失败'); }
+        });
+      });
+    }
+
+    // 绑定回复事件
+    function bindReplyEvents(){
+      $$('.reply-btn').forEach(btn => {
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+        newBtn.addEventListener('click', () => {
+          const commentId = newBtn.dataset.commentId;
+          const username = newBtn.dataset.username;
+          showReplyInput(commentId, null, username);
+        });
+      });
+      $$('.reply-reply-btn').forEach(btn => {
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+        newBtn.addEventListener('click', () => {
+          const commentId = newBtn.dataset.commentId;
+          const replyId = newBtn.dataset.replyId;
+          const username = newBtn.dataset.username;
+          showReplyInput(commentId, replyId, username);
+        });
+      });
+    }
+
+    // 显示回复输入框
+    function showReplyInput(commentId, replyId, username){
+      $('#replyCommentId').value = replyId || '';
+      $('#replyToUsername').textContent = username;
+      $('#replyInputBox').classList.remove('hidden');
+      $('#replyInput').focus();
+    }
+
+    // 绑定评论用户点击事件
+    function bindCommentUserClickEvents(){
+      // 点击头像或用户名
+      $$('.comment-user-avatar, .comment-username, .reply-user-avatar, .reply-username').forEach(el => {
+        const newEl = el.cloneNode(true);
+        el.parentNode.replaceChild(newEl, el);
+        newEl.addEventListener('click', async () => {
+          const userId = newEl.dataset.userId;
+          const username = newEl.dataset.username;
+          if(!userId || userId === currentUserId) return;
+
+          // 检查是否已关注
+          if(!currentUserId) return toast('请先登录');
+          try {
+            const r = await fetch(`${API_BASE_URL}/social/follow/check?followerId=${encodeURIComponent(currentUserId)}&followingId=${encodeURIComponent(userId)}`);
+            const d = await r.json();
+            const isFollowing = d.followed || false;
+
+            if(confirm(`关注 @${username}？`)){
+              const res = await fetch(`${API_BASE_URL}/social/follow`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ followerId: currentUserId, followerName: currentUser?.username, followingId: userId, followingName: username })
+              });
+              const data = await res.json();
+              if(data.success){
+                toast(`已关注 ${username}`);
+                loadFollowingUsers();
+                loadUserStats();
+              }
+            }
+          } catch(e){ toast('操作失败'); }
+        });
+      });
+    }
+
+    // 提交评论
+    $('#submitComment')?.addEventListener('click', async ()=>{
+      const postId = $('#commentPostId')?.value;
+      const content = $('#commentInput')?.value?.trim();
+      if(!postId || !content) return;
+      if(!currentUserId) return toast('请先登录');
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/comments`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ postId, userId: currentUserId, username: currentUser?.username, content }) });
+        const data = await res.json();
+        if(data.success){
+          $('#commentInput').value = '';
+          loadComments(postId, currentCommentSort);
+          toast('评论成功');
+        }
+      } catch(e){ toast('评论失败'); }
+    });
+
+    // 提交回复
+    $('#submitReply')?.addEventListener('click', async ()=>{
+      const postId = $('#commentPostId')?.value;
+      const commentId = $('#commentPostId')?.value; // 用这个字段传顶级评论ID
+      const parentId = $('#replyCommentId')?.value || null; // 回复的回复ID
+      const replyToUsername = $('#replyToUsername')?.textContent;
+      const content = $('#replyInput')?.value?.trim();
+      if(!content) return;
+      if(!currentUserId) return toast('请先登录');
+
+      // 获取顶级评论ID（如果是回复的回复，需要获取顶级评论）
+      const topCommentId = parentId || commentId;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/comments`, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({
+            postId: $('#commentModal').dataset.postId,
+            userId: currentUserId,
+            username: currentUser?.username,
+            content,
+            parentId: topCommentId,
+            replyToUsername: replyToUsername
+          })
+        });
+        const data = await res.json();
+        if(data.success){
+          $('#replyInput').value = '';
+          $('#replyInputBox').classList.add('hidden');
+          loadComments($('#commentModal').dataset.postId, currentCommentSort);
+          toast('回复成功');
+        }
+      } catch(e){ toast('回复失败'); }
+    });
+
+    // 取消回复
+    $('#cancelReplyBtn')?.addEventListener('click', () => {
+      $('#replyInputBox').classList.add('hidden');
+      $('#replyInput').value = '';
+    });
+
+    // 评论排序切换
+    $('#commentSortSelect')?.addEventListener('change', (e) => {
+      const sort = e.target.value;
+      const postId = $('#commentModal').dataset.postId;
+      if(postId){
+        loadComments(postId, sort);
+      }
+    });
+
+    $('#commentInput')?.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); $('#submitComment')?.click(); } });
+    $('#replyInput')?.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); $('#submitReply')?.click(); } });
+    $('#closeCommentModal')?.addEventListener('click', ()=>{ const m=$('#commentModal'); m.classList.add('hidden'); m.classList.remove('flex'); $('#replyInputBox').classList.add('hidden'); });
+    $('#commentModal')?.addEventListener('click', (e)=>{ if(e.target.id==='commentModal'){ $('#commentModal').classList.add('hidden'); $('#commentModal').classList.remove('flex'); $('#replyInputBox').classList.add('hidden'); } });
+
+    // 通知面板
+    let notifUnreadCount = 0;
+    async function loadNotifications(){
+      if(!currentUserId) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/notifications?userId=${currentUserId}`);
+        const data = await res.json();
+        if(data.success){
+          notifUnreadCount = data.unreadCount || 0;
+          updateNotifBadge();
+          const list = $('#notifList');
+          if(!data.notifications?.length){ list.innerHTML = '<div class="text-center text-slate-400 py-4">暂无通知</div>'; return; }
+          list.innerHTML = data.notifications.map(n => {
+            const iconMap = { like: 'fa-heart text-rose-500', comment: 'fa-comment text-cyan-500', follow: 'fa-user-plus text-indigo-500', mention: 'fa-at text-amber-500', reply: 'fa-reply text-teal-500', message: 'fa-envelope text-emerald-500', system: 'fa-bell text-slate-400' };
+            const icon = iconMap[n.type] || 'fa-bell text-slate-400';
+            const time = formatTime(n.created_at);
+            const isUnread = !n.is_read;
+            return `<div class="flex items-start gap-3 rounded-xl p-3 transition ${isUnread ? 'bg-indigo-50 dark:bg-indigo-950/30' : 'hover:bg-slate-50 dark:hover:bg-white/5'}">
+              <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white shadow-sm dark:bg-slate-800"><i class="fa-solid ${icon} text-sm"></i></div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-medium">${escapeHtml(n.title)}</div>
+                <div class="mt-0.5 text-xs text-slate-500">${escapeHtml(n.from_username || '')} ${escapeHtml(n.content || '')}</div>
+                <div class="mt-1 text-xs text-slate-400">${time}</div>
+              </div>
+              ${isUnread ? '<div class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-500"></div>' : ''}
+            </div>`;
+          }).join('');
+        }
+      } catch(e){ console.error(e); }
+    }
+    function updateNotifBadge(){
+      const bell = $('#notifBell');
+      if(bell){ bell.classList.toggle('relative', true); const existing = bell.querySelector('.notif-badge'); if(existing) existing.remove(); if(notifUnreadCount > 0){ const badge = document.createElement('span'); badge.className = 'notif-badge absolute -top-1 -right-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-500 text-xs font-bold text-white'; badge.textContent = notifUnreadCount > 99 ? '99+' : notifUnreadCount; bell.appendChild(badge); } }
+    }
+    $('#notifBell')?.addEventListener('click', async (e)=>{
+      e.stopPropagation();
+      const panel = $('#notifPanel');
+      const dmPanel = $('#dmPanel');
+      dmPanel?.classList.add('hidden');
+      panel.classList.toggle('hidden');
+      if(!panel.classList.contains('hidden')){ await loadNotifications(); fetch(`${API_BASE_URL}/social/notifications/read-all`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUserId }) }); notifUnreadCount = 0; updateNotifBadge(); }
+    });
+    $('#markAllRead')?.addEventListener('click', ()=>{ fetch(`${API_BASE_URL}/social/notifications/read-all`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ userId: currentUser }) }); $('#notifList').querySelectorAll('.bg-indigo-50, .dark\\:bg-indigo-950\\/30').forEach(el=>el.classList.remove('bg-indigo-50','dark:bg-indigo-950/30')); notifUnreadCount = 0; updateNotifBadge(); });
+
+    // 私信面板
+    let dmConversations = [];
+    let currentDmUser = null;
+    async function loadDmConversations(){
+      if(!currentUserId) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/conversations?userId=${currentUserId}`);
+        const data = await res.json();
+        if(data.success){
+          dmConversations = data.conversations || [];
+          const list = $('#dmList');
+          if(!dmConversations.length){ list.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">暂无私信会话</div>'; return; }
+          list.innerHTML = dmConversations.map(c => `
+            <div class="dm-conversation flex cursor-pointer items-center gap-3 border-b border-white/10 p-4 transition hover:bg-slate-50 dark:hover:bg-white/5" data-other-id="${escapeHtml(c.other_user_id)}" data-other-name="${escapeHtml(c.other_user_name)}">
+              <div class="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-white text-sm font-semibold">${(c.other_user_name||'U').charAt(0).toUpperCase()}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between"><span class="text-sm font-medium">${escapeHtml(c.other_user_name)}</span>${c.unread_count > 0 ? `<span class="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-indigo-500 text-xs font-bold text-white">${c.unread_count}</span>` : ''}</div>
+                <div class="mt-0.5 truncate text-xs text-slate-400">${escapeHtml(c.content || '')}</div>
+              </div>
+            </div>`).join('');
+          list.querySelectorAll('.dm-conversation').forEach(el=>el.addEventListener('click', ()=>openDmChat(el.dataset.otherId, el.dataset.otherName)));
+        }
+      } catch(e){ console.error(e); }
+    }
+    function openDmChat(otherId, otherName){
+      currentDmUser = { id: otherId, name: otherName };
+      $('#dmChatName').textContent = otherName;
+      $('#dmChatAvatar').textContent = (otherName||'U').charAt(0).toUpperCase();
+      $('#dmMessages').innerHTML = '<div class="text-center text-slate-400 py-4"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+      $('#dmPanel').classList.add('hidden');
+      $('#dmChatPanel').classList.remove('hidden');
+      loadDmMessages(otherId);
+    }
+    async function loadDmMessages(otherId){
+      if(!currentUserId) return;
+      try {
+        const convId = [currentUserId, otherId].sort().join('_');
+        const res = await fetch(`${API_BASE_URL}/social/messages?conversationId=${convId}&userId=${currentUserId}`);
+        const data = await res.json();
+        if(data.success){
+          const list = $('#dmMessages');
+          list.innerHTML = (data.messages || []).map(m => {
+            const isMe = String(m.sender_id) === String(currentUserId);
+            return `<div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[75%] rounded-2xl px-4 py-2.5 text-sm ${isMe ? 'rounded-br-md bg-indigo-500 text-white' : 'rounded-bl-md bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200'}">${escapeHtml(m.content)}</div>
+            </div>`;
+          }).join('');
+          list.scrollTop = list.scrollHeight;
+        }
+      } catch(e){ console.error(e); }
+    }
+    $('#sendDm')?.addEventListener('click', async ()=>{
+      const content = $('#dmInput')?.value?.trim();
+      if(!content || !currentDmUser) return;
+      if(!currentUserId) return toast('请先登录');
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/messages/send`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ senderId: currentUserId, senderName: currentUser?.username, receiverId: currentDmUser.id, receiverName: currentDmUser.name, content }) });
+        const data = await res.json();
+        if(data.success){
+          $('#dmInput').value = '';
+          loadDmMessages(currentDmUser.id);
+        }
+      } catch(e){ toast('发送失败'); }
+    });
+    $('#dmInput')?.addEventListener('keydown', (e)=>{ if(e.key==='Enter') $('#sendDm')?.click(); });
+    $('#closeDmChat')?.addEventListener('click', ()=>{ $('#dmChatPanel').classList.add('hidden'); currentDmUser = null; });
+    $('#dmEnvelope')?.addEventListener('click', async (e)=>{
+      e.stopPropagation();
+      const panel = $('#dmPanel');
+      const notifPanel = $('#notifPanel');
+      notifPanel?.classList.add('hidden');
+      panel.classList.toggle('hidden');
+      if(!panel.classList.contains('hidden')){ await loadDmConversations(); }
+    });
+    $('#closeDmPanel')?.addEventListener('click', ()=>{ $('#dmPanel').classList.add('hidden'); });
+    document.addEventListener('click', (e)=>{ if(!e.target.closest('#notifPanel') && !e.target.closest('#notifBell')) $('#notifPanel')?.classList.add('hidden'); if(!e.target.closest('#dmPanel') && !e.target.closest('#dmEnvelope') && !e.target.closest('#dmChatPanel')){ $('#dmPanel')?.classList.add('hidden'); $('#dmChatPanel')?.classList.add('hidden'); } });
+    function renderPosts(list, append=false){
+      const feed = $('#feed');
+      if(!append) feed.innerHTML = '';
+      if(!list.length && !append){ feed.innerHTML = `<div class="glass rounded-[2rem] p-10 text-center text-slate-500 dark:text-slate-400" data-aos="fade-up"><i class="fa-solid fa-paw text-3xl"></i><div class="mt-4 text-base">还没有动态，去发布第一条吧。</div></div>`; return; }
+      const html = list.map((post, idx) => {
+        const visibilityMeta = getVisibilityMeta(post.visibility);
+        const layoutClass = ({card:'rounded-[2rem] border border-white/15 bg-white/70 p-6 lg:p-7 shadow-soft', poster:'rounded-[2.25rem] p-0 overflow-hidden shadow-soft', split:'rounded-[2rem] border border-white/15 bg-white/65 p-6 lg:p-7 shadow-soft', default:'rounded-[2rem] border border-white/15 bg-white/65 p-6 lg:p-7 shadow-soft'})[post.layout || composerLayout] || 'rounded-[2rem] border border-white/15 bg-white/65 p-6 lg:p-7 shadow-soft';
+        const bodyClass = post.layout === 'poster' ? 'p-6 lg:p-7' : '';
+        const contentStyle = post.text_style ? `font-family:${post.text_style.fontFamily || 'inherit'};font-size:${post.text_style.fontSize || '16px'};color:${post.text_style.color || ''};font-weight:${post.text_style.bold ? '700' : '400'};${post.text_style.italic ? 'font-style:italic;' : ''}${post.text_style.underline ? 'text-decoration:underline;' : ''}` : '';
+        const titleBlock = post.layout === 'poster' ? `<div class="mb-5 rounded-[1.5rem] bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 px-6 py-5 text-white"><div class="text-xs uppercase tracking-[0.3em] opacity-80">Poster Layout</div><div class="mt-2 text-2xl font-semibold">${escapeHtml(post.title || post.username || '宠物动态')}</div></div>` : '';
+        const mediaBlock = post.images?.length ? `<div class="grid gap-3 ${post.images.length===1?'grid-cols-1':'md:grid-cols-2'}">${post.images.slice(0,4).map((img,i)=>`<div class="overflow-hidden ${post.layout==='poster'?'rounded-none':'rounded-[1.5rem]'} bg-slate-950/5"><img src="${img}" class="h-full w-full object-cover transition duration-300 hover:scale-[1.03]" alt="photo ${i+1}"></div>`).join('')}</div>` : '';
+        const topics = post.tags?.length ? `<div class="mt-4 flex flex-wrap gap-2">${post.tags.map(t=>`<button class="rounded-full bg-indigo-500/10 px-3 py-1 text-xs text-indigo-500">#${escapeHtml(t)}</button>`).join('')}</div>` : '';
+        const locationTag = post.location ? `<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500 dark:bg-white/10 dark:text-slate-400"><i class="fa-solid fa-location-dot"></i>${escapeHtml(post.location)}</span>` : '';
+        return `
+        <article class="soft-card glass ${layoutClass}" data-aos="fade-up" data-aos-delay="${Math.min(idx*40, 200)}">
+          ${titleBlock}
+          <div class="${bodyClass}">
+            <div class="flex gap-4 ${post.layout === 'split' ? 'items-stretch' : ''}">
+              ${post.layout === 'split' ? `<div class="w-40 shrink-0 overflow-hidden rounded-[1.5rem] bg-slate-950/5 md:w-56"><img src="${post.images?.[0] || ''}" style="width:100%;height:100%;object-fit:cover;display:block;min-height:120px;" alt="photo"></div>` : ''}
+              <div class="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center">${getAvatarHtml(post.username, post.user?.avatar)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <div class="flex items-center gap-2 font-semibold"><span>${escapeHtml(post.username || '用户')}</span><i class="fa-solid fa-circle-check text-cyan-500 text-xs"></i></div>
+                    <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><span>${formatTime(post.created_at)}</span>${locationTag ? `<span>·</span>${locationTag}` : ''}<span>·</span><span class="inline-flex items-center rounded-full border px-3 py-1 font-medium ${visibilityMeta.cls}">${escapeHtml(visibilityMeta.label)}</span></div>
+                  </div>
+                  ${isOwnPost(post) ? `<div class="relative"><button class="post-menu-btn rounded-full border border-white/15 bg-white/40 p-2 text-slate-500 hover:text-slate-950 dark:bg-slate-900/40 dark:text-slate-200 dark:hover:text-white" data-post-id="${escapeHtml(post.id)}"><i class="fa-solid fa-ellipsis"></i></button><div class="post-menu hidden absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-2xl border border-white/15 bg-white/95 p-1 shadow-soft backdrop-blur-xl dark:bg-slate-950/95"><button class="post-action-btn w-full rounded-xl px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5" data-action="public" data-post-id="${escapeHtml(post.id)}">设为公开</button><button class="post-action-btn w-full rounded-xl px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5" data-action="followers" data-post-id="${escapeHtml(post.id)}">仅粉丝可见</button><button class="post-action-btn w-full rounded-xl px-4 py-3 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5" data-action="private" data-post-id="${escapeHtml(post.id)}">私密</button><button class="post-action-btn w-full rounded-xl px-4 py-3 text-left text-sm text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10" data-action="delete" data-post-id="${escapeHtml(post.id)}">删除动态</button></div></div>` : ''}
+                </div>
+                <div class="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-600 dark:text-slate-300" style="${contentStyle}">${post.content || ''}</div>
+                ${topics}
+                ${post.layout !== 'split' ? `<div class="mt-5">${mediaBlock}</div>` : ''}
+                <div class="mt-5 flex items-center gap-2 border-t border-white/10 pt-5 text-sm text-slate-500 dark:text-slate-400">
+                  <button class="like-btn btn-elevate inline-flex items-center gap-2 rounded-full bg-white/50 px-4 py-2 hover:text-rose-500 dark:bg-white/5 ${post.is_liked ? 'text-rose-500' : ''}" data-post-id="${escapeHtml(post.id)}" data-likes="${post.likes_count || 0}"><i class="fa${post.is_liked ? '-solid' : '-regular'} fa-heart ${post.is_liked ? 'text-rose-500' : ''}"></i> <span class="like-count">${post.likes_count || 0}</span></button>
+                  <button class="comment-btn btn-elevate inline-flex items-center gap-2 rounded-full bg-white/50 px-4 py-2 hover:text-cyan-500 dark:bg-white/5" data-post-id="${escapeHtml(post.id)}"><i class="fa-regular fa-comment"></i> ${post.comments_count || 0}</button>
+                  <button class="collect-btn btn-elevate inline-flex items-center gap-2 rounded-full bg-white/50 px-4 py-2 hover:text-amber-500 dark:bg-white/5 ${post.is_collected ? 'text-amber-500' : ''}" data-post-id="${escapeHtml(post.id)}" data-collected="${post.is_collected || false}"><i class="${post.is_collected ? 'fa-solid' : 'fa-regular'} fa-bookmark ${post.is_collected ? 'text-amber-500' : ''}"></i> <span class="collect-count">${post.collects_count || 0}</span></button>
+                </div>
+                <!-- 内联评论区 -->
+                <div class="inline-comment-section hidden mt-4 rounded-2xl border border-slate-200/50 bg-slate-50/50 p-4 dark:border-slate-700/30 dark:bg-slate-800/20">
+                  <div class="inline-comment-list space-y-2"></div>
+                  <div class="inline-reply-box hidden mt-3 rounded-xl border border-indigo-200/50 bg-indigo-50/30 p-3 dark:border-indigo-700/30 dark:bg-indigo-900/20">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="text-xs text-slate-500">回复 @<span class="inline-reply-to"></span></span>
+                      <button class="inline-cancel-reply text-xs text-rose-500 hover:text-rose-600">取消</button>
+                    </div>
+                    <div class="flex gap-2">
+                      <input type="hidden" class="inline-reply-comment-id" value="">
+                      <input type="text" class="inline-reply-input flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-900/50" placeholder="写下你的回复..." />
+                      <button class="submit-inline-reply rounded-lg bg-indigo-500 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-600">回复</button>
+                    </div>
+                  </div>
+                  <div class="mt-3 flex gap-2">
+                    <input type="text" class="inline-comment-input flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-900/50 dark:placeholder:text-slate-500" data-post-id="${escapeHtml(post.id)}" placeholder="写下你的评论..." />
+                    <button class="submit-inline-comment rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-600">发送</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>`; }).join('');
+      feed.insertAdjacentHTML(append ? 'beforeend' : 'beforeend', html);
+      AOS.refreshHard();
+    }
+
+    async function loadUserStats(){ if(!currentUserId) return; try{ const res = await fetch(`${API_BASE_URL}/social/profile?userId=${currentUserId}`); const data = await res.json(); if(data.success){ const p=data.profile||{}; $('#profileName').textContent = p.username || currentUser.username || '用户'; $('#postsCount').textContent = p.postsCount || 0; $('#followersCount').textContent = p.followersCount || 0; $('#followingCount').textContent = p.followingCount || 0; if(p.avatar) $('#profileAvatar').innerHTML = `<img src="${p.avatar}" class="h-full w-full object-cover" alt="avatar">`; }}catch(e){ console.error(e); } }
+    async function loadHashtags(){ try{ const res = await fetch(`${API_BASE_URL}/social/hashtags`); const data = await res.json(); if(data.success){ $('#hashtagList').innerHTML = (data.hashtags||[]).slice(0,6).map(tag=>`<button class="soft-card w-full rounded-2xl border border-white/10 bg-white/35 px-4 py-4 text-left dark:bg-white/5"><div class="flex items-center justify-between"><span class="text-sm font-medium text-slate-700 dark:text-slate-200">#${escapeHtml(tag.name)}</span><span class="text-xs text-slate-500 dark:text-slate-400">${tag.posts_count} 帖子</span></div></button>`).join(''); }}catch(e){ console.error(e); } }
+    async function loadMyPets(){ if(!currentUserId) return; try{ const res = await fetch(`${API_BASE_URL}/pets`, { headers:{ Authorization:`Bearer ${Auth.getToken()}` } }); const data = await res.json(); if(data.success){ $('#myPets').innerHTML = (data.pets||[]).slice(0,4).map(pet=>`<div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/35 p-3 dark:bg-white/5"><div class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-slate-900/5 dark:bg-white/10">${pet.avatar ? `<img src="${pet.avatar}" class="h-full w-full object-cover" alt="${escapeHtml(pet.name)}">` : '<i class="fa-solid fa-paw"></i>'}</div><div class="min-w-0"><div class="truncate text-sm font-medium">${escapeHtml(pet.name)}</div><div class="truncate text-xs text-slate-500 dark:text-slate-400">${escapeHtml(pet.type || '')} · ${escapeHtml(pet.breed || '未知品种')}</div></div></div>`).join('') || `<div class="text-sm text-slate-500 dark:text-slate-400">还没有宠物</div>`; }}catch(e){ console.error(e); } }
+
+    // 加载关注用户列表
+    async function loadFollowingUsers(){
+      if(!currentUserId) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/following?userId=${encodeURIComponent(currentUserId)}`);
+        const data = await res.json();
+        if(data.success){
+          const following = data.following || [];
+          if(following.length === 0){
+            $('#followingUsers').innerHTML = `<div class="text-center text-sm text-slate-400 py-4">还没有关注任何人</div>`;
+          } else {
+            $('#followingUsers').innerHTML = following.map(u => {
+              const userId = u.following_id || u.id || '';
+              const username = u.following_name || u.username || '';
+              const avatar = u.avatar || '';
+              return `<div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/35 p-3 dark:bg-white/5">
+                <div class="h-11 w-11 overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center">${getAvatarHtml(username, avatar)}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="truncate text-sm font-medium">${escapeHtml(username)}</div>
+                  <div class="truncate text-xs text-slate-500 dark:text-slate-400">${escapeHtml(u.petname || '宠物爱好者')}</div>
+                </div>
+                <button class="unfollow-btn rounded-full px-3 py-1.5 text-xs font-medium transition hover:scale-105 bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400" data-user-id="${escapeHtml(userId)}" data-username="${escapeHtml(username)}">取消关注</button>
+              </div>`;
+            }).join('');
+            attachUnfollowListeners();
+          }
+        }
+      }catch(e){ console.error(e); }
+    }
+
+    // 加载粉丝预览
+    async function loadFollowersPreview(){
+      if(!currentUserId) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/followers?userId=${encodeURIComponent(currentUserId)}&limit=3`);
+        const data = await res.json();
+        if(data.success){
+          const followers = data.followers || [];
+          if(followers.length === 0){
+            $('#followersPreview').innerHTML = `<div class="text-center text-sm text-slate-400 py-4">还没有粉丝</div>`;
+          } else {
+            // 检查每个粉丝的关注状态
+            const followerChecks = await Promise.all(followers.map(async u => {
+              if(!currentUserId) return { ...u, isFollowing: false };
+              try {
+                const r = await fetch(`${API_BASE_URL}/social/follow/check?followerId=${encodeURIComponent(currentUserId)}&followingId=${encodeURIComponent(u.follower_id || u.id)}`);
+                const d = await r.json();
+                return { ...u, isFollowing: d.followed || false };
+              } catch(e) { return { ...u, isFollowing: false }; }
+            }));
+            $('#followersPreview').innerHTML = followerChecks.map(u => {
+              const userId = u.follower_id || u.id || '';
+              const username = u.follower_name || u.username || '';
+              const avatar = u.avatar || '';
+              const isFollowing = u.isFollowing;
+              return `<div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/35 p-3 dark:bg-white/5">
+                <div class="h-11 w-11 overflow-hidden rounded-2xl bg-gradient-to-br from-cyan-500 to-teal-500 text-white flex items-center justify-center">${getAvatarHtml(username, avatar)}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="truncate text-sm font-medium">${escapeHtml(username)}</div>
+                  <div class="truncate text-xs text-slate-500 dark:text-slate-400">${escapeHtml(u.petname || '宠物爱好者')}</div>
+                </div>
+                <button class="follow-btn rounded-full px-3 py-1.5 text-xs font-medium transition hover:scale-105 ${isFollowing ? 'bg-indigo-500 text-white' : 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'}" data-user-id="${escapeHtml(userId)}" data-username="${escapeHtml(username)}">${isFollowing ? '已关注' : '回关'}</button>
+              </div>`;
+            }).join('');
+            attachFollowListeners();
+          }
+        }
+      }catch(e){ console.error(e); }
+    }
+
+    // 打开粉丝模态框
+    async function openFollowersModal(){
+      const modal = $('#followersModal');
+      if(!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      $('#followersModalList').innerHTML = `<div class="text-center text-slate-400 py-8"><i class="fa-solid fa-spinner fa-spin text-xl"></i> 加载中...</div>`;
+      await loadAllFollowers();
+    }
+
+    // 加载全部粉丝
+    async function loadAllFollowers(){
+      if(!currentUserId) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/followers?userId=${encodeURIComponent(currentUserId)}&limit=50`);
+        const data = await res.json();
+        if(data.success){
+          const followers = data.followers || [];
+          if(followers.length === 0){
+            $('#followersModalList').innerHTML = `<div class="text-center text-slate-400 py-8">还没有粉丝</div>`;
+          } else {
+            // 检查每个粉丝的关注状态
+            const followerChecks = await Promise.all(followers.map(async u => {
+              if(!currentUserId) return { ...u, isFollowing: false };
+              try {
+                const r = await fetch(`${API_BASE_URL}/social/follow/check?followerId=${encodeURIComponent(currentUserId)}&followingId=${encodeURIComponent(u.follower_id || u.id)}`);
+                const d = await r.json();
+                return { ...u, isFollowing: d.followed || false };
+              } catch(e) { return { ...u, isFollowing: false }; }
+            }));
+            $('#followersModalList').innerHTML = followerChecks.map(u => {
+              const userId = u.follower_id || u.id || '';
+              const username = u.follower_name || u.username || '';
+              const avatar = u.avatar || '';
+              const isFollowing = u.isFollowing;
+              return `<div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/35 p-3 dark:bg-white/5">
+                <div class="h-11 w-11 overflow-hidden rounded-2xl bg-gradient-to-br from-cyan-500 to-teal-500 text-white flex items-center justify-center">${getAvatarHtml(username, avatar)}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="truncate text-sm font-medium">${escapeHtml(username)}</div>
+                  <div class="truncate text-xs text-slate-500 dark:text-slate-400">${escapeHtml(u.petname || '宠物爱好者')}</div>
+                </div>
+                <button class="follow-btn rounded-full px-3 py-1.5 text-xs font-medium transition hover:scale-105 ${isFollowing ? 'bg-indigo-500 text-white' : 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'}" data-user-id="${escapeHtml(userId)}" data-username="${escapeHtml(username)}">${isFollowing ? '已关注' : '回关'}</button>
+              </div>`;
+            }).join('');
+            attachFollowListeners();
+          }
+        }
+      }catch(e){ console.error(e); }
+    }
+
+    // 搜索用户
+    async function searchUsers(keyword){
+      if(!keyword || keyword.trim().length < 1) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/social/users/search?keyword=${encodeURIComponent(keyword)}&excludeUserId=${encodeURIComponent(currentUserId || '')}`);
+        const data = await res.json();
+        if(data.success && data.users && data.users.length > 0){
+          // 检查每个用户的关注状态
+          const followChecks = await Promise.all(data.users.map(async u => {
+            if(!currentUserId) return { ...u, isFollowing: false };
+            try {
+              const r = await fetch(`${API_BASE_URL}/social/follow/check?followerId=${encodeURIComponent(currentUserId)}&followingId=${encodeURIComponent(u.id)}`);
+              const d = await r.json();
+              return { ...u, isFollowing: d.followed || false };
+            } catch(e) { return { ...u, isFollowing: false }; }
+          }));
+          $('#searchResults').innerHTML = followChecks.map(u => {
+            const followed = u.isFollowing;
+            const userId = u.id || '';
+            return `<div class="flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 p-2 dark:border-indigo-800 dark:bg-indigo-900/20">
+              <div class="h-9 w-9 overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center text-xs">${getAvatarHtml(u.username, u.avatar)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="truncate text-sm font-medium">${escapeHtml(u.username)}</div>
+                <div class="truncate text-xs text-slate-500">${escapeHtml(u.petname || u.email || '')}</div>
+              </div>
+              <button class="follow-btn rounded-full px-3 py-1.5 text-xs font-medium transition hover:scale-105 ${followed ? 'bg-indigo-500 text-white' : 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'}" data-user-id="${escapeHtml(userId)}" data-username="${escapeHtml(u.username)}">${followed ? '已关注' : '关注'}</button>
+            </div>`;
+          }).join('');
+          $('#searchResults').classList.remove('hidden');
+          attachFollowListeners();
+        } else {
+          $('#searchResults').innerHTML = `<div class="text-center text-sm text-slate-400 py-2">未找到用户</div>`;
+          $('#searchResults').classList.remove('hidden');
+        }
+      }catch(e){ console.error(e); }
+    }
+
+    // 取消关注按钮事件
+    function attachUnfollowListeners(){
+      $$('.unfollow-btn').forEach(btn => {
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+        newBtn.addEventListener('click', async () => {
+          const userId = newBtn.dataset.userId;
+          const username = newBtn.dataset.username;
+          if(!currentUserId) return toast('请先登录');
+          if(newBtn.disabled) return;
+          newBtn.disabled = true;
+          try{
+            const res = await fetch(`${API_BASE_URL}/social/follow`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ followerId: currentUserId, followerName: currentUser?.username, followingId: userId, followingName: username })
+            });
+            const data = await res.json();
+            if(data.success){
+              toast(`已取消关注 ${username}`);
+              loadFollowingUsers(); // 刷新列表
+              loadUserStats(); // 更新统计数据
+            }
+          }catch(e){
+            console.error(e);
+            toast('网络错误，请重试');
+          } finally {
+            newBtn.disabled = false;
+          }
+        });
+      });
+    }
+
+    // 关注按钮事件
+    function attachFollowListeners(){
+      $$('.follow-btn').forEach(btn => {
+        // 移除旧事件，避免重复绑定
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+        newBtn.addEventListener('click', async () => {
+          const userId = newBtn.dataset.userId;
+          const username = newBtn.dataset.username;
+          if(!currentUserId) return toast('请先登录');
+          if(newBtn.disabled) return;
+          newBtn.disabled = true;
+          const originalText = newBtn.textContent;
+          newBtn.textContent = '...';
+          try{
+            const res = await fetch(`${API_BASE_URL}/social/follow`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ followerId: currentUserId, followerName: currentUser?.username, followingId: userId, followingName: username })
+            });
+            const data = await res.json();
+            if(data.success){
+              newBtn.textContent = data.followed ? '已关注' : '关注';
+              newBtn.classList.toggle('bg-indigo-500', data.followed);
+              newBtn.classList.toggle('text-white', data.followed);
+              newBtn.classList.toggle('bg-slate-950', !data.followed);
+              newBtn.classList.toggle('text-white', !data.followed);
+              newBtn.classList.toggle('dark:bg-white', !data.followed);
+              newBtn.classList.toggle('dark:text-slate-950', !data.followed);
+              toast(data.followed ? `已关注 ${username}` : `取消关注 ${username}`);
+              // 刷新关注列表和用户统计
+              loadFollowingUsers();
+              loadFollowersPreview();
+              loadUserStats();
+              // 如果粉丝模态框打开着，也刷新它
+              if(!$('#followersModal')?.classList.contains('hidden')){
+                loadAllFollowers();
+              }
+            } else {
+              toast(data.message || '操作失败');
+            }
+          }catch(e){
+            console.error(e);
+            newBtn.textContent = originalText;
+            toast('网络错误，请重试');
+          } finally {
+            newBtn.disabled = false;
+          }
+        });
+      });
+    }
+
+    setLayout(composerLayout);
+    syncTopicChips();
+    renderTopicSelector();
+    applyComposerMode();
+
+    document.getElementById('imageUploadBtn').addEventListener('click', ()=>$('#imageInput').click());
+    document.getElementById('imageInput').addEventListener('change', async (e)=>{ const files=[...e.target.files]; if(!files.length) return; $('#uploadedImages').classList.remove('hidden'); $('#uploadedImages').classList.add('grid'); for(const file of files){ if(uploadedImages.length>=9) break; const src = await new Promise((r,j)=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.onerror=j; fr.readAsDataURL(file); }); const imgId = 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2,5); uploadedImages.push({ id: imgId, preview: src, fileName: file.name }); const el=document.createElement('div'); el.className='group relative overflow-hidden rounded-[1.5rem] border border-white/15 bg-white/40 dark:bg-white/5'; el.dataset.imgId = imgId; el.innerHTML=`<img src="${src}" class="h-40 w-full object-cover" alt="upload"><button class="del-img-btn absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition group-hover:opacity-100 hover:bg-rose-500"><i class="fa-solid fa-xmark text-xs"></i></button>`; $('#uploadedImages').appendChild(el); } e.target.value=''; });
+    $('#uploadedImages').addEventListener('click', (e)=>{ const delBtn = e.target.closest('.del-img-btn'); if(!delBtn) return; const container = delBtn.closest('[data-img-id]'); if(!container) return; const imgId = container.dataset.imgId; uploadedImages = uploadedImages.filter(img => img.id !== imgId); container.remove(); if(!uploadedImages.length){ $('#uploadedImages').innerHTML=''; $('#uploadedImages').classList.add('hidden'); } });
+    $('#postContent').addEventListener('input', ()=>{ applyComposerMode(); saveHistory(); updateCharCount(); handleMentionInput(); });
+    $('#postContent').addEventListener('blur', saveHistory);
+    $('#postContent').addEventListener('keydown', (e)=>{ if((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); toggleFormat('bold'); } if((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==='i'){ e.preventDefault(); toggleFormat('italic'); } if((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==='u'){ e.preventDefault(); toggleFormat('underline'); } if((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==='z' && !e.shiftKey){ e.preventDefault(); restoreHistory(-1); } if((e.metaKey || e.ctrlKey) && (e.key.toLowerCase()==='y' || (e.key.toLowerCase()==='z' && e.shiftKey))){ e.preventDefault(); restoreHistory(1); } });
+    $('#postContent').addEventListener('mouseup', ()=>{ updateToolbarState(); });
+
+    // Word风格: 字体/字号/颜色变化 → 选中文字则套用，否则仅设默认值
+    $('#fontFamilySelect').addEventListener('change', ()=>{
+      if(hasSelectionInEditor()){ execFormat('fontName', $('#fontFamilySelect').value); }
+      applyComposerMode(); saveHistory();
+    });
+    $('#fontSizeSelect').addEventListener('change', ()=>{
+      if(hasSelectionInEditor()){ execFormat('fontSize', $('#fontSizeSelect').value.replace('px','')); }
+      applyComposerMode(); saveHistory();
+    });
+    $('#fontColorPicker').addEventListener('input', ()=>{
+      if(hasSelectionInEditor()){ execFormat('foreColor', $('#fontColorPicker').value); }
+      saveHistory();
+    });
+    $('#bgColorPicker').addEventListener('input', ()=>{
+      if(hasSelectionInEditor()){ execFormat('hiliteColor', $('#bgColorPicker').value); }
+    });
+
+    // 撤销/重做按钮
+    $('#undoBtn').addEventListener('click', ()=>{ restoreHistory(-1); });
+    $('#redoBtn').addEventListener('click', ()=>{ restoreHistory(1); });
+
+    // 格式按钮组
+    $$('.format-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const fmt = btn.dataset.format;
+        if(hasSelectionInEditor()){ execFormat(getFormatCommand(fmt)); } else { toggleFormat(fmt); applyComposerMode(); }
+      });
+    });
+
+    // 对齐按钮组
+    $$('.align-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const align = btn.dataset.align;
+        $$('.align-btn').forEach(b=>b.classList.remove('bg-indigo-500','text-white','dark:bg-indigo-400'));
+        btn.classList.add('bg-indigo-500','text-white','dark:bg-indigo-400');
+        const root = getContentRoot();
+        if(root){ root.style.textAlign = align; saveHistory(); }
+      });
+    });
+
+    // 列表按钮
+    $('#listUlBtn')?.addEventListener('click', ()=>{ if(hasSelectionInEditor()){ execFormat('insertUnorderedList'); } });
+    $('#listOlBtn')?.addEventListener('click', ()=>{ if(hasSelectionInEditor()){ execFormat('insertOrderedList'); } });
+
+    // 清除格式
+    $('#clearFormatBtn')?.addEventListener('click', ()=>{
+      if(hasSelectionInEditor()){ execFormat('removeFormat'); } else { clearFormatting(); }
+    });
+    $('#previewBtn').addEventListener('click', ()=>{ const modal = document.createElement('div'); modal.id='previewModal'; modal.className='fixed inset-0 z-[10080] flex items-center justify-center bg-slate-950/70 px-4 backdrop-blur-sm'; modal.innerHTML = `<div class="w-full max-w-4xl rounded-[2rem] border border-white/15 bg-white p-6 shadow-soft dark:bg-slate-950"><div class="flex items-center justify-between gap-4"><h3 class="text-lg font-semibold">动态预览</h3><button id="closePreviewModal" class="rounded-full border border-white/15 bg-white/50 px-4 py-2 text-sm dark:bg-white/5">关闭</button></div><div class="mt-5 max-h-[75vh] overflow-auto rounded-[1.75rem] border border-dashed border-white/20 bg-white/40 p-5 dark:bg-white/5">${getPreviewHtml()}</div></div>`; document.body.appendChild(modal); $('#closePreviewModal').addEventListener('click', ()=>modal.remove()); modal.addEventListener('click', (e)=>{ if(e.target === modal) modal.remove(); }); });
+    $$('.layout-btn').forEach(btn=>btn.addEventListener('click', ()=>setLayout(btn.dataset.layout)));
+    $('#topicSelector').addEventListener('click', (e)=>{ const btn = e.target.closest('.topic-option'); if(!btn) return; toggleTopic(btn.dataset.topicOption); });
+    $('#clearFormatBtn')?.addEventListener('click', ()=>{ if(!clearSelectionFormatting()) clearFormatting(); });
+    $('#topicChips').addEventListener('click', (e)=>{ const btn = e.target.closest('.topic-chip'); if(!btn) return; composerTopics = composerTopics.filter(t => t !== btn.dataset.topic); syncTopicChips(); });
+
+    // @提及面板点击
+    $('#mentionPanel').addEventListener('click', (e) => {
+      const item = e.target.closest('.mention-item');
+      if(item){ insertMention(item.dataset.username, item.dataset.userId); }
+    });
+
+    // 表情按钮
+    $('#addEmojiBtn').addEventListener('click', showEmojiPicker);
+
+    // 位置按钮
+    $('#addLocationBtn').addEventListener('click', toggleLocationModal);
+
+    // 自定义话题输入
+    $('#addTopicBtn').addEventListener('click', () => {
+      const input = $('#topicInput');
+      const topic = input.value.trim();
+      if(topic){ addTopic(topic); input.value = ''; }
+    });
+    $('#topicInput').addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){ e.preventDefault(); const input = $('#topicInput'); const topic = input.value.trim(); if(topic){ addTopic(topic); input.value = ''; } }
+    });
+    $('#feed').addEventListener('click', (e)=>{
+      const menuBtn = e.target.closest('.post-menu-btn');
+      if(menuBtn){ const postId = menuBtn.dataset.postId; $$('.post-menu').forEach(menu => { if(menu !== menuBtn.nextElementSibling) menu.classList.add('hidden'); }); menuBtn.nextElementSibling.classList.toggle('hidden'); return; }
+      const actionBtn = e.target.closest('.post-action-btn');
+      if(actionBtn){ const { action, postId } = actionBtn.dataset; actionBtn.closest('.post-menu').classList.add('hidden'); if(action === 'delete') { openDeleteModal(postId); } else { updatePostVisibility(postId, action); } return; }
+      // 点赞
+      const likeBtn = e.target.closest('.like-btn');
+      if(likeBtn){ handleLike(likeBtn); return; }
+      // 评论
+      const commentBtn = e.target.closest('.comment-btn');
+      if(commentBtn){ handleCommentClick(commentBtn); return; }
+      // 收藏
+      const collectBtn = e.target.closest('.collect-btn');
+      if(collectBtn){ handleCollect(collectBtn); return; }
+      // 内联评论发送
+      const submitInlineBtn = e.target.closest('.submit-inline-comment');
+      if(submitInlineBtn){
+        const input = submitInlineBtn.closest('.inline-comment-section')?.querySelector('.inline-comment-input');
+        if(input) submitInlineComment(input.dataset.postId);
+        return;
+      }
+      // 内联回复发送
+      const submitInlineReplyBtn = e.target.closest('.submit-inline-reply');
+      if(submitInlineReplyBtn){
+        const input = submitInlineReplyBtn.closest('.inline-comment-section')?.querySelector('.inline-comment-input');
+        if(input) submitInlineReply(input.dataset.postId);
+        return;
+      }
+      // 取消回复
+      const cancelReplyBtn = e.target.closest('.inline-cancel-reply');
+      if(cancelReplyBtn){
+        const replyBox = cancelReplyBtn.closest('.inline-reply-box');
+        if(replyBox) replyBox.classList.add('hidden');
+        return;
+      }
+    });
+
+    // 内联评论输入框回车提交
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' && !e.shiftKey){
+        const target = e.target;
+        if(target.classList.contains('inline-comment-input')){
+          e.preventDefault();
+          const postId = target.dataset.postId;
+          if(postId) submitInlineComment(postId);
+        }
+        if(target.classList.contains('inline-reply-input')){
+          e.preventDefault();
+          const section = target.closest('.inline-comment-section');
+          const input = section?.querySelector('.inline-comment-input');
+          if(input) submitInlineReply(input.dataset.postId);
+        }
+      }
+    });
+    document.addEventListener('click', (e)=>{ if(!e.target.closest('.post-menu-btn') && !e.target.closest('.post-menu')) $$('.post-menu').forEach(menu => menu.classList.add('hidden')); });
+    $('#publishBtn').addEventListener('click', async ()=>{
+      const user = Auth.getUserData?.() || currentUser;
+      const userId = user?.id || currentUserId;
+      const username = user?.username || currentUser?.username;
+      const content=serializeComposerContent();
+      const charCount = $('#charCount')?.textContent || '0';
+      if(!userId || !username) return toast('登录信息失效，请重新登录');
+      if(parseInt(charCount) > charLimit) return toast(`内容不能超过${charLimit}字`);
+      if(!content && !uploadedImages.length) return toast('请输入内容或上传图片');
+      addTopic($('#topicInput').value);
+      $('#topicInput').value='';
+      try{
+        const uploadedUrls = [];
+        for(const item of uploadedImages){
+          if(item?.preview?.startsWith('data:')){
+            const resp = await fetch(`${API_BASE_URL}/photo/upload`, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username, imageBase64: item.preview, tags: composerTopics, caption: content.slice(0,60), petId: user?.pet?.id || null }) });
+            const data = await resp.json();
+            if(!data.success) throw new Error(data.message || '图片上传失败');
+            uploadedUrls.push(data.imageUrl || data.photo?.url || data.photo?.imageUrl);
+          }
+        }
+        const textStyle = { fontFamily: $('#fontFamilySelect').value, fontSize: $('#fontSizeSelect').value, color: $('#fontColorPicker').value, bold: composerFormats.has('bold'), italic: composerFormats.has('italic'), underline: composerFormats.has('underline'), title: composerFormats.has('title') };
+        const res = await fetch(`${API_BASE_URL}/social/posts`, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ userId, username, content, images: uploadedUrls.filter(Boolean), visibility: $('#postVisibility').value, tags: composerTopics, layout: composerLayout, textStyle, location: currentLocation, mentions: mentionedUsers }) });
+        const data = await res.json(); if(data.success){
+          $('#postContent').innerHTML='';
+          uploadedImages=[];
+          composerTopics=[];
+          composerFormats.clear();
+          historyStack=[];
+          historyIndex=-1;
+          mentionedUsers=[];
+          currentLocation='';
+          $('#uploadedImages').innerHTML='';
+          $('#uploadedImages').classList.add('hidden');
+          $('#charCount').textContent='0';
+          removeLocation();
+          syncTopicChips();
+          renderTopicSelector();
+          applyComposerMode();
+          page=1;
+          await fetchPosts(currentFilter,page,false);
+          toast('发布成功');
+        } else { toast(data.message || '发布失败'); }
+      }catch(err){ console.error(err); toast(err.message || '发布失败'); }
+    });
+
+    $$('.filter-tab').forEach(btn=>btn.addEventListener('click', async function(){
+      $$('.filter-tab').forEach(b=>b.className='filter-tab rounded-full px-5 py-3 text-sm font-medium text-slate-500 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white');
+      this.className='filter-tab rounded-full bg-slate-950 px-5 py-3 text-sm font-medium text-white dark:bg-white dark:text-slate-950';
+      currentFilter=this.dataset.filter;
+      page=1;
+
+      // 特殊处理：点赞和我的评论需要登录
+      if((currentFilter === 'likes' || currentFilter === 'my-comments') && !currentUserId){
+        toast('请先登录');
+        return;
+      }
+
+      // 显示/隐藏对应的容器
+      const feed = $('#feed');
+      const commentsList = $('#commentsList');
+      if(currentFilter === 'my-comments'){
+        feed.classList.add('hidden');
+        commentsList.classList.remove('hidden');
+        await fetchUserComments(page, false);
+      } else {
+        feed.classList.remove('hidden');
+        commentsList.classList.add('hidden');
+        await fetchPosts(currentFilter, page, false);
+      }
+    }));
+    $('#loadMoreBtn').addEventListener('click', async ()=>{
+      page++;
+      if(currentFilter === 'my-comments'){
+        await fetchUserComments(page, true);
+      } else {
+        await fetchPosts(currentFilter, page, true);
+      }
+    });
+
+    // 获取用户点赞的帖子
+    async function fetchUserLikedPosts(pageNum = 1, append = false){
+      try{
+        const res = await fetch(`${API_BASE_URL}/social/user/likes?userId=${encodeURIComponent(currentUserId)}&page=${pageNum}&limit=10`);
+        const data = await res.json();
+        if(data.success){
+          posts = append ? [...posts, ...(data.posts||[])] : (data.posts||[]);
+          renderPosts(posts, append);
+          $('#loadMoreContainer').classList.toggle('hidden', (data.posts||[]).length < 10);
+        } else {
+          if(!append) renderPosts([], false);
+        }
+      }catch(e){ console.error(e); if(!append) renderPosts([], false); }
+    }
+
+    // 存储当前评论列表数据
+    let myCommentsData = [];
+
+    // 获取用户的评论列表
+    async function fetchUserComments(pageNum = 1, append = false){
+      try{
+        const res = await fetch(`${API_BASE_URL}/social/user/comments?userId=${encodeURIComponent(currentUserId)}&page=${pageNum}&limit=10`);
+        const data = await res.json();
+        if(data.success){
+          const newComments = data.comments || [];
+          myCommentsData = append ? [...myCommentsData, ...newComments] : newComments;
+          renderUserComments(myCommentsData, append);
+          $('#loadMoreContainer').classList.toggle('hidden', newComments.length < 10);
+        } else {
+          if(!append) {
+            myCommentsData = [];
+            renderUserComments([], false);
+          }
+        }
+      }catch(e){ console.error(e); if(!append) { myCommentsData = []; renderUserComments([], false); } }
+    }
+
+    // 渲染用户评论列表
+    function renderUserComments(comments, append = false){
+      const container = $('#commentsList');
+      if(!append) container.innerHTML = '';
+
+      if(!comments.length && !append){
+        container.innerHTML = `<div class="glass rounded-[2rem] p-10 text-center text-slate-500 dark:text-slate-400" data-aos="fade-up"><i class="fa-solid fa-comment text-3xl"></i><div class="mt-4 text-base">还没有评论，快去评论吧。</div></div>`;
+        AOS.refreshHard();
+        return;
+      }
+
+      const html = comments.map((comment, idx) => {
+        const post = comment.post || {};
+        const postImages = Array.isArray(post.images) ? post.images : [];
+        const postImage = postImages[0] ? `<div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0"><img src="${postImages[0]}" class="w-full h-full object-cover" alt="post"></div>` : '';
+
+        return `
+        <div class="soft-card glass rounded-[2rem] border border-white/15 bg-white/65 p-5" data-aos="fade-up" data-aos-delay="${Math.min(idx*40, 200)}" data-comment-id="${escapeHtml(comment.id)}">
+          <div class="flex gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-xl overflow-hidden bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-white text-xs">
+                    ${getAvatarHtml(comment.username, comment.user_avatar)}
+                  </div>
+                  <div>
+                    <div class="text-sm font-medium">${escapeHtml(comment.username)}</div>
+                    <div class="text-xs text-slate-400">${formatTime(comment.created_at)}</div>
+                  </div>
+                </div>
+                <button class="delete-my-comment-btn text-xs text-slate-400 hover:text-rose-500 transition" data-comment-id="${escapeHtml(comment.id)}" data-post-id="${escapeHtml(comment.post_id)}">
+                  <i class="fa-solid fa-trash-can mr-1"></i>删除
+                </button>
+              </div>
+              <div class="text-sm text-slate-600 dark:text-slate-300 pl-10">${comment.reply_to_username ? `<span class="text-indigo-500">回复 @${escapeHtml(comment.reply_to_username)}: </span>` : ''}${escapeHtml(comment.content)}</div>
+              <div class="mt-2 pl-10">
+                <div class="text-xs text-slate-400 mb-1">原文:</div>
+                <div class="text-sm text-slate-500 line-clamp-2 cursor-pointer hover:text-indigo-500 transition" onclick="jumpToPostSimple('${escapeHtml(comment.post_id)}')">${safeRenderHtml(post.content || '')}</div>
+                ${postImage ? `<div class="mt-2">${postImage}</div>` : ''}
+                <div class="mt-2 flex items-center gap-3 text-xs text-slate-400">
+                  <span><i class="fa-regular fa-comment mr-1"></i>${post.comments_count || 0} 条评论</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      container.insertAdjacentHTML(append ? 'beforeend' : 'beforeend', html);
+      AOS.refreshHard();
+
+      // 绑定删除评论事件
+      bindDeleteMyCommentEvents();
+    }
+
+    // 跳转到帖子详情
+    window.jumpToPost = function(postId){
+      $$('.filter-tab').forEach(b => {
+        if(b.dataset.filter === 'latest'){
+          b.click();
+        }
+      });
+      setTimeout(() => {
+        const postEl = document.querySelector(`article[data-post-id="${postId}"]`);
+        if(postEl){
+          postEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          postEl.classList.add('ring-2', 'ring-indigo-400');
+          setTimeout(() => postEl.classList.remove('ring-2', 'ring-indigo-400'), 2000);
+        } else {
+          toast('帖子不存在或已被删除');
+        }
+      }, 300);
+    };
+    window.jumpToPostSimple = window.jumpToPost; // 别名
+
+    // 绑定删除我的评论事件
+    function bindDeleteMyCommentEvents(){
+      $$('.delete-my-comment-btn').forEach(btn => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          if(!currentUserId) return toast('请先登录');
+          const commentId = btn.dataset.commentId;
+          const postId = btn.dataset.postId;
+          if(!confirm('确定要删除这条评论吗？')) return;
+
+          try {
+            const res = await fetch(`${API_BASE_URL}/social/comments/${commentId}?userId=${encodeURIComponent(currentUserId)}`, {
+              method: 'DELETE'
+            });
+            const data = await res.json();
+            if(data.success){
+              toast('评论已删除');
+              // 使用后端返回的被删除评论ID列表
+              const idsToDelete = new Set(data.deletedIds || [commentId]);
+              // 从数据中移除
+              myCommentsData = myCommentsData.filter(c => !idsToDelete.has(c.id));
+              // 从DOM中移除该评论及其所有子评论
+              const commentEl = btn.closest('[data-comment-id]');
+              if(commentEl) {
+                commentEl.style.transition = 'opacity 0.3s, transform 0.3s';
+                commentEl.style.opacity = '0';
+                commentEl.style.transform = 'translateX(-20px)';
+                setTimeout(() => {
+                  commentEl.remove();
+                  // 移除所有子评论DOM
+                  idsToDelete.delete(commentId); // 父评论已在上面移除
+                  idsToDelete.forEach(id => {
+                    const childEl = document.querySelector(`[data-comment-id="${id}"]`);
+                    if(childEl) {
+                      childEl.style.transition = 'opacity 0.3s, transform 0.3s';
+                      childEl.style.opacity = '0';
+                      childEl.style.transform = 'translateX(-20px)';
+                      setTimeout(() => childEl.remove(), 200);
+                    }
+                  });
+                  // 检查是否需要显示空状态或加载更多
+                  const container = $('#commentsList');
+                  const loadMoreContainer = $('#loadMoreContainer');
+                  if(myCommentsData.length === 0){
+                    container.innerHTML = `<div class="glass rounded-[2rem] p-10 text-center text-slate-500 dark:text-slate-400" data-aos="fade-up"><i class="fa-solid fa-comment text-3xl"></i><div class="mt-4 text-base">还没有评论，快去评论吧。</div></div>`;
+                    loadMoreContainer?.classList.add('hidden');
+                    AOS.refreshHard();
+                  } else {
+                    // 检查是否需要加载更多
+                    const currentCount = container.querySelectorAll('[data-comment-id]').length;
+                    loadMoreContainer?.classList.toggle('hidden', currentCount >= myCommentsData.length);
+                  }
+                }, 300);
+              }
+            } else {
+              toast(data.message || '删除失败');
+            }
+          } catch(e){
+            console.error(e);
+            toast('删除失败');
+          }
+        };
+      });
+    }
+
+    // 展开/收起发布动态模块
+    let isComposerExpanded = false;
+    $('#toggleCompose')?.addEventListener('click', () => {
+      const card = $('#composeCard');
+      const icon = $('#toggleCompose');
+      isComposerExpanded = !isComposerExpanded;
+      card.classList.toggle('collapsed', !isComposerExpanded);
+      if (icon) {
+        icon.querySelector('i').className = isComposerExpanded ? 'fa-solid fa-chevron-up text-lg' : 'fa-solid fa-chevron-down text-lg';
+      }
+    });
+
+    const nav = $('#topNav');
+    if (nav) {
+      window.addEventListener('scroll', () => nav.classList.toggle('nav-scrolled', window.scrollY > 20));
+    }
+    const themeToggle = $('#themeToggle');
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+    }
+    $('#cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+    $('#deleteModal').addEventListener('click', (e)=>{ if(e.target.id === 'deleteModal') closeDeleteModal(); });
+    $('#confirmDeleteBtn').addEventListener('click', async ()=>{ const postId = $('#deleteModal').dataset.postId; closeDeleteModal(); if(postId) await deletePost(postId); });
+
+    AOS.init({ duration: 850, easing: 'ease-out-cubic', once: true, offset: 90 });
+    gsap.from('#heroTitle', { y: 36, opacity: 0, duration: 1.1, ease: 'power3.out', delay: .25 });
+    gsap.from('.floaty', { y: 18, opacity: 0, duration: 1.2, ease: 'power3.out', delay: .4 });
+    gsap.to('.floaty', { y: -10, duration: 4.5, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+
+    // 显示骨架屏占位
+    function showSkeletonLoading(){
+      const feed = $('#feed');
+      if(!feed) return;
+      feed.innerHTML = Array(3).fill().map(() => `
+        <div class="glass rounded-[2rem] p-6 animate-pulse">
+          <div class="flex gap-4">
+            <div class="h-12 w-12 rounded-2xl bg-slate-200 dark:bg-slate-700"></div>
+            <div class="flex-1 space-y-3">
+              <div class="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700"></div>
+              <div class="h-3 w-32 rounded bg-slate-200 dark:bg-slate-700"></div>
+            </div>
+          </div>
+          <div class="mt-4 space-y-2">
+            <div class="h-3 w-full rounded bg-slate-200 dark:bg-slate-700"></div>
+            <div class="h-3 w-4/5 rounded bg-slate-200 dark:bg-slate-700"></div>
+            <div class="h-3 w-3/5 rounded bg-slate-200 dark:bg-slate-700"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('load', async ()=>{
+      // 立即隐藏加载动画
+      $('#pageLoader').style.opacity='0';
+      $('#pageLoader').style.visibility='hidden';
+
+      if(!checkAuth()) return;
+      updateUserUI();
+
+      // 显示骨架屏，先加载关键内容
+      showSkeletonLoading();
+      fetchPosts('latest',1,false).then(() => AOS.refreshHard()).catch(() => {});
+
+      // 用户统计延迟
+      setTimeout(() => loadUserStats().catch(() => {}), 300);
+      // 侧边栏内容延迟加载
+      setTimeout(() => loadHashtags().catch(() => {}), 500);
+      setTimeout(() => loadMyPets().catch(() => {}), 800);
+      setTimeout(() => loadFollowingUsers().catch(() => {}), 1000);
+      setTimeout(() => loadFollowersPreview().catch(() => {}), 1100);
+    });
+
+    // 搜索用户功能
+    $('#searchUserBtn')?.addEventListener('click', () => {
+      const keyword = $('#searchUserInput')?.value?.trim();
+      if(keyword){
+        searchUsers(keyword);
+      }
+    });
+    $('#searchUserInput')?.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){
+        const keyword = $('#searchUserInput')?.value?.trim();
+        if(keyword){
+          searchUsers(keyword);
+        }
+      }
+    });
+    // 点击外部关闭搜索结果
+    document.addEventListener('click', (e) => {
+      if(!e.target.closest('#searchUserInput') && !e.target.closest('#searchUserBtn') && !e.target.closest('#searchResults')){
+        $('#searchResults')?.classList.add('hidden');
+      }
+    });
+
+    // 粉丝模态框
+    $('#viewAllFollowersBtn')?.addEventListener('click', openFollowersModal);
+    $('#closeFollowersModal')?.addEventListener('click', () => {
+      const modal = $('#followersModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    $('#followersModal')?.addEventListener('click', (e) => {
+      if(e.target.id === 'followersModal'){
+        const modal = $('#followersModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+
+    // ========== 滚动导航栏效果 ==========
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // ========== API 配置 ==========
+    const API_BASE_URL_AUTH = (function() {
+      if (window.API_BASE_URL) return window.API_BASE_URL;
+      if (['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) {
+        return `http://localhost:${window.API_PORT || 3001}/api`;
+      }
+      return window.location.protocol + '//' + window.location.host + '/api';
+    })();
+
+    // ========== 用户状态管理 ==========
+    async function updateUserStatus() {
+      const token = localStorage.getItem('petdigital_token');
+      const userData = localStorage.getItem('petdigital_user');
+
+      const landingAccess = document.getElementById('landingAccess');
+      const userInfo = document.getElementById('userInfo');
+      const usernameDisplay = document.getElementById('usernameDisplay');
+
+      if (token && userData) {
+        let user;
+        try { user = JSON.parse(userData); } catch { user = { username: userData }; }
+
+        if (landingAccess) landingAccess.style.display = 'none';
+        if (userInfo) userInfo.style.display = 'flex';
+        if (usernameDisplay) usernameDisplay.textContent = user.username || '用户';
+
+        // 验证管理员
+        if (token) {
+          try {
+            const r = await fetch(`${API_BASE_URL_AUTH}/user`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const d = await r.json();
+            if (d.success && d.user) {
+              localStorage.setItem('petdigital_user', JSON.stringify(d.user));
+              if (document.getElementById('adminEntry')) {
+                document.getElementById('adminEntry').style.display = d.user.role === 'admin' ? 'block' : 'none';
+              }
+              if (document.getElementById('merchantEntry')) {
+                document.getElementById('merchantEntry').style.display = (d.user.role === 'merchant' || d.user.role === 'admin') ? 'flex' : 'none';
+              }
+            }
+          } catch (_) {}
+        }
+      } else {
+        if (landingAccess) landingAccess.style.display = 'flex';
+        if (userInfo) userInfo.style.display = 'none';
+      }
+    }
+
+    function logout() {
+      // 使用 Auth 模块退出登录
+      if (window.Auth && window.Auth.logout) {
+        window.Auth.logout();
+      } else {
+        localStorage.removeItem('petdigital_token');
+        localStorage.removeItem('petdigital_user');
+        localStorage.removeItem('petdigital_pets');
+        localStorage.removeItem('petdigital_primary_pet');
+        window.location.href = 'index.html';
+      }
+    }
+
+    function updatePrimaryPetDisplay() {
+      const primaryPet = localStorage.getItem('petdigital_primary_pet');
+      let petData = { name: '我的宠物', avatar: '' };
+
+      if (primaryPet) {
+        try {
+          petData = { ...petData, ...JSON.parse(primaryPet) };
+        } catch (e) {}
+      }
+
+      const petNameDisplay = document.getElementById('petNameDisplay');
+      const petAvatar = document.getElementById('petAvatar');
+
+      if (petNameDisplay) petNameDisplay.textContent = petData.name;
+      if (petAvatar) {
+        if (petData.avatar) {
+          petAvatar.innerHTML = `<img src="${petData.avatar}" alt="${petData.name}">`;
+        } else {
+          petAvatar.innerHTML = '<i class="fas fa-paw"></i>';
+        }
+      }
+    }
+
+    async function loadUserPets() {
+      const token = localStorage.getItem('petdigital_token');
+      if (!token) return;
+
+      try {
+        const response = await fetch(`${API_BASE_URL_AUTH}/pets`, {
+          method: 'GET',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+        if (data.success && data.pets) {
+          const primaryPet = data.pets.find(p => p.isPrimary) || data.pets[0];
+          if (primaryPet) {
+            localStorage.setItem('petdigital_primary_pet', JSON.stringify({
+              name: primaryPet.name,
+              avatar: primaryPet.avatar || ''
+            }));
+          }
+          updatePrimaryPetDisplay();
+        }
+      } catch (error) {
+        console.log('加载宠物列表失败:', error);
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'petdigital_primary_pet') updatePrimaryPetDisplay();
+    });
+
+    // 初始化用户状态
+    updatePrimaryPetDisplay();
+    updateUserStatus();
+    loadUserPets();
+  </script>
+</body>
+</html>

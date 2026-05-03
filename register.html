@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加入 PetDigital | 开启宠物的数字生命之旅</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%233b82f6'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white'%3E🐾%3C/text%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --dark: #0f172a;
+            --darker: #020617;
+            --glass-bg: rgba(15, 23, 42, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            background: var(--darker);
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        /* ========== 动态背景层 ========== */
+        .bg-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: 
+                radial-gradient(ellipse at 80% 20%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 20% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 70%),
+                var(--darker);
+        }
+
+        /* ========== 粒子Canvas ========== */
+        #particleCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ========== 浮动图标粒子 ========== */
+        .floating-icons {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .float-icon {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.08);
+            animation: float-around 25s linear infinite;
+        }
+
+        @keyframes float-around {
+            0% { transform: translate(-10%, 110vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translate(110vw, -10vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* ========== 浮动光球 ========== */
+        .floating-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.4;
+            animation: orb-float 12s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.4), transparent 70%);
+            top: -150px; right: -100px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.35), transparent 70%);
+            bottom: -100px; left: -100px;
+            animation-delay: -4s;
+        }
+
+        .orb-3 {
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.3), transparent 70%);
+            top: 40%; right: 20%;
+            animation-delay: -8s;
+        }
+
+        @keyframes orb-float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(20px, -40px) scale(1.1); }
+            50% { transform: translate(-30px, -20px) scale(0.95); }
+            75% { transform: translate(10px, 30px) scale(1.05); }
+        }
+
+        /* ========== 扫描线效果 ========== */
+        .scanline {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(236, 72, 153, 0.015) 2px,
+                rgba(236, 72, 153, 0.015) 4px
+            );
+        }
+
+        /* ========== 主容器 ========== */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: flex-start;
+            gap: 60px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* ========== 左侧信息区 ========== */
+        .info-section {
+            flex: 1;
+            color: white;
+            padding-top: 40px;
+            position: sticky;
+            top: 40px;
+            animation: fade-in-left 1s var(--ease-out) forwards;
+            opacity: 0;
+        }
+
+        @keyframes fade-in-left {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .info-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary-light);
+            margin-bottom: 30px;
+            animation: badge-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes badge-pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.2); }
+            50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.4); }
+        }
+
+        .info-title {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+
+        .info-title .gradient-text {
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary), var(--accent));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 4s ease infinite;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .info-desc {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            line-height: 1.8;
+            margin-bottom: 40px;
+            max-width: 420px;
+        }
+
+        .info-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-step {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 18px 24px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            transition: all 0.4s var(--ease-out);
+        }
+
+        .info-step:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.2);
+            transform: translateX(10px);
+        }
+
+        .step-number {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .step-content h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .step-content p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* ========== 注册卡片 ========== */
+        .auth-card {
+            flex: 0 0 520px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            padding: 45px 40px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+            animation: card-entry 1s var(--ease-out) 0.2s forwards;
+            opacity: 0;
+        }
+
+        @keyframes card-entry {
+            from { opacity: 0; transform: translateY(50px) rotateX(10deg); }
+            to { opacity: 1; transform: translateY(0) rotateX(0); }
+        }
+
+        /* 卡片光效边框 */
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.5), rgba(99, 102, 241, 0.3), rgba(6, 182, 212, 0.2));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* 扫描线动画 */
+        .auth-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--secondary), transparent);
+            animation: scan-slide 3s ease-in-out infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes scan-slide {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--primary-light);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 25px;
+            transition: all 0.3s var(--ease-out);
+            font-size: 0.9rem;
+        }
+
+        .back-link:hover {
+            transform: translateX(-5px);
+            color: white;
+            text-shadow: 0 0 10px var(--primary-light);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        p.desc {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ========== 表单样式 ========== */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: color 0.3s ease;
+        }
+
+        .form-group:focus-within label {
+            color: var(--primary-light);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .form-group:focus-within .input-wrapper i {
+            color: var(--primary-light);
+            text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 14px 14px 42px;
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s var(--ease-out);
+            outline: none;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(148, 163, 184, 0.4);
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2), inset 0 0 20px rgba(99, 102, 241, 0.05);
+        }
+
+        /* 输入框底部光效 */
+        .input-glow {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-light), transparent);
+            transition: all 0.4s var(--ease-out);
+            transform: translateX(-50%);
+        }
+
+        .form-group:focus-within .input-glow {
+            width: 100%;
+        }
+
+        /* ========== 提交按钮 ========== */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s var(--ease-out);
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s var(--ease-out);
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(99, 102, 241, 0.5);
+        }
+
+        .submit-btn:active {
+            transform: scale(0.97);
+        }
+
+        .submit-btn:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ========== 切换链接 ========== */
+        .switch {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .switch a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .switch a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-light), var(--secondary));
+            transition: width 0.3s var(--ease-out);
+        }
+
+        .switch a:hover {
+            color: white;
+            text-shadow: 0 0 10px var(--primary-light);
+        }
+
+        .switch a:hover::after {
+            width: 100%;
+        }
+
+        /* ========== 消息提示 ========== */
+        .message {
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: none;
+            animation: message-slide 0.4s var(--ease-out);
+        }
+
+        @keyframes message-slide {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .message.success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        /* ========== 进度指示器 ========== */
+        .progress-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .progress-step {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-step.active::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            animation: progress-fill 0.6s var(--ease-out) forwards;
+        }
+
+        @keyframes progress-fill {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+
+        /* ========== 鼠标跟随光效 ========== */
+        .cursor-glow {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.12) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 5;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out;
+            opacity: 0;
+        }
+
+        body:hover .cursor-glow {
+            opacity: 1;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 40px;
+            }
+            .info-section {
+                position: static;
+                text-align: center;
+                padding-top: 0;
+            }
+            .info-desc {
+                max-width: 100%;
+            }
+            .info-steps {
+                display: none;
+            }
+            .auth-card {
+                flex: 0 0 auto;
+                width: 100%;
+                max-width: 520px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 20px 15px;
+            }
+            .info-title {
+                font-size: 2.2rem;
+            }
+            .auth-card {
+                padding: 30px 20px;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ========== 减少动画 ========== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景层 -->
+    <div class="bg-container"></div>
+    <canvas id="particleCanvas"></canvas>
+    <div class="floating-icons" id="floatingIcons"></div>
+    <div class="floating-orb orb-1"></div>
+    <div class="floating-orb orb-2"></div>
+    <div class="floating-orb orb-3"></div>
+    <div class="scanline"></div>
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- 主容器 -->
+    <div class="main-container">
+        <!-- 左侧信息区 -->
+        <div class="info-section">
+            <div class="info-badge">
+                <i class="fas fa-sparkles"></i>
+                AI 驱动建模
+            </div>
+            <h1 class="info-title">
+                开启<br>
+                <span class="gradient-text">数字养宠</span><br>
+                之旅
+            </h1>
+            <p class="info-desc">
+                创建账号以管理您的宠物 3D 模型渲染、AI 行为档案及虚拟试装历史。只需几分钟，即可开启全新的数字宠物体验。
+            </p>
+            <div class="info-steps">
+                <div class="info-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>创建账户</h4>
+                        <p>填写基本信息，设置安全密码</p>
+                    </div>
+                </div>
+                <div class="info-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>创建宠物档案</h4>
+                        <p>为您的爱宠建立数字身份</p>
+                    </div>
+                </div>
+                <div class="info-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>开启AI之旅</h4>
+                        <p>体验AI驱动的宠物互动与创作</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧注册卡片 -->
+        <div class="auth-card" id="authCard">
+            <a href="login.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> 返回登录
+            </a>
+            <h2>开启数字养宠之旅</h2>
+            <p class="desc">创建账号以管理您的宠物 3D 模型渲染、AI 行为档案及虚拟试装历史。</p>
+            
+            <!-- 进度条 -->
+            <div class="progress-bar">
+                <div class="progress-step active"></div>
+                <div class="progress-step"></div>
+                <div class="progress-step"></div>
+            </div>
+            
+            <div id="messageBox" class="message"></div>
+            
+            <form id="registerForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="username" placeholder="请输入用户名" required>
+                            <div class="input-glow"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>宠物称呼</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-paw"></i>
+                            <input type="text" id="petname" placeholder="例如：奥利奥" required>
+                            <div class="input-glow"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>电子邮箱</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" placeholder="name@example.com" required>
+                        <div class="input-glow"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>设置密码</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="password" placeholder="8位以上字母数字" required>
+                            <div class="input-glow"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>手机号码</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="phone" placeholder="选填">
+                            <div class="input-glow"></div>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="regBtn">
+                    <i class="fas fa-rocket"></i> 立即生成数字身份
+                </button>
+            </form>
+            
+            <div class="switch">
+                已经拥有档案？ <a href="login.html">前往登录</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="ai-pet-widget.js"></script>
+    <script>
+        // ========== 粒子系统 ==========
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouseX = 0, mouseY = 0;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(50, Math.floor(window.innerWidth / 30));
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    speedX: (Math.random() - 0.5) * 0.3,
+                    speedY: (Math.random() - 0.5) * 0.3,
+                    opacity: Math.random() * 0.5 + 0.1,
+                    color: Math.random() > 0.5 ? '236, 72, 153' : Math.random() > 0.5 ? '99, 102, 241' : '6, 182, 212'
+                });
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach((p, i) => {
+                const dx = mouseX - p.x;
+                const dy = mouseY - p.y;
+                const dist = Math.hypot(dx, dy);
+                
+                if (dist < 150) {
+                    const force = (150 - dist) / 150 * 0.02;
+                    p.speedX -= dx * force;
+                    p.speedY -= dy * force;
+                }
+                
+                p.speedX *= 0.99;
+                p.speedY *= 0.99;
+                p.x += p.speedX;
+                p.y += p.speedY;
+                
+                if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+                
+                particles.forEach((p2, j) => {
+                    if (i !== j) {
+                        const d = Math.hypot(p.x - p2.x, p.y - p2.y);
+                        if (d < 120) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(${p.color}, ${0.1 * (1 - d / 120)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+                        }
+                    }
+                });
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${p.color}, ${p.opacity})`;
+                ctx.fill();
+            });
+            
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            const glow = document.getElementById('cursorGlow');
+            glow.style.left = e.clientX + 'px';
+            glow.style.top = e.clientY + 'px';
+        });
+        resizeCanvas();
+        animateParticles();
+
+        // ========== 浮动图标生成 ==========
+        function initFloatingIcons() {
+            const container = document.getElementById('floatingIcons');
+            const icons = ['fa-paw', 'fa-heart', 'fa-bone', 'fa-dna', 'fa-cat', 'fa-dog', 'fa-feather', 'fa-fish'];
+            
+            for (let i = 0; i < 8; i++) {
+                const icon = document.createElement('i');
+                icon.className = `fas ${icons[i]} float-icon`;
+                icon.style.cssText = `
+                    left: ${Math.random() * 100}%;
+                    top: ${Math.random() * 100}%;
+                    font-size: ${Math.random() * 20 + 20}px;
+                    animation-duration: ${Math.random() * 10 + 20}s;
+                    animation-delay: ${Math.random() * 10}s;
+                `;
+                container.appendChild(icon);
+            }
+        }
+        initFloatingIcons();
+
+        // ========== 3D卡片倾斜效果 ==========
+        const authCard = document.getElementById('authCard');
+        authCard.addEventListener('mousemove', (e) => {
+            const rect = authCard.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = (y - centerY) / 30;
+            const rotateY = (centerX - x) / 30;
+            
+            authCard.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        authCard.addEventListener('mouseleave', () => {
+            authCard.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+        });
+
+        // ========== 输入框焦点粒子效果 ==========
+        document.querySelectorAll('.form-group input').forEach(input => {
+            input.addEventListener('focus', (e) => {
+                createInputParticles(e.target);
+                updateProgress();
+            });
+        });
+
+        function createInputParticles(input) {
+            const rect = input.getBoundingClientRect();
+            const colors = ['#6366f1', '#ec4899', '#06b6d4'];
+            
+            for (let i = 0; i < 6; i++) {
+                const particle = document.createElement('div');
+                particle.style.cssText = `
+                    position: fixed;
+                    width: 4px;
+                    height: 4px;
+                    background: ${colors[Math.floor(Math.random() * colors.length)]};
+                    border-radius: 50%;
+                    pointer-events: none;
+                    z-index: 100;
+                    left: ${rect.left + Math.random() * rect.width}px;
+                    top: ${rect.top + rect.height / 2}px;
+                `;
+                document.body.appendChild(particle);
+                
+                particle.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: `translate(${(Math.random() - 0.5) * 60}px, ${-Math.random() * 40 - 20}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 600 + Math.random() * 400,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        // ========== 进度条更新 ==========
+        function updateProgress() {
+            const inputs = document.querySelectorAll('#registerForm input[required]');
+            const filled = Array.from(inputs).filter(input => input.value.trim() !== '').length;
+            const steps = document.querySelectorAll('.progress-step');
+            
+            steps.forEach((step, index) => {
+                if (index < Math.ceil((filled / inputs.length) * 3)) {
+                    step.classList.add('active');
+                }
+            });
+        }
+
+        // ========== 按钮点击粒子爆炸 ==========
+        document.querySelectorAll('.submit-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                createBurst(e.clientX, e.clientY);
+            });
+        });
+
+        function createBurst(x, y) {
+            const colors = ['#6366f1', '#ec4899', '#06b6d4', '#8b5cf6', '#f472b6'];
+            
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.style.cssText = `
+                    position: fixed;
+                    width: 6px;
+                    height: 6px;
+                    background: ${colors[Math.floor(Math.random() * colors.length)]};
+                    border-radius: 50%;
+                    pointer-events: none;
+                    z-index: 9999;
+                    left: ${x}px;
+                    top: ${y}px;
+                `;
+                document.body.appendChild(particle);
+                
+                const angle = (i / 15) * Math.PI * 2;
+                const distance = 50 + Math.random() * 50;
+                
+                particle.animate([
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+                    { transform: `translate(calc(-50% + ${Math.cos(angle) * distance}px), calc(-50% + ${Math.sin(angle) * distance}px)) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 600,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        // ========== API配置 ==========
+        const API_BASE_URL = (function() {
+            if (window.API_BASE_URL) return window.API_BASE_URL;
+            if (['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) {
+                return `http://localhost:${window.API_PORT || 3001}/api`;
+            }
+            return window.location.protocol + '//' + window.location.host + '/api';
+        })();
+
+        // ========== 消息提示 ==========
+        function showMessage(msg, type) {
+            const box = document.getElementById('messageBox');
+            box.textContent = msg;
+            box.className = `message ${type}`;
+            box.style.display = 'block';
+            setTimeout(() => box.style.display = 'none', 5000);
+        }
+
+        // ========== 注册处理 ==========
+        async function handleRegister(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('regBtn');
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const phone = document.getElementById('phone').value.trim();
+            const petname = document.getElementById('petname').value.trim();
+
+            if (!username || !email || !password || !petname) {
+                showMessage('请填写所有必填字段', 'error');
+                return;
+            }
+            if (username.length < 3) {
+                showMessage('用户名至少3个字符', 'error');
+                return;
+            }
+            if (password.length < 6) {
+                showMessage('密码至少6个字符', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在构建...';
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password, phone, petname })
+                });
+                
+                const data = await res.json();
+                
+                if (data && data.success === true) {
+                    Auth.loginSuccess(data.user, data.token);
+                    showMessage('注册成功！正在跳转...', 'success');
+                    window.location.assign('index.html');
+                } else {
+                    showMessage(data.message || '注册失败', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-rocket"></i> 立即生成数字身份';
+                }
+            } catch (err) {
+                console.error('注册错误:', err);
+                showMessage('网络错误，请检查服务器', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-rocket"></i> 立即生成数字身份';
+            }
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', handleRegister);
+    </script>
+</body>
+</html>
