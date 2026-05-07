@@ -7,6 +7,14 @@ node_modules/
 # 上传的照片
 uploads/
 
+# 个人/敏感文件（仅本地保留，不提交远程）
+api.txt
+新功能提案.txt
+新功能提案_ThreeJS版.txt
+简历.txt
+简历2.txt
+Git使用教程.txt
+
 # 临时文件
 *.log
 npm-debug.log*
