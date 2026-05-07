@@ -8,6 +8,7 @@ node_modules/
 uploads/
 
 # 个人/敏感文件（仅本地保留，不提交远程）
+new-ainews/
 api.txt
 新功能提案.txt
 新功能提案_ThreeJS版.txt
