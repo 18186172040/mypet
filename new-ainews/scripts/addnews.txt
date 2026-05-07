@@ -1,0 +1,9 @@
+# 生成默认数量 (10条)，默认阈值 (0.7)
+node scripts/insert-sample-news.js
+
+# 生成指定数量
+node scripts/insert-sample-news.js 5            # 生成 5 条，阈值 0.7
+
+# 指定数量和相似度阈值
+node scripts/insert-sample-news.js 10 0.8       # 生成 10 条，阈值 0.8
+node scripts/insert-sample-news.js 20 0.5       # 生成 20 条，阈值 0.5

@@ -1,0 +1,574 @@
+{
+  "E:\\pets-demo\\mypet\\ai-pet-widget.js": {
+    "mtime": 1776749688.0,
+    "hash": "9cf7d53f1453261388d8cdacb6daf827"
+  },
+  "E:\\pets-demo\\mypet\\init-db.sql": {
+    "mtime": 1777736945.129395,
+    "hash": "18a7942cee24b34f084732ccd246baac"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\actions.js": {
+    "mtime": 1776943521.2913828,
+    "hash": "b63433ebb4eb1c95961fb82c589f2610"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\auction.js": {
+    "mtime": 1776573717.0048957,
+    "hash": "ffb0f87863dea563946e5ed664ef45b3"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\auth.js": {
+    "mtime": 1776943521.5216622,
+    "hash": "ff39c087b22785ddff8a1e901f0a791f"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\board.js": {
+    "mtime": 1776943521.5216622,
+    "hash": "b61d509dcb43a6696440d0ac34909ae0"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\config.js": {
+    "mtime": 1776861836.669563,
+    "hash": "239ddba180a0dd23f68c017d5e05afa3"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\custom-rules.js": {
+    "mtime": 1776574071.2126591,
+    "hash": "6f38b612c0e89b1d5be618b0ee9d63f6"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\dice.js": {
+    "mtime": 1776943521.2622583,
+    "hash": "8f02d6bc39392d2a41003f710da39694"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\events.js": {
+    "mtime": 1776943521.290383,
+    "hash": "e358d56733e61eecadcd78f0bafe96cd"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\game-state.js": {
+    "mtime": 1776861836.7445083,
+    "hash": "e4f1cb7ccaf7ebfd970b1eab717086e9"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\index.js": {
+    "mtime": 1776932011.0892713,
+    "hash": "87136d69a0e0d74b17596cb91cdd57d3"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\modals.js": {
+    "mtime": 1776943521.264264,
+    "hash": "84658d1916b02fabe13840794157724f"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\property.js": {
+    "mtime": 1776664539.5440743,
+    "hash": "697b67e4f43896ff610c0d87b1c3b7e1"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\room.js": {
+    "mtime": 1776932011.0892713,
+    "hash": "5b994165804e7cdb4e47b1c8d8ebebff"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\socket.js": {
+    "mtime": 1776930444.7284088,
+    "hash": "e270d61f2f9a2f8fcb010ff74d136fd5"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\trade.js": {
+    "mtime": 1776943521.2913828,
+    "hash": "91ed99051d8a2fb95c2b950f15092dae"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\ui.js": {
+    "mtime": 1776932011.0790462,
+    "hash": "75c481d2ebfdb41a161108e7e662c87e"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\jest.config.js": {
+    "mtime": 1776396339.6951296,
+    "hash": "6b35a09073c267f7e24311fd2ac6621b"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\config\\boardData.js": {
+    "mtime": 1776943521.5216622,
+    "hash": "1d45a4e6449dcfe60e266715eeaea61b"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\config\\gameConfig.js": {
+    "mtime": 1776943521.4581788,
+    "hash": "936013e1ea90ca1a70909f91f8297c05"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\examples\\client-example.js": {
+    "mtime": 1776758968.8624742,
+    "hash": "7924d0c68893391bb0ec2b574255e29e"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\routes\\api.js": {
+    "mtime": 1776583276.6278608,
+    "hash": "3972bf3c7d8a014fd6dcf676e6eaee81"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\services\\database.js": {
+    "mtime": 1776348881.3033671,
+    "hash": "a3fbf8a89cd8ffd90355898fc4e7e6a8"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\services\\dbConfig.js": {
+    "mtime": 1776221154.9708135,
+    "hash": "8182a25aef4beaa9d772a164c8a558bd"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\services\\gameEngine.js": {
+    "mtime": 1776934124.550256,
+    "hash": "ebe6f031e65c39eb81cf844673c7e227"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\services\\pixelPetCache.js": {
+    "mtime": 1777736813.9426098,
+    "hash": "3d12e1ad254fd354f52cdc68cc79c9cd"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\services\\redisService.js": {
+    "mtime": 1776943521.3141687,
+    "hash": "18a8f3dd8d6eac48bccdda78a68bbebb"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\services\\roomService.js": {
+    "mtime": 1776420366.3506439,
+    "hash": "4ac2aa18939ca20f011a7d120e431e9c"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\services\\socketService.js": {
+    "mtime": 1776943521.2913828,
+    "hash": "b628e5b93b8d72b3079a1466807f08c9"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\src\\config.js": {
+    "mtime": 1776583276.6178339,
+    "hash": "21d222907e3d7ee8958d15be5f5f0d70"
+  },
+  "E:\\pets-demo\\mypet\\js\\admin.js": {
+    "mtime": 1777736813.9426098,
+    "hash": "7ffeeb6ed483de73a08856ab63a68693"
+  },
+  "E:\\pets-demo\\mypet\\js\\auth.js": {
+    "mtime": 1776752862.0,
+    "hash": "2568ce4ddbeba294a9b67d4226cfd469"
+  },
+  "E:\\pets-demo\\mypet\\js\\config.js": {
+    "mtime": 1776749688.0,
+    "hash": "32b8dfa90eb61546498447541c29bc38"
+  },
+  "E:\\pets-demo\\mypet\\js\\db.js": {
+    "mtime": 1776749688.0,
+    "hash": "831d0ba594931347617de35833e9142d"
+  },
+  "E:\\pets-demo\\mypet\\js\\login.js": {
+    "mtime": 1776413472.0,
+    "hash": "4bf1dddd3eace8b3ae28ac4617bc15eb"
+  },
+  "E:\\pets-demo\\mypet\\js\\orderManager.js": {
+    "mtime": 1775986228.0,
+    "hash": "1e17a786cf556aae8e6cf13913ca98c0"
+  },
+  "E:\\pets-demo\\mypet\\js\\pet.js": {
+    "mtime": 1776749688.0,
+    "hash": "eeabd8255f60875544999c59ad09158d"
+  },
+  "E:\\pets-demo\\mypet\\js\\photo.js": {
+    "mtime": 1776749688.0,
+    "hash": "dc53dcba1d3eea03792956f732b9b008"
+  },
+  "E:\\pets-demo\\mypet\\js\\products.js": {
+    "mtime": 1776231874.0,
+    "hash": "8731e78a21335758170ec3cdae8a5f2f"
+  },
+  "E:\\pets-demo\\mypet\\js\\register.js": {
+    "mtime": 1776749688.0,
+    "hash": "81ec597b9d6972a3fde72f8076867fd8"
+  },
+  "E:\\pets-demo\\mypet\\js\\server.js": {
+    "mtime": 1777736813.9426098,
+    "hash": "255c0a2c9f790ab455b7ce3fee87bd78"
+  },
+  "E:\\pets-demo\\mypet\\js\\social-api.js": {
+    "mtime": 1776755108.0,
+    "hash": "b6f41169a9d13c02089ef7124f1da621"
+  },
+  "E:\\pets-demo\\mypet\\js\\social.js": {
+    "mtime": 1776749688.0,
+    "hash": "9cc720670c98b5b19ba2e19713800bf4"
+  },
+  "E:\\pets-demo\\mypet\\js\\user.js": {
+    "mtime": 1775978124.0,
+    "hash": "888dcfd8f3a57798cf55badf55593bc7"
+  },
+  "E:\\pets-demo\\mypet\\js\\userManager.js": {
+    "mtime": 1776749688.0,
+    "hash": "d4d25359a1af71d502b822e291c761e4"
+  },
+  "E:\\pets-demo\\mypet\\src\\components\\ui\\vortex\\index.js": {
+    "mtime": 1777009792.4715166,
+    "hash": "92293b4539e8d0032bbc864da7efe687"
+  },
+  "E:\\pets-demo\\mypet\\src\\components\\ui\\vortex\\Vortex.vue": {
+    "mtime": 1777089797.498586,
+    "hash": "7954ad32b89c02635f8bc4848e1b0d62"
+  },
+  "E:\\pets-demo\\mypet\\1.txt": {
+    "mtime": 1777127409.2733438,
+    "hash": "db8309edf0b422d93d07249243e2e97b"
+  },
+  "E:\\pets-demo\\mypet\\admin.html": {
+    "mtime": 1777016896.138518,
+    "hash": "64ac526d1249579d2276e58bf6fde80b"
+  },
+  "E:\\pets-demo\\mypet\\ai-center.html": {
+    "mtime": 1776753404.0,
+    "hash": "4e00b8abf26fb85bc6ed105f3599ed8d"
+  },
+  "E:\\pets-demo\\mypet\\api.txt": {
+    "mtime": 1774684638.0,
+    "hash": "2fa94cf499e357117b6068010f98bde0"
+  },
+  "E:\\pets-demo\\mypet\\CLAUDE.md": {
+    "mtime": 1777731110.7802198,
+    "hash": "84e9f1e1bc741782b8421cdd7a6ebe98"
+  },
+  "E:\\pets-demo\\mypet\\DEPLOY.md": {
+    "mtime": 1775627374.0,
+    "hash": "32d0418297df573f6f8d4e905a3f7ca8"
+  },
+  "E:\\pets-demo\\mypet\\doubao_images.txt": {
+    "mtime": 1776411520.0,
+    "hash": "1e7c5eaa5a1ec0163aa50f956a36b4a9"
+  },
+  "E:\\pets-demo\\mypet\\index.html": {
+    "mtime": 1777733116.358801,
+    "hash": "a2cfe8f09818a641fc7c395b424e00f9"
+  },
+  "E:\\pets-demo\\mypet\\login.html": {
+    "mtime": 1777023197.0978396,
+    "hash": "5d35bedb3c5dd3f71798d1a19a661e25"
+  },
+  "E:\\pets-demo\\mypet\\LostPw.html": {
+    "mtime": 1775627374.0,
+    "hash": "3ba3269f7b86d33e68dbfa3bb3836bb0"
+  },
+  "E:\\pets-demo\\mypet\\mall.html": {
+    "mtime": 1776749688.0,
+    "hash": "ec5aa65a1c33fcdb6b435731e24cb84e"
+  },
+  "E:\\pets-demo\\mypet\\merchant.html": {
+    "mtime": 1776750474.0,
+    "hash": "37447e3cbe86c928a6955c99e7436330"
+  },
+  "E:\\pets-demo\\mypet\\modeling.html": {
+    "mtime": 1776752586.0,
+    "hash": "70fd30ccfeea2bfd8db2e2c211f5f56e"
+  },
+  "E:\\pets-demo\\mypet\\pet.html": {
+    "mtime": 1776750138.0,
+    "hash": "77e3ab7e64ba95e8c7ed208aa7c800f4"
+  },
+  "E:\\pets-demo\\mypet\\README.md": {
+    "mtime": 1775107086.0,
+    "hash": "7d38e59fe4473e010ae19339bc87ecca"
+  },
+  "E:\\pets-demo\\mypet\\register.html": {
+    "mtime": 1777023208.874961,
+    "hash": "1ab31656e2f0436047e9fceb00e8f070"
+  },
+  "E:\\pets-demo\\mypet\\social.html": {
+    "mtime": 1776752862.0,
+    "hash": "1a485d7fb5c2272dfcbf4b523ad24691"
+  },
+  "E:\\pets-demo\\mypet\\user.html": {
+    "mtime": 1776749688.0,
+    "hash": "a79b36f735c62edc4e00ecf0a6303df1"
+  },
+  "E:\\pets-demo\\mypet\\\u65b0\u529f\u80fd\u63d0\u6848.txt": {
+    "mtime": 1777730141.6495864,
+    "hash": "ef93d7a3923401c376648eab1bab5b1c"
+  },
+  "E:\\pets-demo\\mypet\\Game\\monopoly.html": {
+    "mtime": 1777023745.9627607,
+    "hash": "7c3796a5a85dc59482bd8e3845e01fb4"
+  },
+  "E:\\pets-demo\\mypet\\Game\\README.md": {
+    "mtime": 1776157344.728158,
+    "hash": "8bbfde3a4caf6ba059eabb27607bb5bd"
+  },
+  "E:\\pets-demo\\mypet\\Game\\modules\\MODULES.md": {
+    "mtime": 1776574024.4256973,
+    "hash": "9d9140a1d38cfc663455b1febed284d3"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\docs\\TEST.md": {
+    "mtime": 1776157222.8229222,
+    "hash": "8a0aa6924613bf3dd043757b9e028459"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\docs\\\u540e\u7aef\u5f00\u53d1\u8be6\u7ec6\u65b9\u6848.md": {
+    "mtime": 1776155261.0366707,
+    "hash": "5fb5d9f53fefdcc0851e09e11c36cca5"
+  },
+  "E:\\pets-demo\\mypet\\Game\\server\\docs\\\u67b6\u6784\u6587\u6863.md": {
+    "mtime": 1776150661.2757006,
+    "hash": "973e8cdd6ea5b006abd37f1c2f0e2425"
+  },
+  "E:\\pets-demo\\mypet\\images\\0a20c8f39a7f.jpeg": {
+    "mtime": 1775920678.0,
+    "hash": "6f3cbd7299d8ea94f09d6e9b7c283e87"
+  },
+  "E:\\pets-demo\\mypet\\images\\0a3de6f8f510.png": {
+    "mtime": 1775633078.0,
+    "hash": "91959c0af64656db23ec8dad0eeef8b8"
+  },
+  "E:\\pets-demo\\mypet\\images\\1.jpg": {
+    "mtime": 1774688228.0,
+    "hash": "8e3849d6d8cbd7bd6411f244d7bd5843"
+  },
+  "E:\\pets-demo\\mypet\\images\\13f23bb132b0.png": {
+    "mtime": 1775638560.0,
+    "hash": "17d3619f3b209c5991b257bb5d5e9dc5"
+  },
+  "E:\\pets-demo\\mypet\\images\\2136d924f565.jpeg": {
+    "mtime": 1776413098.0,
+    "hash": "6f3cbd7299d8ea94f09d6e9b7c283e87"
+  },
+  "E:\\pets-demo\\mypet\\images\\21f134f473ba.jpeg": {
+    "mtime": 1775979096.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\28312e3f851f.jpeg": {
+    "mtime": 1775917330.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\2c9511d98ed9.jpeg": {
+    "mtime": 1776418592.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\32e9fd888977.jpeg": {
+    "mtime": 1775909884.0,
+    "hash": "0669a69946c4191ba556e9391aa28ff5"
+  },
+  "E:\\pets-demo\\mypet\\images\\3a5d18e82fd6.jpeg": {
+    "mtime": 1775916950.0,
+    "hash": "6f3cbd7299d8ea94f09d6e9b7c283e87"
+  },
+  "E:\\pets-demo\\mypet\\images\\4b6c2fcb21d3.jpeg": {
+    "mtime": 1775978810.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\595c97c4d019.png": {
+    "mtime": 1775640594.0,
+    "hash": "17d3619f3b209c5991b257bb5d5e9dc5"
+  },
+  "E:\\pets-demo\\mypet\\images\\6a42105c37ba.png": {
+    "mtime": 1775132912.0,
+    "hash": "c5706dc5503ccfc0fdc084b5a333364b"
+  },
+  "E:\\pets-demo\\mypet\\images\\6a5d489dbffe.png": {
+    "mtime": 1775631890.0,
+    "hash": "68704949a306a48a0b751b39288422db"
+  },
+  "E:\\pets-demo\\mypet\\images\\88ebcd6ab7c3.jpeg": {
+    "mtime": 1775980420.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\96c9317689f0.png": {
+    "mtime": 1775135050.0,
+    "hash": "909285e6a0bf7d875c432a065135ba7e"
+  },
+  "E:\\pets-demo\\mypet\\images\\99eefbc6597f.jpeg": {
+    "mtime": 1776412498.0,
+    "hash": "6f3cbd7299d8ea94f09d6e9b7c283e87"
+  },
+  "E:\\pets-demo\\mypet\\images\\a05ac0f391e5.png": {
+    "mtime": 1775134440.0,
+    "hash": "b538bc2b3912e3de90c31d184c728a62"
+  },
+  "E:\\pets-demo\\mypet\\images\\a75de0edfb79.jpeg": {
+    "mtime": 1776419458.0,
+    "hash": "6f3cbd7299d8ea94f09d6e9b7c283e87"
+  },
+  "E:\\pets-demo\\mypet\\images\\aad446da2b34.jpeg": {
+    "mtime": 1775909436.0,
+    "hash": "28327c717af6ae395835d50cf87efa74"
+  },
+  "E:\\pets-demo\\mypet\\images\\c062e594c4d1.jpeg": {
+    "mtime": 1775979774.0,
+    "hash": "6f3cbd7299d8ea94f09d6e9b7c283e87"
+  },
+  "E:\\pets-demo\\mypet\\images\\cd2c933e09dd.png": {
+    "mtime": 1775632018.0,
+    "hash": "91959c0af64656db23ec8dad0eeef8b8"
+  },
+  "E:\\pets-demo\\mypet\\images\\f710b0ed29d0.jpeg": {
+    "mtime": 1775919820.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\13d8c4a93259.jpeg": {
+    "mtime": 1775913800.0,
+    "hash": "aab2a9f397bb6e95d04c1368fb91472e"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\13e2c77d5892.jpeg": {
+    "mtime": 1775980436.0,
+    "hash": "1a8a5ecbff86cf6f1c6b1aab0413a3d1"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\1701ee84e368.jpeg": {
+    "mtime": 1775916958.0,
+    "hash": "40a4eaef957345d9cc01dffe827063c7"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\30c30d27ed5d.jpeg": {
+    "mtime": 1776746272.0,
+    "hash": "db09103deac31dfe872fa15dae7a16ba"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\50f921f610aa.jpeg": {
+    "mtime": 1776413120.0,
+    "hash": "6daac49067e14263f7ab49ecedcadfca"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\6262eb13d776.jpeg": {
+    "mtime": 1775979112.0,
+    "hash": "6a213b5570c8fdd5446c79893119e057"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\666374c2a444.jpeg": {
+    "mtime": 1776406110.0,
+    "hash": "0b549dc9213262ae01ceb461e8b9b3b9"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\77ccdaf2ba35.jpeg": {
+    "mtime": 1776418612.0,
+    "hash": "bab5430136c8e7f873e682dca9284e1c"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\7f7c67c9d4b4.jpeg": {
+    "mtime": 1775920686.0,
+    "hash": "c321a687ebf390d29d7d48192d1b377d"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\8d92c02c8962.jpeg": {
+    "mtime": 1776746586.0,
+    "hash": "d1a804793bdca17c46f46f08455535f1"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\973b1a473db8.jpeg": {
+    "mtime": 1775978824.0,
+    "hash": "830581bd1ae6f0a456130e900c90e5ce"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\b29592ff0ed9.jpeg": {
+    "mtime": 1776753328.0,
+    "hash": "62c0407bbd2c3b2d8d4b592890ac29b9"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\bff50ac1257e.jpeg": {
+    "mtime": 1776419474.0,
+    "hash": "419fc384b8e9a805e36f3aab237c3248"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\cbea4f60da7a.jpeg": {
+    "mtime": 1775919838.0,
+    "hash": "d0775846f6c57e4c8920b403883fec1c"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\d6824edfbcee.jpeg": {
+    "mtime": 1775913166.0,
+    "hash": "7386a142013389c3504745f385f51e88"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\e6df895c87d6.jpeg": {
+    "mtime": 1776746218.0,
+    "hash": "7c82442c0c086fdacc1513117329f5e3"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\ea17c83dfd3d.jpeg": {
+    "mtime": 1775914904.0,
+    "hash": "2448154d1f39a140f16144b177982fab"
+  },
+  "E:\\pets-demo\\mypet\\images\\doubaoAiMages\\f4b4bee4f1f2.jpeg": {
+    "mtime": 1775979790.0,
+    "hash": "61d11744fa70a685870e99194ac6e013"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\07980877b7ca.jpeg": {
+    "mtime": 1775907038.0,
+    "hash": "28327c717af6ae395835d50cf87efa74"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\19845fb39df0.jpeg": {
+    "mtime": 1775907214.0,
+    "hash": "28327c717af6ae395835d50cf87efa74"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\33a1b6507e54.jpeg": {
+    "mtime": 1776664936.0,
+    "hash": "7237f9459cebd0e66d5b3a8f5ed8cd24"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\38a7fe934afc.jpeg": {
+    "mtime": 1776232752.0,
+    "hash": "6f3cbd7299d8ea94f09d6e9b7c283e87"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\3dfc376611b4.jpeg": {
+    "mtime": 1776351532.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\4976598f125e.jpeg": {
+    "mtime": 1775986318.0,
+    "hash": "6f3cbd7299d8ea94f09d6e9b7c283e87"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\5cea5af0a6c9.jpeg": {
+    "mtime": 1776440964.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\9893040146cf.png": {
+    "mtime": 1776351592.0,
+    "hash": "521ea987ced6ceac09150049f4f6bb16"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\ad52cea3d069.jpeg": {
+    "mtime": 1776233368.0,
+    "hash": "1307616e68494d29fa86a2e6a81ff504"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\c4004f82dc95.jpeg": {
+    "mtime": 1775907096.0,
+    "hash": "28327c717af6ae395835d50cf87efa74"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\e06221da2aba.jpeg": {
+    "mtime": 1775906730.0,
+    "hash": "0669a69946c4191ba556e9391aa28ff5"
+  },
+  "E:\\pets-demo\\mypet\\images\\pets_icon\\f68039cbdf2d.jpeg": {
+    "mtime": 1775906742.0,
+    "hash": "0669a69946c4191ba556e9391aa28ff5"
+  },
+  "E:\\pets-demo\\mypet\\images\\products\\_20250903231552_570_11_1775909336609_t2xcck.jpg": {
+    "mtime": 1775909336.0,
+    "hash": "0669a69946c4191ba556e9391aa28ff5"
+  },
+  "E:\\pets-demo\\mypet\\images\\socialUser\\0c2d2fa61bcf.jpeg": {
+    "mtime": 1776676564.0,
+    "hash": "238ae0ad618fb56e0d3b5f979cf143e5"
+  },
+  "E:\\pets-demo\\mypet\\images\\socialUser\\1820ee0f67f5.jpeg": {
+    "mtime": 1776597302.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\socialUser\\243f9e0b4556.jpeg": {
+    "mtime": 1776594230.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\socialUser\\32accedaa0ea.jpeg": {
+    "mtime": 1776753302.0,
+    "hash": "6f3cbd7299d8ea94f09d6e9b7c283e87"
+  },
+  "E:\\pets-demo\\mypet\\images\\socialUser\\3a5b57a38b82.png": {
+    "mtime": 1776676564.0,
+    "hash": "4193f0f82fd6689e1236082b3da6244b"
+  },
+  "E:\\pets-demo\\mypet\\images\\socialUser\\549c847fe5f4.jpeg": {
+    "mtime": 1776594100.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\socialUser\\60e32841d452.jpeg": {
+    "mtime": 1776594252.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\socialUser\\72f11cae196d.jpeg": {
+    "mtime": 1776594408.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\images\\socialUser\\cdb4a31faaf0.jpeg": {
+    "mtime": 1776594238.0,
+    "hash": "6f3cbd7299d8ea94f09d6e9b7c283e87"
+  },
+  "E:\\pets-demo\\mypet\\images\\socialUser\\eeaad1713ef9.jpeg": {
+    "mtime": 1776753276.0,
+    "hash": "e09f630c703640ec8e70c9ee43a2b0c0"
+  },
+  "E:\\pets-demo\\mypet\\mallimages\\a22557dbd2e1-preview.png": {
+    "mtime": 1775650318.0,
+    "hash": "467f9c8752125ec58ec6124d1be320fa"
+  },
+  "E:\\pets-demo\\mypet\\mallimages\\a22557dbd2e1-thumb.png": {
+    "mtime": 1775650318.0,
+    "hash": "d0f4b23b270cbd15b5f7a81d9e58d50b"
+  },
+  "E:\\pets-demo\\mypet\\mallimages\\ec4ea18ea52d-preview.png": {
+    "mtime": 1775737366.0,
+    "hash": "24621c9ba698a5554bbc5b9feef03683"
+  },
+  "E:\\pets-demo\\mypet\\mallimages\\ec4ea18ea52d-thumb.png": {
+    "mtime": 1775737366.0,
+    "hash": "478a17dba1f4da7b59e25d23f0a37d14"
+  },
+  "E:\\pets-demo\\mypet\\mallimages\\prod_001-preview.png": {
+    "mtime": 1775651440.0,
+    "hash": "cdaf85fd72ccaae25acc6ef693722f42"
+  },
+  "E:\\pets-demo\\mypet\\mallimages\\prod_001-thumb.png": {
+    "mtime": 1775651440.0,
+    "hash": "57cba446cf5f942a9927aa6345e490eb"
+  }
+}

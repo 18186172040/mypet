@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>注册 - AI News</title>
+ <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+ <style>
+ * { margin: 0; padding: 0; box-sizing: border-box; }
+ body {
+  background: #0a0510;
+  font-family: 'Inter', sans-serif;
+  color: #eef5ff;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow-x: hidden;
+ }
+ .bg-gradient {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: 
+   radial-gradient(ellipse 100% 80% at 80% 30%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+   radial-gradient(ellipse 80% 60% at 20% 70%, rgba(236, 72, 153, 0.12) 0%, transparent 50%),
+   radial-gradient(ellipse 120% 100% at 50% 100%, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
+   radial-gradient(ellipse 60% 40% at 30% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+ }
+ .particle-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 1;
+ }
+ .hex-grid {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.1;
+ }
+ .hex-row {
+  display: flex;
+  justify-content: center;
+  margin-top: -15px;
+ }
+ .hex-row:first-child { margin-top: 0; }
+ .hex {
+  width: 60px; height: 35px;
+  background: transparent;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  margin: 0 2px;
+  position: relative;
+  animation: hexPulse 4s ease-in-out infinite;
+ }
+ .hex::before, .hex::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+ }
+ .hex::before { top: -10px; border-bottom: none; }
+ .hex::after { bottom: -10px; border-top: none; }
+ @keyframes hexPulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.8; }
+ }
+ .floating-orbs {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 3;
+ }
+ .orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: floatOrb 25s ease-in-out infinite;
+  transition: transform 0.3s ease-out;
+ }
+ .orb-1 {
+  width: 400px; height: 400px;
+  background: rgba(139, 92, 246, 0.2);
+  top: 5%; right: 0%;
+  animation-delay: 0s;
+ }
+ .orb-2 {
+  width: 350px; height: 350px;
+  background: rgba(236, 72, 153, 0.15);
+  top: 50%; left: 5%;
+  animation-delay: -6s;
+ }
+ .orb-3 {
+  width: 300px; height: 300px;
+  background: rgba(99, 102, 241, 0.12);
+  bottom: 5%; right: 25%;
+  animation-delay: -12s;
+ }
+ .orb-4 {
+  width: 250px; height: 250px;
+  background: rgba(168, 85, 247, 0.1);
+  top: 30%; left: 20%;
+  animation-delay: -18s;
+ }
+ @keyframes floatOrb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(-50px, -40px) scale(1.1); }
+  50% { transform: translate(30px, 30px) scale(0.9); }
+  75% { transform: translate(-40px, -50px) scale(1.05); }
+ }
+ .mouse-glow {
+  position: fixed;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s;
+ }
+ .aurora-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 5;
+ }
+ .register-card {
+  position: relative;
+  z-index: 10;
+  background: rgba(15, 8, 28, 0.92);
+  backdrop-filter: blur(24px);
+  border-radius: 28px;
+  padding: 3rem 3.5rem;
+  width: 100%;
+  max-width: 540px;
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  box-shadow: 
+   0 30px 60px -15px rgba(0, 0, 0, 0.6),
+   0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+   0 0 80px rgba(139, 92, 246, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+ }
+ .register-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 
+   0 40px 80px -20px rgba(0, 0, 0, 0.7),
+   0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+   0 0 100px rgba(139, 92, 246, 0.12);
+ }
+ .register-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.6), rgba(236, 72, 153, 0.6), transparent);
+ }
+ .register-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 50%; right: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.4), transparent);
+  transition: left 0.4s, right 0.4s;
+ }
+ .register-card:hover::after {
+  left: 20%; right: 20%;
+ }
+ .register-card h2 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #fff, #c4b5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+ }
+ .register-card .subtitle {
+  text-align: center;
+  color: #a78bfa;
+  font-size: 1rem;
+  margin-bottom: 2.5rem;
+ }
+ .form-group { margin-bottom: 1.4rem; }
+ .form-group label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-weight: 500;
+  color: #c4b5fd;
+  font-size: 0.9rem;
+ }
+ .form-group input {
+  width: 100%;
+  padding: 1rem 1.2rem;
+  border-radius: 14px;
+  background: rgba(30, 20, 50, 0.8);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  color: #f1f5f9;
+  font-family: inherit;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.3s ease;
+ }
+ .form-group input:focus {
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15), 0 0 20px rgba(139, 92, 246, 0.1);
+  background: rgba(30, 20, 50, 1);
+ }
+ .form-group input::placeholder { color: #6b5b7a; }
+ .error-msg {
+  color: #f87171;
+  font-size: 0.85rem;
+  margin-top: 0.6rem;
+  display: none;
+  text-align: center;
+  padding: 0.6rem;
+  background: rgba(248, 113, 113, 0.1);
+  border-radius: 10px;
+  border: 1px solid rgba(248, 113, 113, 0.2);
+ }
+ .success-msg {
+  color: #6bffb0;
+  font-size: 0.85rem;
+  margin-top: 0.6rem;
+  display: none;
+  text-align: center;
+  padding: 0.6rem;
+  background: rgba(107, 255, 176, 0.1);
+  border-radius: 10px;
+  border: 1px solid rgba(107, 255, 176, 0.2);
+ }
+ .btn-submit {
+  width: 100%;
+  background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 50%, #ec4899 100%);
+  background-size: 200% 200%;
+  border: none;
+  padding: 1rem;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 0.8rem;
+  position: relative;
+  overflow: hidden;
+ }
+ .btn-submit::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  transition: left 0.6s;
+ }
+ .btn-submit:hover::before {
+  left: 100%;
+ }
+ .btn-submit:hover {
+  background-position: 100% 0;
+  transform: translateY(-3px);
+  box-shadow: 0 15px 35px -5px rgba(139, 92, 246, 0.5);
+ }
+ .btn-submit:active {
+  transform: translateY(-1px);
+ }
+ .btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+ }
+ .links {
+  text-align: center;
+  margin-top: 2rem;
+  color: #8b7aa0;
+  font-size: 0.95rem;
+ }
+ .links a {
+  color: #a78bfa;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s;
+  position: relative;
+ }
+ .links a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0;
+  width: 0; height: 2px;
+  background: linear-gradient(90deg, #a78bfa, #ec4899);
+  transition: width 0.3s;
+ }
+ .links a:hover::after {
+  width: 100%;
+ }
+ .links a:hover { color: #c4b5fd; }
+ .admin-note {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.82rem;
+  color: #6b5b7a;
+  border-top: 1px solid rgba(139, 92, 246, 0.2);
+  padding-top: 1.2rem;
+ }
+ .admin-note span { color: #a78bfa; }
+ .back-login {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: rgba(30, 20, 50, 0.6);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 10px;
+  color: #a78bfa;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+ }
+ .back-login:hover {
+  color: #c4b5fd;
+  border-color: rgba(139, 92, 246, 0.5);
+  background: rgba(30, 20, 50, 0.8);
+  transform: translateX(-3px);
+ }
+ .back-login i {
+  font-size: 0.8rem;
+ }
+ .card-header {
+  position: relative;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+ }
+ .loading-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(10, 5, 16, 0.95);
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1.2rem;
+ }
+ .spinner {
+  width: 44px; height: 44px;
+  border: 3px solid rgba(139, 92, 246, 0.2);
+  border-top-color: #a78bfa;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+ }
+ @keyframes spin { to { transform: rotate(360deg); } }
+ .spinner-text { color: #a78bfa; font-size: 0.95rem; }
+ </style>
+</head>
+<body>
+<div class="bg-gradient"></div>
+<canvas id="auroraCanvas" class="aurora-canvas"></canvas>
+<div class="floating-orbs">
+ <div class="orb orb-1"></div>
+ <div class="orb orb-2"></div>
+ <div class="orb orb-3"></div>
+ <div class="orb orb-4"></div>
+</div>
+<div class="mouse-glow" id="mouseGlow"></div>
+<canvas id="particleCanvas" class="particle-canvas"></canvas>
+
+<div class="register-card">
+ <a href="/templates/login.html" class="back-login"><i class="fas fa-arrow-left"></i> 登录</a>
+ <div class="card-header">
+  <h2>创建账号</h2>
+  <p class="subtitle">加入 AI News，开始探索AI世界</p>
+ </div>
+
+ <div class="form-group">
+  <label>用户名</label>
+  <input type="text" id="username" placeholder="请输入用户名（3-50字符）" autocomplete="username">
+ </div>
+
+ <div class="form-group">
+  <label>密码</label>
+  <input type="password" id="password" placeholder="请输入密码（至少6字符）" autocomplete="new-password">
+ </div>
+
+ <div class="form-group">
+  <label>确认密码</label>
+  <input type="password" id="confirmPassword" placeholder="请再次输入密码" autocomplete="new-password">
+ </div>
+
+ <div class="error-msg" id="errorMsg"></div>
+ <div class="success-msg" id="successMsg"></div>
+
+ <button class="btn-submit" id="btnRegister" onclick="handleRegister()">注 册</button>
+
+ <div class="links">
+  已有账号？ <a href="/templates/login.html">立即登录</a>
+ </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+ <div class="spinner"></div>
+ <div class="spinner-text">注册中...</div>
+</div>
+
+<script src="/js/auth.js"></script>
+<script>
+const C = window.AUTH_CONFIG;
+
+async function handleRegister() {
+ const username = document.getElementById('username').value.trim();
+ const password = document.getElementById('password').value;
+ const confirmPassword = document.getElementById('confirmPassword').value;
+ const errorMsg = document.getElementById('errorMsg');
+ const successMsg = document.getElementById('successMsg');
+ const btn = document.getElementById('btnRegister');
+ const overlay = document.getElementById('loadingOverlay');
+
+ errorMsg.style.display = 'none';
+ successMsg.style.display = 'none';
+
+ if (!username || !password || !confirmPassword) {
+  errorMsg.textContent = '请填写所有字段';
+  errorMsg.style.display = 'block';
+  return;
+ }
+ if (password !== confirmPassword) {
+  errorMsg.textContent = '两次输入的密码不一致';
+  errorMsg.style.display = 'block';
+  return;
+ }
+ if (username.length < 3 || username.length > 50) {
+  errorMsg.textContent = '用户名长度需在3-50个字符之间';
+  errorMsg.style.display = 'block';
+  return;
+ }
+ if (password.length < 6) {
+  errorMsg.textContent = '密码长度至少为6个字符';
+  errorMsg.style.display = 'block';
+  return;
+ }
+
+ btn.disabled = true;
+ btn.textContent = '注册中...';
+ overlay.style.display = 'flex';
+
+ try {
+  const resp = await fetch(C.API_REGISTER, {
+   method: 'POST',
+   headers: { 'Content-Type': 'application/json' },
+   body: JSON.stringify({ username, password }),
+  });
+  const data = await resp.json();
+
+  if (data.code === 201 || data.code === 200) {
+   if (data.data.token) {
+    AIAuth.saveLogin(data.data.token, data.data.user);
+   }
+   successMsg.textContent = '注册成功！正在跳转...';
+   successMsg.style.display = 'block';
+   const user = data.data.user;
+   setTimeout(() => {
+    if (user.role === 'admin') {
+     window.location.href = C.PAGE_ADMIN;
+    } else {
+     window.location.href = C.PAGE_LOGIN;
+    }
+   }, 1000);
+  } else {
+   errorMsg.textContent = data.msg || '注册失败';
+   errorMsg.style.display = 'block';
+  }
+ } catch (e) {
+  errorMsg.textContent = '网络错误，请稍后重试';
+  errorMsg.style.display = 'block';
+ } finally {
+  btn.disabled = false;
+  btn.textContent = '注 册';
+  overlay.style.display = 'none';
+ }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+ const me = await AIAuth.fetchMe();
+ if (me.code === 200) {
+  const user = me.data;
+  if (user.role === 'admin') {
+   window.location.href = C.PAGE_ADMIN;
+  } else {
+   window.location.href = C.PAGE_INDEX;
+  }
+  return;
+ }
+
+ const input = document.getElementById('confirmPassword');
+ if (input) {
+  input.addEventListener('keypress', (e) => {
+   if (e.key === 'Enter') handleRegister();
+  });
+ }
+
+ initParticles();
+ initAurora();
+ initMouseEffects();
+});
+
+const canvas = document.getElementById('particleCanvas');
+const auroraCanvas = document.getElementById('auroraCanvas');
+let ctx, auroraCtx, width, height;
+const particles = [];
+const hexagons = [];
+const pulses = [];
+const PARTICLE_COUNT = 100;
+const HEX_SIZE = 50;
+const MOUSE_RADIUS = 250;
+
+let mouse = { x: null, y: null };
+let targetMouse = { x: null, y: null };
+
+function initMouseEffects() {
+ const mouseGlow = document.getElementById('mouseGlow');
+ const orbs = document.querySelectorAll('.orb');
+ 
+ document.addEventListener('mousemove', (e) => {
+  targetMouse.x = e.clientX;
+  targetMouse.y = e.clientY;
+  
+  mouseGlow.style.left = e.clientX + 'px';
+  mouseGlow.style.top = e.clientY + 'px';
+  mouseGlow.style.opacity = '1';
+  
+  const moveX = (e.clientX - window.innerWidth / 2) / 30;
+  const moveY = (e.clientY - window.innerHeight / 2) / 30;
+  
+  orbs.forEach((orb, index) => {
+   const factor = (index + 1) * 0.5;
+   orb.style.transform = `translate(${-moveX * factor}px, ${-moveY * factor}px)`;
+  });
+ });
+ 
+ document.addEventListener('mouseleave', () => {
+  targetMouse.x = null;
+  targetMouse.y = null;
+  mouseGlow.style.opacity = '0';
+ });
+}
+
+function initAurora() {
+ if (!auroraCanvas) return;
+ auroraCtx = auroraCanvas.getContext('2d');
+ resizeAurora();
+ 
+ let time = 0;
+ 
+ function drawAurora() {
+  auroraCtx.clearRect(0, 0, width, height);
+  time += 0.005;
+  
+  for (let i = 0; i < 3; i++) {
+   auroraCtx.beginPath();
+   auroraCtx.moveTo(0, height * 0.3 + Math.sin(time + i) * 100);
+   
+   for (let x = 0; x <= width; x += 10) {
+    const y = height * 0.3 + 
+     Math.sin(time * 2 + x * 0.005 + i) * 80 +
+     Math.sin(time * 3 + x * 0.003 + i * 2) * 40;
+    auroraCtx.lineTo(x, y);
+   }
+   
+   auroraCtx.lineTo(width, 0);
+   auroraCtx.lineTo(0, 0);
+   auroraCtx.closePath();
+   
+   const gradient = auroraCtx.createLinearGradient(0, 0, 0, height * 0.5);
+   const hue = 270 + i * 30;
+   gradient.addColorStop(0, `hsla(${hue}, 80%, 60%, 0)`);
+   gradient.addColorStop(0.5, `hsla(${hue}, 80%, 60%, 0.03)`);
+   gradient.addColorStop(1, `hsla(${hue}, 80%, 60%, 0)`);
+   
+   auroraCtx.fillStyle = gradient;
+   auroraCtx.fill();
+  }
+  
+  requestAnimationFrame(drawAurora);
+ }
+ 
+ drawAurora();
+}
+
+function initParticles() {
+ if (!canvas) return;
+ ctx = canvas.getContext('2d');
+ resizeCanvas();
+ 
+ const cols = Math.ceil(width / (HEX_SIZE * 1.5)) + 2;
+ const rows = Math.ceil(height / (HEX_SIZE * Math.sqrt(3))) + 2;
+ 
+ for (let row = 0; row < rows; row++) {
+  for (let col = 0; col < cols; col++) {
+   const x = col * HEX_SIZE * 1.5;
+   const y = row * HEX_SIZE * Math.sqrt(3) + (col % 2) * HEX_SIZE * Math.sqrt(3) / 2;
+   hexagons.push({
+    x, y,
+    baseAlpha: 0.02 + Math.random() * 0.04,
+    pulse: Math.random() * Math.PI * 2,
+    hue: 270 + Math.random() * 60
+   });
+  }
+ }
+ 
+ for (let i = 0; i < 8; i++) {
+  pulses.push({
+   x: Math.random() * width,
+   y: Math.random() * height,
+   radius: 0,
+   maxRadius: 150 + Math.random() * 200,
+   speed: 0.8 + Math.random() * 1.5,
+   hue: 270 + Math.random() * 50
+  });
+ }
+ 
+ for (let i = 0; i < PARTICLE_COUNT; i++) {
+  particles.push({
+   x: Math.random() * width,
+   y: Math.random() * height,
+   vx: (Math.random() - 0.5) * 0.6,
+   vy: (Math.random() - 0.5) * 0.6,
+   radius: Math.random() * 2 + 0.5,
+   alpha: Math.random() * 0.5 + 0.2,
+   hue: 270 + Math.random() * 50
+  });
+ }
+ 
+ function drawHexagon(x, y, size, alpha, hue) {
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+   const angle = Math.PI / 3 * i - Math.PI / 6;
+   const px = x + size * Math.cos(angle);
+   const py = y + size * Math.sin(angle);
+   if (i === 0) ctx.moveTo(px, py);
+   else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.strokeStyle = `hsla(${hue}, 70%, 60%, ${alpha})`;
+  ctx.lineWidth = 0.5;
+  ctx.stroke();
+ }
+ 
+ function draw() {
+  ctx.clearRect(0, 0, width, height);
+  
+  if (mouse.x !== undefined && targetMouse.x !== null) {
+   mouse.x += (targetMouse.x - mouse.x) * 0.1;
+   mouse.y += (targetMouse.y - mouse.y) * 0.1;
+  }
+  
+  for (let hex of hexagons) {
+   hex.pulse += 0.015;
+   const alpha = hex.baseAlpha + Math.sin(hex.pulse) * 0.015;
+   drawHexagon(hex.x, hex.y, HEX_SIZE, alpha, hex.hue);
+  }
+  
+  for (let pulse of pulses) {
+   pulse.radius += pulse.speed;
+   
+   if (pulse.radius > pulse.maxRadius) {
+    pulse.radius = 0;
+    pulse.x = Math.random() * width;
+    pulse.y = Math.random() * height;
+    pulse.maxRadius = 150 + Math.random() * 200;
+   }
+   
+   const alpha = 0.35 * (1 - pulse.radius / pulse.maxRadius);
+   
+   ctx.beginPath();
+   ctx.arc(pulse.x, pulse.y, pulse.radius, 0, Math.PI * 2);
+   ctx.strokeStyle = `hsla(${pulse.hue}, 100%, 70%, ${alpha})`;
+   ctx.lineWidth = 1.5;
+   ctx.shadowBlur = 15;
+   ctx.shadowColor = `hsl(${pulse.hue}, 100%, 60%)`;
+   ctx.stroke();
+   
+   ctx.beginPath();
+   ctx.arc(pulse.x, pulse.y, pulse.radius * 0.7, 0, Math.PI * 2);
+   ctx.strokeStyle = `hsla(${pulse.hue + 20}, 100%, 80%, ${alpha * 0.4})`;
+   ctx.lineWidth = 0.8;
+   ctx.stroke();
+  }
+  
+  ctx.shadowBlur = 0;
+  
+  for (let i = 0; i < particles.length; i++) {
+   const p = particles[i];
+   
+   p.x += p.vx;
+   p.y += p.vy;
+   
+   if (p.x < 0 || p.x > width) p.vx *= -1;
+   if (p.y < 0 || p.y > height) p.vy *= -1;
+   
+   if (mouse.x !== null && mouse.y !== null) {
+    const dx = mouse.x - p.x;
+    const dy = mouse.y - p.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    
+    if (dist < MOUSE_RADIUS) {
+     const force = (MOUSE_RADIUS - dist) / MOUSE_RADIUS;
+     p.vx -= (dx / dist) * force * 0.025;
+     p.vy -= (dy / dist) * force * 0.025;
+     
+     ctx.beginPath();
+     ctx.arc(p.x, p.y, p.radius + 3, 0, Math.PI * 2);
+     ctx.fillStyle = `rgba(139, 92, 246, ${force * 0.25})`;
+     ctx.fill();
+    }
+   }
+   
+   ctx.beginPath();
+   ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+   ctx.fillStyle = `hsla(${p.hue}, 80%, 65%, ${p.alpha})`;
+   ctx.fill();
+   
+   if (mouse.x !== null && mouse.y !== null) {
+    const dx = mouse.x - p.x;
+    const dy = mouse.y - p.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    
+    if (dist < MOUSE_RADIUS) {
+     const alpha = (1 - dist / MOUSE_RADIUS) * 0.4;
+     ctx.beginPath();
+     ctx.moveTo(p.x, p.y);
+     ctx.lineTo(mouse.x, mouse.y);
+     ctx.strokeStyle = `rgba(236, 72, 153, ${alpha})`;
+     ctx.lineWidth = 0.8;
+     ctx.stroke();
+    }
+   }
+  }
+  
+  requestAnimationFrame(draw);
+ }
+ 
+ draw();
+}
+
+function resizeCanvas() {
+ width = window.innerWidth;
+ height = window.innerHeight;
+ if (canvas) {
+  canvas.width = width;
+  canvas.height = height;
+ }
+}
+
+function resizeAurora() {
+ if (auroraCanvas) {
+  auroraCanvas.width = window.innerWidth;
+  auroraCanvas.height = window.innerHeight;
+ }
+}
+
+window.addEventListener('resize', () => {
+ resizeCanvas();
+ resizeAurora();
+});
+</script>
+</body>
+</html>

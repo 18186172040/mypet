@@ -1,0 +1,4080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AI News - 未来科技资讯</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --neon-blue: #00f0ff;
+  --neon-purple: #b000ff;
+  --neon-pink: #ff00aa;
+  --dark-bg: #030014;
+  --card-bg: rgba(10, 10, 30, 0.8);
+  --glow-blue: 0 0 20px rgba(0, 240, 255, 0.5);
+  --glow-purple: 0 0 20px rgba(176, 0, 255, 0.5);
+}
+
+body {
+  background: var(--dark-bg);
+  font-family: 'Rajdhani', sans-serif;
+  color: #e0e8ff;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  font-size: 17px;
+}
+
+/* 动态背景 */
+.bg-animation {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bg-gradient {
+  position: absolute;
+  width: 100%; height: 100%;
+  background: 
+    radial-gradient(ellipse at 20% 20%, rgba(0, 240, 255, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(176, 0, 255, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(255, 0, 170, 0.08) 0%, transparent 60%);
+  animation: bgPulse 8s ease-in-out infinite;
+}
+
+@keyframes bgPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.1); }
+}
+
+/* 网格线 */
+.grid-lines {
+  position: absolute;
+  width: 100%; height: 100%;
+  background-image: 
+    linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridMove 20s linear infinite;
+}
+
+@keyframes gridMove {
+  0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+  100% { transform: perspective(500px) rotateX(60deg) translateY(60px); }
+}
+
+/* 扫描线 */
+.scan-line {
+  position: absolute;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+  animation: scan 4s linear infinite;
+  opacity: 0.5;
+}
+
+@keyframes scan {
+  0% { top: -2px; }
+  100% { top: 100%; }
+}
+
+/* 粒子画布 */
+#particleCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 主内容 */
+.main-content {
+  position: relative;
+  z-index: 10;
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+/* 头部 */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+  position: relative;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 50%;
+  width: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-blue), var(--neon-purple), var(--neon-blue), transparent);
+  box-shadow: var(--glow-blue);
+  transform: translateX(-50%);
+  animation: headerLine 4s ease-in-out infinite;
+}
+
+@keyframes headerLine {
+  0%, 100% { width: 0; opacity: 0; }
+  10%, 90% { opacity: 1; }
+  50% { width: 100%; opacity: 1; }
+}
+
+.logo-area h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #fff 0%, var(--neon-blue) 50%, var(--neon-purple) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 30px rgba(0, 240, 255, 0.5);
+  letter-spacing: 2px;
+}
+
+.logo-area p {
+  font-size: 1rem;
+  color: rgba(0, 240, 255, 0.7);
+  margin-top: 0.25rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* 认证按钮 */
+.auth-area { display: flex; align-items: center; gap: 0.8rem; }
+
+.btn-auth {
+  padding: 0.5rem 1.5rem;
+  border-radius: 25px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-login-header {
+  background: transparent;
+  border: 1px solid var(--neon-blue);
+  color: var(--neon-blue);
+}
+
+.btn-login-header:hover {
+  background: rgba(0, 240, 255, 0.1);
+  box-shadow: var(--glow-blue);
+}
+
+.btn-register-header {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border: none;
+  color: white;
+}
+
+.btn-register-header:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 25px rgba(0, 240, 255, 0.4);
+}
+
+.user-avatar-btn {
+  display: flex; align-items: center; gap: 0.5rem;
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  border-radius: 30px;
+  padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: var(--neon-blue);
+}
+
+.user-avatar-btn:hover {
+  background: rgba(0, 240, 255, 0.2);
+  box-shadow: var(--glow-blue);
+}
+
+.user-avatar {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+}
+
+.user-info-text { display: flex; flex-direction: column; }
+.user-info-text .username { color: #fff; font-weight: 600; font-size: 0.9rem; }
+.user-info-text .user-role { color: var(--neon-blue); font-size: 0.7rem; }
+
+/* Hero 区域 */
+.hero-section {
+  text-align: center;
+  padding: 3rem 1rem;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.hero-section h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 4.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #fff, var(--neon-blue), var(--neon-purple));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 1.5rem;
+  animation: textGlow 3s ease-in-out infinite;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+@keyframes textGlow {
+  0%, 100% { filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.5)); }
+  50% { filter: drop-shadow(0 0 40px rgba(0, 240, 255, 0.8)); }
+}
+
+.hero-section p {
+  font-size: 1.4rem;
+  color: rgba(255, 255, 255, 0.8);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* 分类标签 */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 2rem;
+  padding: 0.5rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 50px;
+  backdrop-filter: blur(10px);
+}
+
+.tab {
+  padding: 0.7rem 1.8rem;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.tab:hover:not(.active) {
+  color: var(--neon-blue);
+  border-color: rgba(0, 240, 255, 0.3);
+}
+
+.tab.active {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  color: white;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+  border-color: var(--neon-blue);
+}
+
+.tab#addNewsBtnTab {
+  background: rgba(0, 100, 255, 0.3);
+  border-color: rgba(0, 240, 255, 0.5);
+  color: var(--neon-blue);
+}
+
+.tab#addNewsBtnTab:hover {
+  background: rgba(0, 100, 255, 0.5);
+}
+
+.tab#aiChatBtnTab {
+  background: linear-gradient(135deg, rgba(176, 0, 255, 0.3), rgba(255, 0, 170, 0.3));
+  border-color: rgba(176, 0, 255, 0.5);
+  color: #ff80ff;
+}
+
+.tab#likedTab {
+  background: rgba(0, 200, 255, 0.15);
+  border-color: rgba(0, 200, 255, 0.4);
+  color: #00c8ff;
+}
+
+.tab#likedTab:hover {
+  background: rgba(0, 200, 255, 0.3);
+}
+
+.tab#likedTab.active {
+  background: linear-gradient(135deg, rgba(0, 200, 255, 0.4), rgba(0, 150, 255, 0.3));
+  border-color: rgba(0, 200, 255, 0.6);
+  color: #80e0ff;
+  box-shadow: 0 0 20px rgba(0, 200, 255, 0.3);
+}
+
+/* 排序区域 */
+.tabs-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.sort-dropdown {
+  position: relative;
+  margin-left: auto;
+}
+
+.sort-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  border-radius: 25px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: 'Rajdhani', sans-serif;
+}
+
+.sort-btn:hover {
+  border-color: rgba(0, 240, 255, 0.4);
+  background: rgba(0, 240, 255, 0.1);
+  color: var(--neon-blue);
+}
+
+.sort-btn i:first-child {
+  color: var(--neon-blue);
+}
+
+.sort-btn i:last-child {
+  font-size: 0.7rem;
+  transition: transform 0.3s;
+}
+
+.sort-dropdown.open .sort-btn i:last-child {
+  transform: rotate(180deg);
+}
+
+.sort-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  background: linear-gradient(145deg, rgba(10, 15, 40, 0.98), rgba(5, 10, 30, 0.98));
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  border-radius: 16px;
+  padding: 0.5rem;
+  display: none;
+  z-index: 100;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 240, 255, 0.1);
+  animation: sortMenuIn 0.2s ease;
+}
+
+@keyframes sortMenuIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sort-dropdown.open .sort-menu {
+  display: block;
+}
+
+.sort-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.sort-option:hover {
+  background: rgba(0, 240, 255, 0.1);
+  color: var(--neon-blue);
+}
+
+.sort-option.active {
+  background: rgba(0, 240, 255, 0.15);
+  color: var(--neon-blue);
+}
+
+.sort-option i {
+  width: 18px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.sort-desc {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.sort-option.active .sort-desc {
+  color: rgba(0, 240, 255, 0.6);
+}
+
+/* 新闻网格 - 整齐布局（默认） */
+.news-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: 0.5rem 0;
+}
+
+/* 新闻卡片 - 醒目设计 */
+.news-card {
+  background: linear-gradient(145deg, rgba(10, 15, 40, 0.9), rgba(5, 10, 25, 0.95));
+  border-radius: 20px;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 1px solid rgba(0, 240, 255, 0.1);
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+}
+
+.news-card-content {
+  flex: 1;
+}
+
+.news-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+/* 杂乱布局模式 */
+.news-grid.layout-chaos {
+  grid-template-columns: 5fr 7fr;
+}
+
+.news-grid.layout-chaos .news-card:nth-child(odd) {
+  transform: translateY(0) rotate(-0.3deg);
+}
+
+.news-grid.layout-chaos .news-card:nth-child(even) {
+  transform: translateY(15px) rotate(0.4deg);
+}
+
+.news-grid.layout-chaos .news-card:nth-child(4n+1) {
+  min-height: 220px;
+}
+
+.news-grid.layout-chaos .news-card:nth-child(4n) {
+  min-height: 240px;
+  transform: translateY(-10px) rotate(0.5deg);
+}
+
+/* 响应式布局 */
+@media (max-width: 1200px) {
+  .news-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .news-grid,
+  .news-grid.layout-chaos {
+    grid-template-columns: 1fr;
+  }
+  .news-card,
+  .news-grid.layout-chaos .news-card:nth-child(odd),
+  .news-grid.layout-chaos .news-card:nth-child(even),
+  .news-grid.layout-chaos .news-card:nth-child(4n+1),
+  .news-grid.layout-chaos .news-card:nth-child(4n) {
+    transform: none;
+    min-height: auto;
+  }
+}
+
+/* 整齐布局模式 - 默认样式，无需额外class */
+.news-grid.layout-neat .news-card {
+  transform: none !important;
+  min-height: 180px !important;
+}
+
+/* 设置按钮 */
+.settings-btn {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(10, 15, 40, 0.95), rgba(5, 10, 30, 0.98));
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  color: var(--neon-blue);
+  font-size: 1.1rem;
+  cursor: pointer;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+}
+
+.settings-btn:hover {
+  background: rgba(0, 240, 255, 0.1);
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.4);
+  transform: rotate(90deg);
+}
+
+/* 布局切换面板 */
+.layout-panel {
+  position: fixed;
+  top: 75px;
+  right: 20px;
+  width: 200px;
+  background: linear-gradient(145deg, rgba(10, 15, 40, 0.98), rgba(5, 10, 30, 0.98));
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  border-radius: 16px;
+  padding: 1rem;
+  z-index: 999;
+  display: none;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 240, 255, 0.1);
+  animation: panelIn 0.3s ease;
+}
+
+.layout-panel.show {
+  display: block;
+}
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.layout-panel-title {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+}
+
+.layout-option {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-bottom: 0.3rem;
+  border: 1px solid transparent;
+}
+
+.layout-option:hover {
+  background: rgba(0, 240, 255, 0.1);
+}
+
+.layout-option.active {
+  background: rgba(0, 240, 255, 0.15);
+  border-color: rgba(0, 240, 255, 0.3);
+}
+
+.layout-option-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(0, 240, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--neon-blue);
+  font-size: 0.9rem;
+}
+
+.layout-option.active .layout-option-icon {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  color: white;
+}
+
+.layout-option-text {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.layout-option.active .layout-option-text {
+  color: var(--neon-blue);
+  font-weight: 600;
+}
+
+.news-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+  transform: scaleX(0);
+  transition: transform 0.4s;
+}
+
+.news-card:hover {
+  transform: translateY(-10px) scale(1.02) rotate(0deg) !important;
+  border-color: rgba(0, 240, 255, 0.4);
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(0, 240, 255, 0.2),
+    inset 0 0 30px rgba(0, 240, 255, 0.05);
+  z-index: 10;
+}
+
+.news-card:hover::before {
+  transform: scaleX(1);
+}
+
+/* 角落装饰 */
+.news-card::after {
+  content: '';
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 20px; height: 20px;
+  border-top: 2px solid var(--neon-blue);
+  border-right: 2px solid var(--neon-blue);
+  opacity: 0.5;
+  transition: all 0.3s;
+}
+
+.news-card:hover::after {
+  opacity: 1;
+  width: 30px; height: 30px;
+}
+
+/* 新闻卡片头部 */
+.news-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.news-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  position: relative;
+  overflow: hidden;
+}
+
+.news-badge::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+.news-card:hover .news-badge::before {
+  left: 100%;
+}
+
+.news-badge.model {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(0, 180, 255, 0.15));
+  color: var(--neon-blue);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+}
+
+.news-badge.update {
+  background: linear-gradient(135deg, rgba(176, 0, 255, 0.25), rgba(200, 0, 255, 0.15));
+  color: #d080ff;
+  border: 1px solid rgba(176, 0, 255, 0.4);
+  box-shadow: 0 0 15px rgba(176, 0, 255, 0.2);
+}
+
+.news-badge.event {
+  background: linear-gradient(135deg, rgba(255, 0, 170, 0.25), rgba(255, 100, 150, 0.15));
+  color: #ff80c0;
+  border: 1px solid rgba(255, 0, 170, 0.4);
+  box-shadow: 0 0 15px rgba(255, 0, 170, 0.2);
+}
+
+.news-badge i {
+  font-size: 0.75rem;
+}
+
+/* AI 标签 */
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, rgba(176, 0, 255, 0.3), rgba(255, 0, 170, 0.2));
+  color: #ff80ff;
+  border: 1px solid rgba(176, 0, 255, 0.4);
+}
+
+.ai-badge i {
+  animation: sparkle 1.5s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.9); }
+}
+
+.news-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+  color: #fff;
+  line-height: 1.4;
+  transition: all 0.3s;
+}
+
+.news-card:hover .news-title {
+  color: var(--neon-blue);
+  text-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+}
+
+.news-desc {
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  flex: 1;
+}
+
+.news-time {
+  font-size: 0.9rem;
+  color: rgba(0, 240, 255, 0.6);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.news-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--neon-blue);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.news-link:hover {
+  color: #fff;
+  gap: 0.8rem;
+}
+
+.news-link.no-link {
+  color: rgba(255, 255, 255, 0.4);
+  cursor: default;
+}
+
+.news-link.no-link:hover {
+  color: rgba(255, 255, 255, 0.4);
+  gap: 0.5rem;
+}
+
+/* 新闻卡片底部信息 */
+.news-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  margin-top: 0.5rem;
+  border-top: 1px solid rgba(0, 240, 255, 0.08);
+  font-size: 0.78rem;
+}
+
+.news-time {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: rgba(0, 240, 255, 0.5);
+}
+
+.news-online-time {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: rgba(168, 85, 247, 0.6);
+  font-size: 0.85rem;
+}
+
+.news-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.news-stats span {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.news-stats i {
+  font-size: 0.72rem;
+}
+
+/* 点赞区域 */
+.news-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(0, 240, 255, 0.08);
+}
+
+.like-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+}
+
+.like-btn:hover {
+  border-color: var(--neon-blue);
+  color: var(--neon-blue);
+  background: rgba(0, 240, 255, 0.08);
+  transform: scale(1.05);
+}
+
+.like-btn.liked {
+  border-color: #ff6b9d;
+  color: #ff6b9d;
+  background: rgba(255, 107, 157, 0.1);
+  box-shadow: 0 0 10px rgba(255, 107, 157, 0.2);
+}
+
+.like-btn.liked i { color: #ff6b9d; }
+
+.like-btn i { transition: transform 0.2s; }
+.like-btn.liked i { animation: heartPop 0.4s ease; }
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+.comment-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+}
+
+.comment-btn:hover {
+  border-color: var(--neon-blue);
+  color: var(--neon-blue);
+  background: rgba(0, 240, 255, 0.08);
+}
+
+.comment-btn.active {
+  border-color: var(--neon-purple);
+  color: var(--neon-purple);
+  background: rgba(176, 0, 255, 0.1);
+}
+
+/* 评论区展开区 */
+.comment-panel {
+  margin-top: 1rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 16px;
+  border: 1px solid rgba(0, 240, 255, 0.1);
+  overflow: hidden;
+  animation: panelSlide 0.3s ease;
+}
+
+@keyframes panelSlide {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.comment-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 0.8rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 240, 255, 0.2) transparent;
+}
+
+.comment-list::-webkit-scrollbar { width: 4px; }
+.comment-list::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.2); border-radius: 4px; }
+
+.comment-item {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.05);
+}
+
+.comment-item:last-child { border-bottom: none; }
+
+.comment-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.comment-body { flex: 1; min-width: 0; }
+
+.comment-username {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--neon-blue);
+  margin-bottom: 0.2rem;
+}
+
+.comment-text {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.comment-time {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.35);
+  margin-top: 0.2rem;
+}
+
+.comment-input-row {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border-top: 1px solid rgba(0, 240, 255, 0.08);
+  background: rgba(0, 5, 15, 0.5);
+}
+
+.comment-input {
+  flex: 1;
+  padding: 0.5rem 0.8rem;
+  border-radius: 20px;
+  background: rgba(0, 10, 30, 0.8);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  color: #fff;
+  font-size: 0.85rem;
+  font-family: 'Rajdhani', sans-serif;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.comment-input:focus {
+  border-color: var(--neon-purple);
+  box-shadow: 0 0 10px rgba(176, 0, 255, 0.2);
+}
+
+.comment-input::placeholder { color: rgba(255, 255, 255, 0.35); }
+
+.comment-send-btn {
+  padding: 0.5rem 0.9rem;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border: none;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.comment-send-btn:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(0, 240, 255, 0.4); }
+.comment-send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.comment-empty {
+  text-align: center;
+  padding: 2rem;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 0.85rem;
+}
+
+.comment-login-hint {
+  text-align: center;
+  padding: 1rem;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.82rem;
+}
+
+.comment-login-hint a { color: var(--neon-blue); text-decoration: none; }
+.comment-login-hint a:hover { text-decoration: underline; }
+
+/* 评论操作按钮 */
+.comment-actions { margin-top: 0.3rem; display: flex; justify-content: flex-end; }
+
+.comment-delete-btn {
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 80, 80, 0.3);
+  background: transparent;
+  color: rgba(255, 80, 80, 0.5);
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.comment-delete-btn:hover {
+  background: rgba(255, 80, 80, 0.15);
+  border-color: rgba(255, 80, 80, 0.6);
+  color: #ff6060;
+}
+
+.comment-delete-btn:active {
+  transform: scale(0.95);
+}
+
+/* 添加新闻表单 */
+.add-news-section {
+  background: linear-gradient(145deg, rgba(10, 15, 40, 0.95), rgba(5, 10, 30, 0.98));
+  border-radius: 24px;
+  padding: 2rem;
+  margin-top: 1.5rem;
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  box-shadow: 0 0 40px rgba(0, 240, 255, 0.1);
+  animation: formSlide 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.add-news-section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-blue), var(--neon-purple), transparent);
+}
+
+@keyframes formSlide {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.add-news-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+}
+
+.add-news-head-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--neon-blue);
+}
+
+.add-news-close {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 0, 100, 0.1);
+  border: 1px solid rgba(255, 0, 100, 0.3);
+  color: #ff6080;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-news-close:hover {
+  background: rgba(255, 0, 100, 0.2);
+  box-shadow: 0 0 15px rgba(255, 0, 100, 0.3);
+}
+
+.add-news-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+@media (max-width: 800px) {
+  .add-news-grid { grid-template-columns: 1fr; }
+}
+
+.add-field {
+  margin-bottom: 1rem;
+}
+
+.add-field-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--neon-blue);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.add-field-label .req { color: #ff6060; }
+
+.add-field-input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  background: rgba(0, 10, 30, 0.8);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: all 0.3s;
+}
+
+.add-field-input:focus {
+  outline: none;
+  border-color: var(--neon-blue);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+}
+
+.add-field-input::placeholder { color: rgba(255, 255, 255, 0.3); }
+
+textarea.add-field-input {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.char-count {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: right;
+  margin-top: 0.3rem;
+}
+
+.char-count.warn { color: #ffc040; }
+.char-count.ok { color: #40ff80; }
+
+/* 分类胶囊 */
+.cat-pills { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+.cat-pill {
+  padding: 0.5rem 1.2rem;
+  border-radius: 25px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cat-pill:hover {
+  border-color: var(--neon-blue);
+  color: var(--neon-blue);
+}
+
+.cat-pill.active-model {
+  background: rgba(0, 240, 255, 0.15);
+  border-color: var(--neon-blue);
+  color: var(--neon-blue);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+}
+
+.cat-pill.active-feature {
+  background: rgba(176, 0, 255, 0.15);
+  border-color: var(--neon-purple);
+  color: var(--neon-purple);
+  box-shadow: 0 0 15px rgba(176, 0, 255, 0.2);
+}
+
+.cat-pill.active-event {
+  background: rgba(255, 0, 170, 0.15);
+  border-color: var(--neon-pink);
+  color: var(--neon-pink);
+  box-shadow: 0 0 15px rgba(255, 0, 170, 0.2);
+}
+
+/* 预览卡片 */
+.preview-card {
+  background: linear-gradient(145deg, rgba(0, 20, 50, 0.5), rgba(0, 10, 30, 0.5));
+  border: 1px solid rgba(0, 240, 255, 0.15);
+  border-radius: 16px;
+  padding: 1.5rem;
+  position: relative;
+}
+
+.preview-eyebrow {
+  font-size: 0.7rem;
+  color: var(--neon-blue);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.preview-eyebrow::before {
+  content: '';
+  width: 8px; height: 8px;
+  background: var(--neon-blue);
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 10px var(--neon-blue); }
+  50% { opacity: 0.5; box-shadow: none; }
+}
+
+.preview-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  min-height: 1.4em;
+}
+
+.preview-title.empty { color: rgba(255, 255, 255, 0.3); font-weight: 400; }
+
+.preview-desc {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  min-height: 4em;
+}
+
+.preview-desc.empty { color: rgba(255, 255, 255, 0.2); }
+
+.preview-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+.preview-tag {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 15px;
+  font-weight: 600;
+}
+
+.preview-tag.model { background: rgba(0, 240, 255, 0.2); color: var(--neon-blue); border: 1px solid rgba(0, 240, 255, 0.3); }
+.preview-tag.feature { background: rgba(176, 0, 255, 0.2); color: var(--neon-purple); border: 1px solid rgba(176, 0, 255, 0.3); }
+.preview-tag.event { background: rgba(255, 0, 170, 0.2); color: var(--neon-pink); border: 1px solid rgba(255, 0, 170, 0.3); }
+
+.preview-src { font-size: 0.7rem; color: rgba(255, 255, 255, 0.4); }
+
+/* AI 审核提示 */
+.add-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(0, 240, 255, 0.05);
+  border: 1px solid rgba(0, 240, 255, 0.1);
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.add-notice i { color: var(--neon-blue); }
+
+/* 提交按钮 */
+.add-submit-row {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.btn-add-submit {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: 30px;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border: none;
+  color: white;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+}
+
+.btn-add-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 30px rgba(0, 240, 255, 0.5);
+}
+
+.btn-add-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.add-status {
+  margin-top: 0.8rem;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.add-status.ok { background: rgba(0, 255, 136, 0.1); color: #40ff80; border: 1px solid rgba(0, 255, 136, 0.3); }
+.add-status.err { background: rgba(255, 80, 80, 0.1); color: #ff6060; border: 1px solid rgba(255, 80, 80, 0.3); }
+.add-status.loading { background: rgba(0, 240, 255, 0.1); color: var(--neon-blue); border: 1px solid rgba(0, 240, 255, 0.3); }
+
+/* 用户面板 */
+.user-panel-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 9998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.user-panel-overlay.open { opacity: 1; pointer-events: auto; }
+
+.user-panel {
+  position: fixed;
+  top: 0; right: -320px;
+  width: 300px; height: 100%;
+  background: linear-gradient(180deg, rgba(10, 15, 40, 0.98), rgba(5, 10, 30, 0.98));
+  border-left: 1px solid rgba(0, 240, 255, 0.2);
+  z-index: 9999;
+  transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.user-panel.open { right: 0; }
+
+.user-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+}
+
+.user-panel-header h3 {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--neon-blue);
+  font-size: 1rem;
+}
+
+.user-panel-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.user-panel-close:hover { color: var(--neon-blue); }
+
+.user-panel-body { padding: 1rem; flex: 1; }
+
+.user-panel-avatar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgba(0, 240, 255, 0.05);
+  border: 1px solid rgba(0, 240, 255, 0.1);
+  border-radius: 16px;
+  margin-bottom: 1rem;
+}
+
+.user-panel-avatar .user-avatar {
+  width: 50px; height: 50px;
+  font-size: 1.2rem;
+}
+
+.user-panel-avatar .info { display: flex; flex-direction: column; }
+.user-panel-avatar .info .username { color: #fff; font-weight: 600; font-size: 1rem; }
+.user-panel-avatar .info .role { color: var(--neon-blue); font-size: 0.8rem; margin-top: 0.2rem; }
+
+.user-panel-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-decoration: none;
+  margin-bottom: 0.3rem;
+}
+
+.user-panel-item:hover {
+  background: rgba(0, 240, 255, 0.1);
+  color: var(--neon-blue);
+}
+
+.user-panel-item.logout { color: #ff6060; margin-top: 1rem; }
+.user-panel-item.logout:hover { background: rgba(255, 80, 80, 0.1); }
+
+.user-panel-divider { height: 1px; background: rgba(0, 240, 255, 0.1); margin: 0.5rem 0; }
+
+/* AI 聊天按钮 */
+.ai-character {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  width: 70px;
+  height: 70px;
+  z-index: 100;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.ai-character:hover {
+  transform: scale(1.1);
+}
+
+.ai-character img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border: 2px solid var(--neon-blue);
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.5);
+  animation: aiFloat 3s ease-in-out infinite;
+}
+
+@keyframes aiFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* AI 聊天窗口 */
+.ai-chat-window {
+  position: fixed;
+  bottom: 110px;
+  right: 25px;
+  width: 420px;
+  max-height: calc(100vh - 150px);
+  background: linear-gradient(145deg, rgba(10, 15, 40, 0.98), rgba(5, 10, 30, 0.98));
+  border-radius: 24px;
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 240, 255, 0.1);
+  z-index: 10000;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ai-chat-window.active {
+  display: flex;
+  animation: chatSlide 0.3s ease;
+}
+
+@keyframes chatSlide {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.chat-header {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(176, 0, 255, 0.1));
+  padding: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+}
+
+.chat-header h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--neon-blue);
+}
+
+.chat-header .ds-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  color: var(--neon-blue);
+  font-size: 0.65rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 15px;
+}
+
+.chat-header-right { display: flex; align-items: center; gap: 0.5rem; }
+
+.chat-clear-btn {
+  background: rgba(255, 80, 80, 0.1);
+  border: 1px solid rgba(255, 80, 80, 0.2);
+  color: #ff6060;
+  font-size: 0.7rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.chat-clear-btn:hover {
+  background: rgba(255, 80, 80, 0.2);
+}
+
+.chat-close {
+  background: rgba(255, 80, 80, 0.1);
+  border: 1px solid rgba(255, 80, 80, 0.2);
+  color: #ff6060;
+  font-size: 1.2rem;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.chat-close:hover {
+  background: rgba(255, 80, 80, 0.2);
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  max-height: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-track { background: transparent; }
+.chat-messages::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 4px; }
+
+.chat-message {
+  display: flex;
+  gap: 0.6rem;
+  animation: msgIn 0.3s ease;
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chat-message.user { flex-direction: row-reverse; }
+
+.msg-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.msg-avatar.user-avatar { background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); }
+.msg-avatar.ai-avatar { background: linear-gradient(135deg, #00a0a0, #0080c0); }
+
+.msg-content { max-width: 80%; display: flex; flex-direction: column; gap: 0.2rem; }
+.chat-message.user .msg-content { align-items: flex-end; }
+
+.chat-bubble {
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chat-message.user .chat-bubble {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  color: white;
+  border-radius: 16px 16px 4px 16px;
+}
+
+.chat-message.ai .chat-bubble {
+  background: rgba(0, 20, 40, 0.8);
+  border: 1px solid rgba(0, 240, 255, 0.15);
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 16px 16px 16px 4px;
+}
+
+.msg-time { font-size: 0.65rem; color: rgba(255, 255, 255, 0.4); padding: 0 0.2rem; }
+
+.chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+
+.chat-suggestion {
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  color: var(--neon-blue);
+  padding: 0.25rem 0.6rem;
+  border-radius: 15px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.chat-suggestion:hover {
+  background: rgba(0, 240, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.chat-input-area {
+  padding: 0.8rem;
+  border-top: 1px solid rgba(0, 240, 255, 0.1);
+  display: flex;
+  gap: 0.6rem;
+  background: rgba(0, 5, 15, 0.5);
+}
+
+.chat-input {
+  flex: 1;
+  padding: 0.7rem 1rem;
+  border-radius: 15px;
+  background: rgba(0, 10, 30, 0.8);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  color: #fff;
+  font-size: 0.9rem;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.chat-input:focus {
+  border-color: var(--neon-blue);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+}
+
+.chat-input::placeholder { color: rgba(255, 255, 255, 0.3); }
+
+.chat-send {
+  padding: 0.7rem 1.2rem;
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border: none;
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.chat-send:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+}
+
+.chat-typing {
+  color: var(--neon-blue);
+  font-size: 0.8rem;
+  padding: 0.5rem 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chat-typing-dots { display: flex; gap: 4px; }
+
+.chat-typing-dots span {
+  width: 6px;
+  height: 6px;
+  background: var(--neon-blue);
+  border-radius: 50%;
+  animation: typingBounce 1.4s infinite ease-in-out;
+}
+
+.chat-typing-dots span:nth-child(1) { animation-delay: 0s; }
+.chat-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.chat-typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typingBounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* 加载和空状态 */
+.loading-text, .empty-text {
+  text-align: center;
+  padding: 3rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 1.1rem;
+}
+
+/* 分页 */
+.news-pagination {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.news-pagination-info {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.news-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.news-page-btn {
+  padding: 0.35rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.news-page-btn:hover {
+  border-color: rgba(0, 240, 255, 0.5);
+  color: var(--neon-blue);
+}
+
+.news-page-btn.active {
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+  border-color: transparent;
+  color: #fff;
+}
+
+.news-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.news-page-size {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.news-page-size select {
+  padding: 0.3rem 0.55rem;
+  border-radius: 8px;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  color: #fff;
+}
+
+/* ========================================
+   点赞页面样式 - 完全重构
+   ======================================== */
+
+/* 页面容器 */
+.liked-page {
+  margin-bottom: 2rem;
+  width: 100%;
+}
+
+/* 顶部英雄区域 */
+.liked-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 1.8rem;
+  background: linear-gradient(135deg, rgba(0, 120, 180, 0.2), rgba(0, 200, 255, 0.1));
+  border: 1px solid rgba(0, 200, 255, 0.2);
+  border-radius: 20px;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.liked-hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+}
+
+.liked-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.liked-hero-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(0, 200, 255, 0.2), rgba(0, 150, 255, 0.15));
+  border: 1px solid rgba(0, 200, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: var(--neon-blue);
+  box-shadow: 0 0 20px rgba(0, 200, 255, 0.2);
+}
+
+.liked-hero-info h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.2rem;
+}
+
+.liked-hero-info p {
+  font-size: 0.82rem;
+  color: rgba(0, 200, 255, 0.6);
+}
+
+.liked-stats {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.liked-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.6rem 1rem;
+  background: rgba(0, 10, 30, 0.5);
+  border-radius: 14px;
+  border: 1px solid rgba(0, 200, 255, 0.1);
+  min-width: 80px;
+}
+
+.liked-stat-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--neon-blue);
+}
+
+.liked-stat-label {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ========================================
+   点赞卡片网格 - 使用CSS Grid
+   ======================================== */
+.liked-list {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 1.5rem;
+  padding: 0.5rem;
+  width: 100%;
+}
+
+@media (max-width: 1200px) {
+  .liked-list {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .liked-list {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ========================================
+   点赞卡片样式
+   ======================================== */
+.liked-item {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  background: linear-gradient(145deg, rgba(15, 20, 45, 0.95), rgba(8, 12, 30, 0.98));
+  border-radius: 18px;
+  border: 1px solid rgba(0, 240, 255, 0.12);
+  transition: all 0.35s ease;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  min-height: 220px;
+}
+
+.liked-item::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+  transform: scaleX(0);
+  transition: transform 0.35s;
+}
+
+.liked-item::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 100px; height: 100px;
+  background: radial-gradient(circle at top right, rgba(0, 240, 255, 0.08), transparent 70%);
+  pointer-events: none;
+}
+
+.liked-item:hover {
+  border-color: rgba(0, 240, 255, 0.35);
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 25px rgba(0, 240, 255, 0.12);
+}
+
+.liked-item:hover::before {
+  transform: scaleX(1);
+}
+
+/* 卡片头部 */
+.liked-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+}
+
+.liked-item-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.liked-item-badge.model {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(0, 180, 255, 0.15));
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  color: var(--neon-blue);
+}
+
+.liked-item-badge.feature {
+  background: linear-gradient(135deg, rgba(176, 0, 255, 0.22), rgba(200, 0, 255, 0.15));
+  border: 1px solid rgba(176, 0, 255, 0.35);
+  color: #d080ff;
+}
+
+.liked-item-badge.event {
+  background: linear-gradient(135deg, rgba(255, 0, 170, 0.22), rgba(255, 100, 150, 0.15));
+  border: 1px solid rgba(255, 0, 170, 0.35);
+  color: #ff80c0;
+}
+
+.liked-item-cat-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.liked-item-cat-label.model {
+  background: rgba(0, 240, 255, 0.1);
+  color: var(--neon-blue);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+}
+
+.liked-item-cat-label.feature {
+  background: rgba(176, 0, 255, 0.1);
+  color: #d080ff;
+  border: 1px solid rgba(176, 0, 255, 0.25);
+}
+
+.liked-item-cat-label.event {
+  background: rgba(255, 0, 170, 0.1);
+  color: #ff80c0;
+  border: 1px solid rgba(255, 0, 170, 0.25);
+}
+
+/* 标题 */
+.liked-item-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.4;
+  margin-bottom: 0.6rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 0.3s;
+}
+
+.liked-item:hover .liked-item-title {
+  color: var(--neon-blue);
+}
+
+/* 简介 */
+.liked-item-summary {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 0.7rem;
+  flex: 1;
+}
+
+/* 底部区域 */
+.liked-item-footer {
+  border-top: 1px solid rgba(0, 240, 255, 0.08);
+  padding-top: 0.8rem;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.liked-item-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.liked-item-time {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  color: rgba(0, 240, 255, 0.45);
+}
+
+.liked-item-time i {
+  font-size: 0.65rem;
+}
+
+.liked-item-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.liked-item-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
+  font-weight: 500;
+}
+
+.liked-item-stat i { font-size: 0.7rem; }
+.liked-item-stat.liked-count i { color: #ff6b9d; }
+.liked-item-stat.comment-count i { color: #b080ff; }
+
+/* 操作按钮 */
+.liked-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.liked-item-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex: 1;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 240, 255, 0.22);
+  background: rgba(0, 240, 255, 0.06);
+  color: rgba(0, 240, 255, 0.7);
+  text-decoration: none;
+  transition: all 0.25s;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: 'Rajdhani', sans-serif;
+  cursor: pointer;
+}
+
+.liked-item-link:hover {
+  border-color: rgba(0, 240, 255, 0.45);
+  background: rgba(0, 240, 255, 0.12);
+  color: var(--neon-blue);
+}
+
+.liked-item-link.no-link {
+  color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: default;
+}
+
+.liked-item-link.no-link:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.liked-unlike-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 100, 100, 0.25);
+  background: rgba(255, 50, 50, 0.06);
+  color: rgba(255, 100, 100, 0.7);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.25s;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.liked-unlike-btn:hover {
+  border-color: rgba(255, 80, 80, 0.45);
+  background: rgba(255, 50, 50, 0.12);
+  color: #ff6060;
+}
+
+/* 点赞时间小字 */
+.liked-item-liked-time {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* 点赞页面为空的状态 */
+.liked-empty {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.liked-empty-icon {
+  font-size: 4rem;
+  color: rgba(0, 200, 255, 0.2);
+  margin-bottom: 1rem;
+}
+
+.liked-empty h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 0.5rem;
+}
+
+/* ========================================
+   我的提交页面样式
+   ======================================== */
+.submissions-page {
+  margin-bottom: 2rem;
+  width: 100%;
+}
+
+.submissions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 1.8rem;
+  background: linear-gradient(135deg, rgba(100, 50, 200, 0.2), rgba(0, 150, 255, 0.1));
+  border: 1px solid rgba(150, 100, 255, 0.2);
+  border-radius: 20px;
+  margin-bottom: 1.5rem;
+}
+
+.submissions-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.submissions-header-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(150, 100, 255, 0.2), rgba(100, 50, 200, 0.15));
+  border: 1px solid rgba(150, 100, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: #b080ff;
+}
+
+.submissions-header-info h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.2rem;
+}
+
+.submissions-header-info p {
+  font-size: 0.82rem;
+  color: rgba(150, 100, 255, 0.6);
+}
+
+.submissions-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  padding: 0.5rem;
+  width: 100%;
+}
+
+@media (max-width: 1200px) {
+  .submissions-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .submissions-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.submission-card {
+  background: linear-gradient(145deg, rgba(15, 20, 45, 0.95), rgba(8, 12, 30, 0.98));
+  border-radius: 18px;
+  border: 1px solid rgba(150, 100, 255, 0.12);
+  padding: 1.5rem;
+  transition: all 0.35s ease;
+  position: relative;
+  overflow: hidden;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+}
+
+.submission-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #b080ff, #00f0ff, #ff00aa);
+  transform: scaleX(0);
+  transition: transform 0.35s;
+}
+
+.submission-card:hover {
+  border-color: rgba(150, 100, 255, 0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+}
+
+.submission-card:hover::before {
+  transform: scaleX(1);
+}
+
+.submission-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 16px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+  width: fit-content;
+}
+
+.submission-status.pending {
+  background: rgba(0, 153, 255, 0.15);
+  color: #0099ff;
+  border: 1px solid rgba(0, 153, 255, 0.3);
+}
+
+.submission-status.approved {
+  background: rgba(0, 170, 100, 0.15);
+  color: #00cc66;
+  border: 1px solid rgba(0, 170, 100, 0.3);
+}
+
+.submission-status.rejected {
+  background: rgba(255, 80, 80, 0.15);
+  color: #ff6666;
+  border: 1px solid rgba(255, 80, 80, 0.3);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.submission-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+
+.submission-summary {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.5;
+  margin-bottom: 0.8rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.submission-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 0.8rem;
+}
+
+.submission-category {
+  padding: 0.25rem 0.6rem;
+  background: rgba(150, 100, 255, 0.1);
+  border-radius: 10px;
+  color: #b080ff;
+  border: 1px solid rgba(150, 100, 255, 0.2);
+}
+
+.submission-time {
+  color: rgba(150, 100, 255, 0.5);
+}
+
+.submission-reason {
+  margin-top: auto;
+  padding: 0.8rem;
+  background: rgba(255, 80, 80, 0.08);
+  border: 1px solid rgba(255, 80, 80, 0.15);
+  border-radius: 10px;
+}
+
+.reason-label {
+  font-size: 0.75rem;
+  color: #ff8080;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.reason-content {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.5;
+}
+
+.submission-empty {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.submission-empty-icon {
+  font-size: 4rem;
+  color: rgba(150, 100, 255, 0.2);
+  margin-bottom: 1rem;
+}
+
+.submission-empty h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 0.5rem;
+}
+
+.submission-empty p {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.liked-empty p {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+@media (max-width: 768px) {
+  .liked-hero { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .liked-stats { width: 100%; }
+  .liked-stat { flex: 1; }
+}
+
+@keyframes cardFadeOut {
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .main-content { padding: 1rem; }
+  .hero-section h2 { font-size: 2.5rem; letter-spacing: 2px; }
+  .hero-section p { font-size: 1rem; }
+  .ai-character { width: 55px; height: 55px; bottom: 15px; right: 15px; }
+  .ai-chat-window { width: calc(100% - 30px); right: 15px; bottom: 90px; }
+  .logo-area h1 { font-size: 1.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- 动态背景 -->
+<div class="bg-animation">
+  <div class="bg-gradient"></div>
+  <div class="grid-lines"></div>
+  <div class="scan-line"></div>
+</div>
+
+<!-- 粒子画布 -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- 用户面板 -->
+<div class="user-panel-overlay" id="userPanelOverlay" onclick="closeUserPanel()"></div>
+<div class="user-panel" id="userPanel">
+  <div class="user-panel-header">
+    <h3><i class="fas fa-user-circle"></i> 用户中心</h3>
+    <button class="user-panel-close" onclick="closeUserPanel()">&times;</button>
+  </div>
+  <div class="user-panel-body">
+    <div class="user-panel-avatar">
+      <div class="user-avatar"><i class="fas fa-user"></i></div>
+      <div class="info">
+        <span class="username" id="panelUsername"></span>
+        <span class="role" id="panelUserRole"><i class="fas fa-circle"></i> 会员用户</span>
+      </div>
+    </div>
+    <div class="user-panel-divider" id="adminPanelDivider" style="display:none;"></div>
+    <button class="user-panel-item" id="likedPanelBtn" onclick="goToLiked()">
+      <i class="fas fa-thumbs-up"></i> 我的点赞
+    </button>
+    <button class="user-panel-item" id="adminPanelBtn" style="display:none;" onclick="window.location.href='/admin/admin.html'">
+      <i class="fas fa-cog"></i> 管理员面板
+    </button>
+    <button class="user-panel-item logout" onclick="AIAuth.logout().then(() => { const b=document.getElementById('adminPanelBtn'),d=document.getElementById('adminPanelDivider');if(b)b.style.display='none';if(d)d.style.display='none';closeUserPanel(); window.location.href='/'; })">
+      <i class="fas fa-sign-out-alt"></i> 退出登录
+    </button>
+  </div>
+</div>
+
+<!-- 主内容 -->
+<div class="main-content">
+  <!-- 设置按钮 -->
+  <button class="settings-btn" id="settingsBtn" title="布局设置">
+    <i class="fas fa-cog"></i>
+  </button>
+  
+  <!-- 布局切换面板 -->
+  <div class="layout-panel" id="layoutPanel">
+    <div class="layout-panel-title">布局模式</div>
+    <div class="layout-option active" data-layout="neat" onclick="setLayout('neat')">
+      <div class="layout-option-icon"><i class="fas fa-th"></i></div>
+      <div class="layout-option-text">整齐布局</div>
+    </div>
+    <div class="layout-option" data-layout="chaos" onclick="setLayout('chaos')">
+      <div class="layout-option-icon"><i class="fas fa-random"></i></div>
+      <div class="layout-option-text">杂乱布局</div>
+    </div>
+  </div>
+  
+  <!-- 头部 -->
+  <div class="header">
+    <div class="logo-area">
+      <h1>AI NEWS</h1>
+      <p>Future Technology Insights</p>
+    </div>
+    <div class="auth-area" id="authArea">
+      <a href="templates/login.html" class="btn-auth btn-login-header" id="btnLoginHeader">登录</a>
+      <a href="templates/register.html" class="btn-auth btn-register-header" id="btnRegisterHeader">注册</a>
+      <button class="user-avatar-btn" id="userAvatarBtn" style="display:none;" onclick="openUserPanel()">
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+        <div class="user-info-text">
+          <span class="username" id="displayUsername"></span>
+          <span class="user-role">已登录</span>
+        </div>
+        <i class="fas fa-chevron-down"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero-section">
+    <h2>探索 AI 前沿</h2>
+    <p>实时追踪人工智能领域的最新动态与突破</p>
+  </div>
+
+  <!-- 分类标签 -->
+  <div class="tabs-wrapper">
+    <div class="tabs" id="tabContainer">
+      <div class="tab active" data-category="all">全部资讯</div>
+      <div class="tab" data-category="model">新模型发布</div>
+      <div class="tab" data-category="feature">新功能更新</div>
+      <div class="tab" data-category="event">热点事件</div>
+
+      <div class="tab" id="mySubmissionsTab"><i class="fas fa-clipboard-list"></i> 我的提交</div>
+      <div class="tab" id="addNewsBtnTab">+ 提交新闻</div>
+      <div class="tab" id="aiChatBtnTab"><i class="fas fa-robot"></i> AI 对话</div>
+      <div class="tab" id="likedTab"><i class="fas fa-thumbs-up"></i> 我的点赞</div>
+    </div>
+    
+    <div class="sort-dropdown">
+      <button class="sort-btn" id="sortBtn">
+        <i class="fas fa-sort-amount-down"></i>
+        <span id="sortBtnText">智能排序</span>
+        <i class="fas fa-chevron-down"></i>
+      </button>
+      <div class="sort-menu" id="sortMenu">
+        <div class="sort-option active" data-sort="smart" onclick="setSort('smart')">
+          <i class="fas fa-brain"></i> 智能排序
+          <span class="sort-desc">按热度权重</span>
+        </div>
+        <div class="sort-option" data-sort="latest" onclick="setSort('latest')">
+          <i class="fas fa-clock"></i> 最新发布
+          <span class="sort-desc">按发布时间</span>
+        </div>
+        <div class="sort-option" data-sort="online" onclick="setSort('online')">
+          <i class="fas fa-store"></i> 最新上架
+          <span class="sort-desc">按上架时间</span>
+        </div>
+        <div class="sort-option" data-sort="likes" onclick="setSort('likes')">
+          <i class="fas fa-heart"></i> 最多点赞
+          <span class="sort-desc">按点赞数量</span>
+        </div>
+        <div class="sort-option" data-sort="comments" onclick="setSort('comments')">
+          <i class="fas fa-comments"></i> 最多评论
+          <span class="sort-desc">按评论数量</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新闻列表 -->
+  <div id="newsContainer" class="news-grid">
+    <div class="loading-text">加载中...</div>
+  </div>
+
+  <!-- 添加新闻表单 -->
+  <div class="add-news-section" id="addNewsSection" style="display: none;">
+    <div class="add-news-head">
+      <div class="add-news-head-title">
+        <i class="fas fa-paper-plane"></i> 提交新闻审核
+      </div>
+      <button class="add-news-close" id="closeFormBtn">&times;</button>
+    </div>
+
+    <div class="add-news-grid">
+      <div class="add-form-col">
+        <div class="add-field">
+          <div class="add-field-label"><i class="fas fa-heading"></i> 标题 <span class="req">*</span></div>
+          <input type="text" class="add-field-input" id="newsTitle" placeholder="输入新闻标题" maxlength="80">
+        </div>
+
+        <div class="add-field">
+          <div class="add-field-label"><i class="fas fa-align-left"></i> 简介 <span class="req">*</span></div>
+          <textarea class="add-field-input" id="newsDesc" placeholder="新闻简介，100-200字" maxlength="400"></textarea>
+          <div class="char-count" id="addCharCounter">0 / 400</div>
+        </div>
+
+        <div class="add-field">
+          <div class="add-field-label"><i class="fas fa-layer-group"></i> 分类</div>
+          <div class="cat-pills" id="catPills">
+            <div class="cat-pill active-model" id="pill-model" onclick="selectAddCategory('model')">
+              <i class="fas fa-rocket"></i> 新模型发布
+            </div>
+            <div class="cat-pill" id="pill-feature" onclick="selectAddCategory('feature')">
+              <i class="fas fa-magic"></i> 新功能更新
+            </div>
+            <div class="cat-pill" id="pill-event" onclick="selectAddCategory('event')">
+              <i class="fas fa-bolt"></i> 热点事件
+            </div>
+          </div>
+        </div>
+
+        <div class="add-field">
+          <div class="add-field-label"><i class="fas fa-link"></i> 来源链接 <span style="color:rgba(255,255,255,0.3);font-weight:400;">（可选）</span></div>
+          <input type="url" class="add-field-input" id="newsLink" placeholder="https://example.com">
+        </div>
+      </div>
+
+      <div class="add-preview-col">
+        <div class="preview-card">
+          <div class="preview-eyebrow">实时预览</div>
+          <div class="preview-title empty" id="addPreviewTitle">标题将显示在这里</div>
+          <div class="preview-desc empty" id="addPreviewSummary">简介将显示在这里</div>
+          <div class="preview-meta">
+            <span class="preview-tag model" id="addPreviewBadge">新模型发布</span>
+            <span class="preview-src" id="addPreviewSrc"></span>
+          </div>
+        </div>
+
+        <div class="add-notice">
+          <i class="fas fa-robot"></i>
+          <span>提交后将由 AI 自动审核相似度，通过后等待管理员审核发布</span>
+        </div>
+
+        <div class="add-submit-row">
+          <button class="btn-add-submit" id="submitReviewBtn" onclick="submitForReview()">
+            <i class="fas fa-paper-plane"></i> 提交审核
+          </button>
+        </div>
+        <div class="add-status" id="submitStatus"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI 角色 -->
+<div class="ai-character" id="aiCharacter">
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f0ff'/%3E%3Cstop offset='100%25' stop-color='%23b000ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='48' fill='url(%23g)'/%3E%3Ccircle cx='35' cy='42' r='5' fill='white'/%3E%3Ccircle cx='65' cy='42' r='5' fill='white'/%3E%3Ccircle cx='35' cy='42' r='2' fill='%23000'/%3E%3Ccircle cx='65' cy='42' r='2' fill='%23000'/%3E%3Cpath d='M35 60 Q50 72 65 60' stroke='white' stroke-width='3' fill='none'/%3E%3Ctext x='50' y='88' font-size='10' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EAI%3C/text%3E%3C/svg%3E" alt="AI">
+</div>
+
+<!-- AI 聊天窗口 -->
+<div class="ai-chat-window" id="aiChatWindow">
+  <div class="chat-header">
+    <h3><i class="fas fa-robot"></i> AI 新闻助手 <span class="ds-badge">DeepSeek</span></h3>
+    <div class="chat-header-right">
+      <button class="chat-clear-btn" onclick="clearChatHistory()"><i class="fas fa-trash-alt"></i> 清空</button>
+      <button class="chat-close" id="chatCloseBtn">&times;</button>
+    </div>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-message ai">
+      <div class="msg-avatar ai-avatar">AI</div>
+      <div class="msg-content">
+        <div class="chat-bubble">您好！我是 AI 新闻助手，可以帮您：
+
+• 了解最新 AI 科技动态
+• 推荐感兴趣的新闻
+• 解答 AI 相关问题
+
+有什么想聊的吗？</div>
+        <div class="chat-suggestions">
+          <span class="chat-suggestion" onclick="sendChatMessage('最新有哪些 AI 新闻？')">最新 AI 新闻</span>
+          <span class="chat-suggestion" onclick="sendChatMessage('最近有什么新模型发布？')">新模型发布</span>
+          <span class="chat-suggestion" onclick="sendChatMessage('AI 领域有什么热点事件？')">热点事件</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chat-typing" id="chatTyping" style="display: none;">
+    <span>AI 正在思考</span>
+    <div class="chat-typing-dots"><span></span><span></span><span></span></div>
+  </div>
+  <div class="chat-input-area">
+    <input type="text" class="chat-input" id="chatInput" placeholder="输入消息..." onkeypress="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()">发送</button>
+  </div>
+</div>
+
+<script src="/js/config.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+let currentCategory = "all";
+let currentSort = "smart";
+const AUTH = window.AUTH_CONFIG;
+const API_BASE = AUTH.API_BASE;
+let formVisible = false;
+let currentUserId = null;
+let chatSessionId = null;
+let chatHistory = [];
+let chatHistoryLoaded = false;
+let newsPage = 1;
+let newsPerPage = 20;
+let newsTotalPages = 1;
+let newsTotalCount = 0;
+
+function initChatSession() {
+  const user = AIAuth.getUser();
+  if (user && user.id) {
+    currentUserId = user.id;
+    chatSessionId = 'user_' + currentUserId;
+  } else {
+    currentUserId = null;
+    chatSessionId = null;
+  }
+}
+
+function getChatHistoryKey() {
+  return currentUserId ? `aiChatHistory_u${currentUserId}` : null;
+}
+
+function loadChatHistory() {
+  const key = getChatHistoryKey();
+  if (!key) {
+    chatMessages.innerHTML = '';
+    renderLoginPrompt();
+    return;
+  }
+  try {
+    const stored = localStorage.getItem(key);
+    if (stored) {
+      chatHistory = JSON.parse(stored);
+      chatMessages.innerHTML = '';
+      chatHistory.forEach(msg => {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `chat-message ${msg.role}`;
+        const avatar = msg.role === 'user'
+          ? '<div class="msg-avatar user-avatar">U</div>'
+          : '<div class="msg-avatar ai-avatar">AI</div>';
+        const timeStr = msg.time ? new Date(msg.time).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '';
+        msgDiv.innerHTML = `${avatar}<div class="msg-content"><div class="chat-bubble">${escapeHtml(msg.content).replace(/\n/g, '<br>')}</div><div class="msg-time">${timeStr}</div></div>`;
+        chatMessages.appendChild(msgDiv);
+      });
+    }
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  } catch(e) { chatHistory = []; }
+}
+
+function renderLoginPrompt() {
+  chatMessages.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:1.5rem;text-align:center;gap:1rem;"><div style="font-size:2.5rem;">🔒</div><div style="font-size:1rem;font-weight:600;color:#fff;">AI 对话需要登录</div><div style="font-size:0.82rem;color:rgba(255,255,255,0.5);">登录后即可享受 AI 智能对话服务</div><button onclick="goToLogin()" style="background:linear-gradient(135deg, var(--neon-blue), var(--neon-purple));border:none;color:white;padding:0.6rem 1.5rem;border-radius:25px;cursor:pointer;font-weight:600;">立即登录</button></div>';
+}
+
+function goToLogin() {
+  chatWindow.classList.remove('active');
+  window.location.href = '/templates/login.html';
+}
+
+function saveChatToHistory(role, content) {
+  const key = getChatHistoryKey();
+  if (!key) return;
+  chatHistory.push({ role, content, time: Date.now() });
+  try {
+    localStorage.setItem(key, JSON.stringify(chatHistory));
+  } catch(e) {
+    if (chatHistory.length > 20) {
+      chatHistory = chatHistory.slice(-20);
+      localStorage.setItem(key, JSON.stringify(chatHistory));
+    }
+  }
+}
+
+function clearChatHistory() {
+  if (!currentUserId) return;
+  if (!confirm('确定要清除当前对话记录吗？')) return;
+  chatHistory = [];
+  const key = getChatHistoryKey();
+  if (key) localStorage.removeItem(key);
+  chatMessages.innerHTML = '';
+  renderWelcomeMsg();
+}
+
+function renderWelcomeMsg() {
+  const welcomeDiv = document.createElement('div');
+  welcomeDiv.className = 'chat-message ai';
+  welcomeDiv.innerHTML = '<div class="msg-avatar ai-avatar">AI</div><div class="msg-content"><div class="chat-bubble">您好！我是 AI 新闻助手，有什么想聊的吗？</div><div class="chat-suggestions"><span class="chat-suggestion" onclick="sendChatMessage(\'最新有哪些 AI 新闻？\')">最新 AI 新闻</span><span class="chat-suggestion" onclick="sendChatMessage(\'最近有什么新模型发布？\')">新模型发布</span></div></div>';
+  chatMessages.appendChild(welcomeDiv);
+}
+
+async function loadNews(category = 'all') {
+  const container = document.getElementById('newsContainer');
+
+  // 恢复grid布局
+  container.style.display = '';
+  container.style.padding = '';
+
+  container.innerHTML = '<div class="loading-text">加载中...</div>';
+  try {
+    let url = `${API_BASE}/api/news?per_page=${newsPerPage}&page=${newsPage}`;
+
+    const sortMapping = {
+      'smart': 'popularity',
+      'latest': 'publish_time',
+      'online': 'online_time',
+      'likes': 'popularity',
+      'comments': 'popularity'
+    };
+
+    url += `&sort_by=${sortMapping[currentSort] || 'popularity'}`;
+
+    if (currentSort === 'latest' || currentSort === 'online') {
+      url += '&sort_order=DESC';
+    }
+
+    if (category && category !== 'all') url += `&category=${category}`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    if (data.code === 200 && data.data.news && data.data.news.length > 0) {
+      newsTotalPages = data.data.pages || 1;
+      newsTotalCount = data.data.total || data.data.news.length;
+      let sortedNews = data.data.news;
+      if (currentSort === 'likes') {
+        sortedNews = sortedNews.sort((a, b) => (b.like_count || 0) - (a.like_count || 0));
+      } else if (currentSort === 'comments') {
+        sortedNews = sortedNews.sort((a, b) => (b.comment_count || 0) - (a.comment_count || 0));
+      }
+      renderNews(sortedNews);
+    } else {
+      newsTotalPages = 1;
+      newsTotalCount = 0;
+      container.innerHTML = '<div class="empty-text">暂无相关资讯，点击 <strong>+ 提交新闻</strong> 分享AI动态~</div>';
+    }
+  } catch(e) {
+    container.innerHTML = '<div class="empty-text">加载失败，请刷新重试。</div>';
+  }
+}
+
+function renderNews(newsList) {
+  const container = document.getElementById('newsContainer');
+  const cardsHtml = newsList.map(news => {
+    const badgeClass = news.category === 'model' ? 'model' : (news.category === 'feature' ? 'update' : 'event');
+    const badgeIcon = news.category === 'model' ? 'fa-rocket' : (news.category === 'feature' ? 'fa-magic' : 'fa-bolt');
+    const timeStr = news.publish_time ? new Date(news.publish_time).toLocaleDateString('zh-CN', {year:'numeric',month:'numeric',day:'numeric'}) : '';
+    const onlineTimeStr = news.online_time ? new Date(news.online_time).toLocaleDateString('zh-CN', {year:'numeric',month:'numeric',day:'numeric'}) : '';
+    const hasLink = news.source_url && news.source_url !== '#' && news.source_url.trim() !== '';
+    const linkHtml = hasLink
+      ? `<a href="${escapeHtml(news.source_url)}" target="_blank" class="news-link">阅读全文 <i class="fas fa-arrow-right"></i></a>`
+      : `<span class="news-link no-link"><i class="fas fa-link-slash"></i> 暂无链接</span>`;
+    const likeCount = news.like_count || 0;
+    const commentCount = news.comment_count || 0;
+    return `
+      <div class="news-card" id="card-${news.id}">
+        <div class="news-card-header">
+          <div class="news-badge ${badgeClass}"><i class="fas ${badgeIcon}"></i> ${escapeHtml(news.category_name || news.category)}</div>
+          ${news.is_ai ? '<div class="ai-badge"><i class="fas fa-sparkles"></i> AI 生成</div>' : ''}
+        </div>
+        <div class="news-title">${escapeHtml(news.title)}</div>
+        <div class="news-desc">${escapeHtml(news.summary)}</div>
+        <div class="news-card-footer">
+          <div class="news-time">发布: ${timeStr}</div>
+          <div class="news-online-time">上架: ${onlineTimeStr}</div>
+          <div class="news-stats">
+            <span><i class="far fa-heart"></i> ${likeCount}</span>
+            <span><i class="far fa-comment-dots"></i> ${commentCount}</span>
+          </div>
+        </div>
+        <div class="news-card-actions">
+          <button class="like-btn" id="likeBtn-${news.id}" onclick="toggleLike(${news.id})">
+            <i class="far fa-heart"></i>
+            <span id="likeCount-${news.id}">${likeCount}</span>
+          </button>
+          <button class="comment-btn" id="commentBtn-${news.id}" onclick="toggleCommentPanel(${news.id})">
+            <i class="far fa-comment-dots"></i>
+            <span id="commentCount-${news.id}">${commentCount}</span>
+          </button>
+          <div style="flex:1;"></div>
+          ${linkHtml}
+        </div>
+        <div id="commentPanel-${news.id}" class="comment-panel" style="display:none;"></div>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = cardsHtml + renderNewsPagination();
+
+  // 加载用户点赞状态
+  loadLikedStatus(newsList);
+}
+
+function renderNewsPagination() {
+  const safeTotalPages = Math.max(1, newsTotalPages || 1);
+  const safePage = Math.min(Math.max(1, newsPage), safeTotalPages);
+  const start = newsTotalCount === 0 ? 0 : (safePage - 1) * newsPerPage + 1;
+  const end = Math.min(newsTotalCount, safePage * newsPerPage);
+
+  const pageButtons = [];
+  const left = Math.max(1, safePage - 2);
+  const right = Math.min(safeTotalPages, safePage + 2);
+  for (let p = left; p <= right; p++) {
+    pageButtons.push(`<button class="news-page-btn ${p === safePage ? 'active' : ''}" onclick="goToNewsPage(${p})">${p}</button>`);
+  }
+
+  return `
+    <div class="news-pagination">
+      <div class="news-pagination-info">共 ${newsTotalCount} 条，当前 ${start}-${end}</div>
+      <div class="news-pagination-controls">
+        <button class="news-page-btn" onclick="goToNewsPage(1)" ${safePage <= 1 ? 'disabled' : ''}>首页</button>
+        <button class="news-page-btn" onclick="goToNewsPage(${safePage - 1})" ${safePage <= 1 ? 'disabled' : ''}>上一页</button>
+        ${pageButtons.join('')}
+        <button class="news-page-btn" onclick="goToNewsPage(${safePage + 1})" ${safePage >= safeTotalPages ? 'disabled' : ''}>下一页</button>
+        <button class="news-page-btn" onclick="goToNewsPage(${safeTotalPages})" ${safePage >= safeTotalPages ? 'disabled' : ''}>末页</button>
+      </div>
+      <div class="news-page-size">
+        每页
+        <select onchange="changeNewsPerPage(this.value)">
+          <option value="10" ${newsPerPage === 10 ? 'selected' : ''}>10</option>
+          <option value="20" ${newsPerPage === 20 ? 'selected' : ''}>20</option>
+          <option value="50" ${newsPerPage === 50 ? 'selected' : ''}>50</option>
+        </select>
+        条
+      </div>
+    </div>
+  `;
+}
+
+function goToNewsPage(page) {
+  const safeTotalPages = Math.max(1, newsTotalPages || 1);
+  const nextPage = Math.min(Math.max(1, page), safeTotalPages);
+  if (nextPage === newsPage) return;
+  newsPage = nextPage;
+  loadNews(currentCategory === 'all' ? '' : currentCategory);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function changeNewsPerPage(size) {
+  const value = parseInt(size, 10);
+  if (!value || value < 1) return;
+  newsPerPage = value;
+  newsPage = 1;
+  loadNews(currentCategory === 'all' ? '' : currentCategory);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/[&<>"]/g, m => {
+    if(m==='&') return '&amp;';
+    if(m==='<') return '&lt;';
+    if(m==='>') return '&gt;';
+    if(m==='"') return '&quot;';
+    return m;
+  });
+}
+
+// ========== 点赞 ==========
+
+async function loadLikedStatus(newsList) {
+  if (!AIAuth.isLoggedIn()) return;
+  try {
+    for (const news of newsList) {
+      const resp = await fetch(`${API_BASE}/api/news/${news.id}/likes`, {
+        headers: { 'Authorization': 'Bearer ' + AIAuth.getToken() }
+      });
+      const data = await resp.json();
+      if (data.code === 200 && data.data.liked) {
+        const btn = document.getElementById('likeBtn-' + news.id);
+        if (btn) btn.classList.add('liked');
+        const icon = btn?.querySelector('i');
+        if (icon) icon.className = 'fas fa-heart';
+      }
+    }
+  } catch (e) { /* silent */ }
+}
+
+async function toggleLike(newsId) {
+  if (!AIAuth.isLoggedIn()) {
+    if (confirm('点赞需要登录，是否前往登录？')) {
+      window.location.href = '/templates/login.html';
+    }
+    return;
+  }
+
+  const btn = document.getElementById('likeBtn-' + newsId);
+  const countEl = document.getElementById('likeCount-' + newsId);
+  const icon = btn?.querySelector('i');
+  const isLiked = btn?.classList.contains('liked');
+
+  try {
+    if (isLiked) {
+      const resp = await fetch(`${API_BASE}/api/news/${newsId}/like`, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + AIAuth.getToken() }
+      });
+      const data = await resp.json();
+      if (data.code === 200) {
+        btn?.classList.remove('liked');
+        if (icon) icon.className = 'far fa-thumbs-up';
+        if (countEl) countEl.textContent = data.data.like_count;
+        // 如果当前在点赞页面，移除条目
+        if (likedTab && likedTab.classList.contains('active')) {
+          const item = document.getElementById('liked-item-' + newsId);
+          if (item) {
+            item.style.animation = 'cardFadeOut 0.3s ease forwards';
+            setTimeout(() => {
+              item.remove();
+              // 重新更新统计
+              const remaining = document.querySelectorAll('.liked-item');
+              const heroNum = document.querySelector('.liked-stat-num');
+              if (heroNum && remaining.length === 0) {
+                const container = document.getElementById('newsContainer');
+                if (container) {
+                  container.innerHTML = `
+<div class="liked-page">
+  <div class="liked-hero">
+    <div class="liked-hero-left">
+      <div class="liked-hero-icon"><i class="fas fa-thumbs-up"></i></div>
+      <div class="liked-hero-info">
+        <h3>我的点赞</h3>
+        <p>你点赞过的新闻都在这里</p>
+      </div>
+    </div>
+    <div class="liked-stats">
+      <div class="liked-stat">
+        <div class="liked-stat-num">0</div>
+        <div class="liked-stat-label">点赞数</div>
+      </div>
+      <div class="liked-stat">
+        <div class="liked-stat-num">0</div>
+        <div class="liked-stat-label">评论数</div>
+      </div>
+    </div>
+  </div>
+  <div class="liked-empty">
+    <div class="liked-empty-icon"><i class="fas fa-thumbs-up"></i></div>
+    <h3>还没有点赞任何内容</h3>
+    <p>快去点赞喜欢的新闻吧</p>
+  </div>
+</div>`;
+                }
+              }
+            }, 300);
+          }
+        }
+      }
+    } else {
+      const resp = await fetch(`${API_BASE}/api/news/${newsId}/like`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + AIAuth.getToken() }
+      });
+      const data = await resp.json();
+      if (data.code === 200) {
+        btn?.classList.add('liked');
+        if (icon) icon.className = 'fas fa-heart';
+        if (countEl) countEl.textContent = data.data.like_count;
+      } else if (data.code === 409) {
+        btn?.classList.add('liked');
+        if (icon) icon.className = 'fas fa-heart';
+      }
+    }
+  } catch (e) { /* silent */ }
+}
+
+// ========== 评论 ==========
+
+async function toggleCommentPanel(newsId) {
+  const panel = document.getElementById('commentPanel-' + newsId);
+  const btn = document.getElementById('commentBtn-' + newsId);
+  if (panel.style.display === 'block') {
+    panel.style.display = 'none';
+    btn?.classList.remove('active');
+    return;
+  }
+  panel.style.display = 'block';
+  btn?.classList.add('active');
+  await loadComments(newsId);
+}
+
+async function loadComments(newsId) {
+  const panel = document.getElementById('commentPanel-' + newsId);
+  if (!panel) return;
+
+  try {
+    const resp = await fetch(`${API_BASE}/api/news/${newsId}/comments`);
+    const data = await resp.json();
+
+    if (data.code === 200) {
+      const comments = data.data.comments || [];
+      renderCommentList(newsId, comments);
+    }
+  } catch (e) {
+    panel.innerHTML = '<div class="comment-empty">加载失败</div>';
+  }
+}
+
+function renderCommentList(newsId, comments) {
+  const panel = document.getElementById('commentPanel-' + newsId);
+  if (!panel) return;
+
+  const isLoggedIn = AIAuth.isLoggedIn();
+  const currentUser = AIAuth.getUser();
+  const isAdmin = currentUser && currentUser.role === 'admin';
+
+  let html = '<div class="comment-list" id="commentList-' + newsId + '">';
+  if (comments.length === 0) {
+    html += '<div class="comment-empty">暂无评论，快来抢沙发~</div>';
+  } else {
+    html += comments.map(c => {
+      const canDelete = isLoggedIn && (c.user_id === currentUser?.id || isAdmin);
+      return `
+      <div class="comment-item" id="comment-item-${c.id}">
+        <div class="comment-avatar">${escapeHtml(c.username ? c.username.charAt(0).toUpperCase() : 'U')}</div>
+        <div class="comment-body">
+          <div class="comment-username">${escapeHtml(c.username || '匿名用户')}</div>
+          <div class="comment-text">${escapeHtml(c.content)}</div>
+          <div class="comment-time">${c.created_at ? new Date(c.created_at).toLocaleString('zh-CN', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : ''}</div>
+          ${canDelete ? `<div class="comment-actions"><button class="comment-delete-btn" onclick="deleteComment(${newsId}, ${c.id})"><i class="fas fa-trash-alt"></i> 删除</button></div>` : ''}
+        </div>
+      </div>
+    `}).join('');
+  }
+  html += '</div>';
+
+  if (isLoggedIn) {
+    html += `
+      <div class="comment-input-row">
+        <input type="text" class="comment-input" id="commentInput-${newsId}"
+          placeholder="写下你的评论..." maxlength="500"
+          onkeypress="if(event.key==='Enter')sendComment(${newsId})">
+        <button class="comment-send-btn" id="commentSendBtn-${newsId}" onclick="sendComment(${newsId})">
+          <i class="fas fa-paper-plane"></i> 发送
+        </button>
+      </div>
+    `;
+  } else {
+    html += '<div class="comment-login-hint"><a href="/templates/login.html">登录</a> 后才能发表评论</div>';
+  }
+
+  panel.innerHTML = html;
+}
+
+async function sendComment(newsId) {
+  const input = document.getElementById('commentInput-' + newsId);
+  const btn = document.getElementById('commentSendBtn-' + newsId);
+  const content = input?.value.trim();
+  if (!content) return;
+
+  if (btn) btn.disabled = true;
+
+  try {
+    const resp = await fetch(`${API_BASE}/api/news/${newsId}/comments`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + AIAuth.getToken()
+      },
+      body: JSON.stringify({ content })
+    });
+    const data = await resp.json();
+
+    if (data.code === 201) {
+      input.value = '';
+      // 重新加载评论
+      await loadComments(newsId);
+      // 更新评论计数
+      const countEl = document.getElementById('commentCount-' + newsId);
+      if (countEl) {
+        countEl.textContent = parseInt(countEl.textContent || '0') + 1;
+      }
+    } else {
+      alert(data.msg || '评论失败');
+    }
+  } catch (e) {
+    alert('网络错误');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function deleteComment(newsId, commentId) {
+  if (!confirm('确定要删除这条评论吗？')) return;
+  try {
+    const resp = await fetch(`${API_BASE}/api/news/${newsId}/comments/${commentId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + AIAuth.getToken() }
+    });
+    const data = await resp.json();
+    if (data.code === 200) {
+      const item = document.getElementById('comment-item-' + commentId);
+      if (item) item.remove();
+      const countEl = document.getElementById('commentCount-' + newsId);
+      if (countEl) {
+        countEl.textContent = Math.max(0, parseInt(countEl.textContent || '0') - 1);
+      }
+      const list = document.getElementById('commentList-' + newsId);
+      if (list && list.querySelectorAll('.comment-item').length === 0) {
+        list.innerHTML = '<div class="comment-empty">暂无评论，快来抢沙发~</div>';
+      }
+    } else {
+      alert(data.msg || '删除失败');
+    }
+  } catch (e) {
+    alert('网络错误');
+  }
+}
+
+async function submitForReview() {
+  const title = document.getElementById('newsTitle')?.value.trim();
+  const summary = document.getElementById('newsDesc')?.value.trim();
+  const category = getSelectedCategory();
+  const source_url = document.getElementById('newsLink')?.value.trim();
+  const statusDiv = document.getElementById('submitStatus');
+  const submitBtn = document.getElementById('submitReviewBtn');
+
+  if (!title || !summary) {
+    statusDiv.className = 'add-status err';
+    statusDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> 请填写标题和简介';
+    return;
+  }
+
+  statusDiv.className = 'add-status loading';
+  statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在提交审核...';
+  if (submitBtn) submitBtn.disabled = true;
+
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    const token = localStorage.getItem('ainews_token');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    
+    const resp = await fetch(`${API_BASE}/api/review/submit`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ title, summary, category, source_url: source_url || '' })
+    });
+    const data = await resp.json();
+
+    if (data.code === 200) {
+      statusDiv.className = 'add-status ok';
+      statusDiv.innerHTML = '<i class="fas fa-check-circle"></i> ' + data.msg;
+      document.getElementById('newsTitle').value = '';
+      document.getElementById('newsDesc').value = '';
+      document.getElementById('newsLink').value = '';
+      updateAddCounter();
+      updateAddPreview();
+      selectAddCategory('model');
+      setTimeout(() => {
+        document.getElementById('addNewsSection').style.display = 'none';
+        formVisible = false;
+        statusDiv.className = 'add-status';
+        statusDiv.innerHTML = '';
+      }, 2500);
+    } else {
+      statusDiv.className = 'add-status err';
+      statusDiv.innerHTML = data.msg || '提交失败';
+    }
+  } catch (e) {
+    statusDiv.className = 'add-status err';
+    statusDiv.innerHTML = '网络错误，请稍后重试';
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+}
+
+function getSelectedCategory() {
+  const active = document.querySelector('.cat-pill[class*="active-"]');
+  return active ? (active.id?.replace('pill-', '') || 'model') : 'model';
+}
+
+function selectAddCategory(cat) {
+  document.querySelectorAll('.cat-pill').forEach(p => { p.className = 'cat-pill'; });
+  const el = document.getElementById('pill-' + cat);
+  if (el) el.classList.add('active-' + cat);
+  updateAddPreview();
+}
+
+function updateAddPreview() {
+  const title = document.getElementById('newsTitle')?.value.trim() || '';
+  const summary = document.getElementById('newsDesc')?.value.trim() || '';
+  const source = document.getElementById('newsLink')?.value.trim() || '';
+  const cat = getSelectedCategory();
+  const catLabel = { model: '新模型发布', feature: '新功能更新', event: '热点事件' };
+  const catClass = { model: 'model', feature: 'feature', event: 'event' };
+
+  const tEl = document.getElementById('addPreviewTitle');
+  const sEl = document.getElementById('addPreviewSummary');
+  const bEl = document.getElementById('addPreviewBadge');
+  const rEl = document.getElementById('addPreviewSrc');
+
+  if (tEl) { tEl.textContent = title || '标题将显示在这里'; tEl.className = 'preview-title' + (title ? '' : ' empty'); }
+  if (sEl) { sEl.textContent = summary || '简介将显示在这里'; sEl.className = 'preview-desc' + (summary ? '' : ' empty'); }
+  if (bEl) { bEl.textContent = catLabel[cat] || '新模型发布'; bEl.className = 'preview-tag ' + (catClass[cat] || 'model'); }
+  if (rEl) rEl.textContent = source ? '来源：' + source : '';
+}
+
+function updateAddCounter() {
+  const el = document.getElementById('addCharCounter');
+  if (!el) return;
+  const len = (document.getElementById('newsDesc')?.value?.length || 0);
+  el.textContent = len + ' / 400';
+  el.className = 'char-count' + (len > 300 ? ' warn' : len > 0 ? ' ok' : '');
+}
+
+function initAddNewsForm() {
+  const titleInput = document.getElementById('newsTitle');
+  const summaryInput = document.getElementById('newsDesc');
+  const sourceInput = document.getElementById('newsLink');
+  const closeBtn = document.getElementById('closeFormBtn');
+  const section = document.getElementById('addNewsSection');
+
+  if (titleInput) titleInput.addEventListener('input', updateAddPreview);
+  if (summaryInput) summaryInput.addEventListener('input', () => { updateAddPreview(); updateAddCounter(); });
+  if (sourceInput) sourceInput.addEventListener('input', updateAddPreview);
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      if (section) { section.style.display = 'none'; formVisible = false; }
+    });
+  }
+  selectAddCategory('model');
+  updateAddCounter();
+  updateAddPreview();
+}
+
+const tabs = document.querySelectorAll('.tab');
+const addNewsSection = document.getElementById('addNewsSection');
+const addNewsBtnTab = document.getElementById('addNewsBtnTab');
+const likedTab = document.getElementById('likedTab');
+const mySubmissionsTab = document.getElementById('mySubmissionsTab');
+
+function setActiveTab(activeTabElem) {
+  tabs.forEach(tab => tab.classList.remove('active'));
+  if (activeTabElem && !activeTabElem.id?.includes('addNewsBtnTab') && !activeTabElem.id?.includes('aiChatBtnTab') && activeTabElem.id !== 'likedTab' && activeTabElem.id !== 'mySubmissionsTab') {
+    activeTabElem.classList.add('active');
+  }
+}
+
+function resetNewsPagination() {
+  newsPage = 1;
+  newsTotalPages = 1;
+  newsTotalCount = 0;
+}
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    const category = tab.getAttribute('data-category');
+    if (category) {
+      currentCategory = category;
+      resetNewsPagination();
+      loadNews(category === 'all' ? '' : category);
+      setActiveTab(tab);
+      if (addNewsSection) addNewsSection.style.display = 'none';
+      formVisible = false;
+    } else if (tab.id === 'addNewsBtnTab') {
+      if (addNewsSection) {
+        addNewsSection.style.display = addNewsSection.style.display === 'none' ? 'block' : 'none';
+        formVisible = addNewsSection.style.display === 'block';
+        if (formVisible) {
+          selectAddCategory('model');
+          updateAddCounter();
+          updateAddPreview();
+          document.getElementById('submitStatus').className = 'add-status';
+          document.getElementById('submitStatus').innerHTML = '';
+          document.getElementById('submitReviewBtn').disabled = false;
+          setTimeout(() => addNewsSection.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        }
+      }
+      setActiveTab(null);
+    } else if (tab.id === 'likedTab') {
+      if (!AIAuth.isLoggedIn()) {
+        if (confirm('查看收藏需要登录，是否前往登录？')) {
+          window.location.href = '/templates/login.html';
+        }
+        return;
+      }
+      if (addNewsSection) addNewsSection.style.display = 'none';
+      formVisible = false;
+      loadLikedNews();
+      setActiveTab(tab);
+    } else if (tab.id === 'mySubmissionsTab') {
+      if (!AIAuth.isLoggedIn()) {
+        if (confirm('查看提交记录需要登录，是否前往登录？')) {
+          window.location.href = '/templates/login.html';
+        }
+        return;
+      }
+      if (addNewsSection) addNewsSection.style.display = 'none';
+      formVisible = false;
+      loadMySubmissions();
+      setActiveTab(tab);
+    }
+  });
+});
+
+async function loadLikedNews() {
+  const container = document.getElementById('newsContainer');
+  container.innerHTML = '<div class="loading-text">加载中...</div>';
+  try {
+    const resp = await fetch(`${API_BASE}/api/news/liked`, {
+      headers: { 'Authorization': 'Bearer ' + AIAuth.getToken() }
+    });
+    const data = await resp.json();
+    if (data.code === 200 && data.data.news && data.data.news.length > 0) {
+      renderLikedNews(data.data.news);
+    } else {
+      container.innerHTML = `
+<div class="liked-page">
+  <div class="liked-hero">
+    <div class="liked-hero-left">
+      <div class="liked-hero-icon"><i class="fas fa-thumbs-up"></i></div>
+      <div class="liked-hero-info">
+        <h3>我的点赞</h3>
+        <p>你点赞过的新闻都在这里</p>
+      </div>
+    </div>
+    <div class="liked-stats">
+      <div class="liked-stat">
+        <div class="liked-stat-num">0</div>
+        <div class="liked-stat-label">点赞数</div>
+      </div>
+      <div class="liked-stat">
+        <div class="liked-stat-num">0</div>
+        <div class="liked-stat-label">评论数</div>
+      </div>
+    </div>
+  </div>
+  <div class="liked-empty">
+    <div class="liked-empty-icon"><i class="fas fa-thumbs-up"></i></div>
+    <h3>还没有点赞任何内容</h3>
+    <p>快去点赞喜欢的新闻吧</p>
+  </div>
+</div>`;
+    }
+  } catch(e) {
+    container.innerHTML = '<div class="empty-text">加载失败，请刷新重试。</div>';
+  }
+}
+
+function renderLikedNews(newsList) {
+  const container = document.getElementById('newsContainer');
+  
+  // 移除grid布局，改为block布局
+  container.style.display = 'block';
+  container.style.padding = '0';
+  
+  const totalLikes = newsList.reduce((s, n) => s + (n.like_count || 0), 0);
+  const totalComments = newsList.reduce((s, n) => s + (n.comment_count || 0), 0);
+
+  let html = `
+<div class="liked-page">
+  <div class="liked-hero">
+    <div class="liked-hero-left">
+      <div class="liked-hero-icon"><i class="fas fa-thumbs-up"></i></div>
+      <div class="liked-hero-info">
+        <h3>我的点赞</h3>
+        <p>你点赞过的新闻都在这里</p>
+      </div>
+    </div>
+    <div class="liked-stats">
+      <div class="liked-stat">
+        <div class="liked-stat-num">${newsList.length}</div>
+        <div class="liked-stat-label">点赞数</div>
+      </div>
+      <div class="liked-stat">
+        <div class="liked-stat-num">${totalComments}</div>
+        <div class="liked-stat-label">评论数</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="liked-list">
+`;
+
+  html += newsList.map(news => {
+    const badgeClass = news.category === 'model' ? 'model' : (news.category === 'feature' ? 'feature' : 'event');
+    const badgeIcon = news.category === 'model' ? 'fa-rocket' : (news.category === 'feature' ? 'fa-magic' : 'fa-bolt');
+    const catLabel = news.category === 'model' ? '新模型' : (news.category === 'feature' ? '新功能' : '热点');
+    const timeStr = news.publish_time ? new Date(news.publish_time).toLocaleDateString('zh-CN', {year:'numeric',month:'numeric',day:'numeric'}) : '';
+    const likedTimeStr = news.liked_at ? new Date(news.liked_at).toLocaleDateString('zh-CN', {year:'numeric',month:'numeric',day:'numeric'}) : '';
+    const hasLink = news.source_url && news.source_url !== '#' && news.source_url.trim() !== '';
+    const likeCount = news.like_count || 0;
+    const commentCount = news.comment_count || 0;
+
+    return `
+    <div class="liked-item" id="liked-item-${news.id}" onclick="handleLikedCardClick(event, ${news.id})">
+      <div class="liked-item-top">
+        <div class="liked-item-badge ${badgeClass}">
+          <i class="fas ${badgeIcon}"></i>
+        </div>
+        <span class="liked-item-cat-label ${badgeClass}">${catLabel}</span>
+      </div>
+      <div class="liked-item-title">${escapeHtml(news.title)}</div>
+      <div class="liked-item-summary">${escapeHtml(news.summary || '')}</div>
+      <div class="liked-item-footer">
+        <div class="liked-item-meta">
+          <div class="liked-item-time">
+            <i class="fas fa-clock"></i>
+            ${timeStr}
+          </div>
+          <div class="liked-item-stats">
+            <div class="liked-item-stat liked-count">
+              <i class="fas fa-heart"></i> ${likeCount}
+            </div>
+            <div class="liked-item-stat comment-count">
+              <i class="far fa-comment-dots"></i> ${commentCount}
+            </div>
+          </div>
+        </div>
+        <div class="liked-item-actions">
+          <button class="liked-item-link" onclick="handleLikedViewClick(event, ${news.id})" title="查看详情">
+            <i class="fas fa-eye"></i> 详情
+          </button>
+          ${hasLink
+            ? `<a href="${escapeHtml(news.source_url)}" target="_blank" class="liked-item-link" title="阅读原文" onclick="event.stopPropagation()">
+                <i class="fas fa-external-link-alt"></i> 原文
+              </a>`
+            : `<span class="liked-item-link no-link" title="暂无链接" onclick="event.stopPropagation()">
+                <i class="fas fa-link-slash"></i> 原文
+              </span>`
+          }
+          <button class="liked-unlike-btn" id="unlikeBtn-${news.id}" onclick="handleLikedUnlikeClick(event, ${news.id})">
+            <i class="fas fa-thumbs-down"></i> 取消
+          </button>
+        </div>
+      </div>
+    </div>
+    `;
+  }).join('');
+
+  html += '</div></div>';
+
+  container.innerHTML = html;
+}
+
+function handleLikedCardClick(event, newsId) {
+  const target = event.target;
+  if (target.closest('.liked-item-actions') || target.closest('.liked-unlike-btn')) return;
+  handleLikedViewClick(event, newsId);
+}
+
+function handleLikedViewClick(event, newsId) {
+  event.stopPropagation();
+  // Switch back to all news tab and scroll to that card, or open comment panel
+  const allTab = document.querySelector('[data-category="all"]');
+  if (allTab) {
+    allTab.click();
+    setTimeout(() => {
+      const card = document.getElementById('card-' + newsId);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.style.boxShadow = '0 0 30px rgba(0, 240, 255, 0.5), 0 0 60px rgba(0, 240, 255, 0.3)';
+        card.style.borderColor = 'rgba(0, 240, 255, 0.6)';
+        card.style.transition = 'box-shadow 0.5s, border-color 0.5s';
+        setTimeout(() => {
+          if (card) {
+            card.style.boxShadow = '';
+            card.style.borderColor = '';
+          }
+        }, 2500);
+      }
+    }, 300);
+  }
+}
+
+function handleLikedUnlikeClick(event, newsId) {
+  event.stopPropagation();
+  toggleLike(newsId);
+}
+
+loadNews();
+initAddNewsForm();
+
+// 布局切换功能
+const settingsBtn = document.getElementById('settingsBtn');
+const layoutPanel = document.getElementById('layoutPanel');
+const newsContainer = document.getElementById('newsContainer');
+
+function setLayout(mode) {
+  document.querySelectorAll('.layout-option').forEach(opt => opt.classList.remove('active'));
+  document.querySelector(`.layout-option[data-layout="${mode}"]`).classList.add('active');
+  
+  if (mode === 'chaos') {
+    newsContainer.classList.add('layout-chaos');
+    newsContainer.classList.remove('layout-neat');
+  } else {
+    newsContainer.classList.add('layout-neat');
+    newsContainer.classList.remove('layout-chaos');
+  }
+  
+  localStorage.setItem('newsLayoutMode', mode);
+}
+
+function initLayout() {
+  const savedMode = localStorage.getItem('newsLayoutMode') || 'neat';
+  setLayout(savedMode);
+}
+
+// ========== 排序功能 ==========
+const sortBtn = document.getElementById('sortBtn');
+const sortDropdown = document.querySelector('.sort-dropdown');
+const sortMenu = document.getElementById('sortMenu');
+
+const sortLabels = {
+  'smart': '智能排序',
+  'latest': '最新发布',
+  'online': '最新上架',
+  'likes': '最多点赞',
+  'comments': '最多评论'
+};
+
+function setSort(sortType) {
+  currentSort = sortType;
+
+  document.querySelectorAll('.sort-option').forEach(opt => opt.classList.remove('active'));
+  document.querySelector(`.sort-option[data-sort="${sortType}"]`)?.classList.add('active');
+
+  const sortBtnText = document.getElementById('sortBtnText');
+  if (sortBtnText) sortBtnText.textContent = sortLabels[sortType] || '智能排序';
+
+  if (sortDropdown) sortDropdown.classList.remove('open');
+
+  localStorage.setItem('newsSortMode', sortType);
+
+  newsPage = 1;
+  loadNews(currentCategory === 'all' ? '' : currentCategory);
+}
+
+function initSort() {
+  const savedSort = localStorage.getItem('newsSortMode') || 'smart';
+  currentSort = savedSort;
+  
+  const sortBtnText = document.getElementById('sortBtnText');
+  if (sortBtnText) sortBtnText.textContent = sortLabels[savedSort] || '智能排序';
+  
+  document.querySelectorAll('.sort-option').forEach(opt => opt.classList.remove('active'));
+  document.querySelector(`.sort-option[data-sort="${savedSort}"]`)?.classList.add('active');
+}
+
+if (sortBtn) {
+  sortBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sortDropdown?.classList.toggle('open');
+  });
+}
+
+document.addEventListener('click', (e) => {
+  if (sortDropdown && !sortDropdown.contains(e.target)) {
+    sortDropdown.classList.remove('open');
+  }
+});
+
+initSort();
+
+if (settingsBtn) {
+  settingsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    layoutPanel.classList.toggle('show');
+  });
+}
+
+document.addEventListener('click', (e) => {
+  if (!layoutPanel.contains(e.target) && e.target !== settingsBtn) {
+    layoutPanel.classList.remove('show');
+  }
+});
+
+initLayout();
+
+// 粒子动画
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+const PARTICLE_COUNT = 100;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  initParticles();
+}
+
+function initParticles() {
+  particles = [];
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: (Math.random() - 0.5) * 0.5,
+      size: Math.random() * 2 + 1,
+      color: Math.random() > 0.5 ? 'rgba(0, 240, 255, 0.6)' : 'rgba(176, 0, 255, 0.6)'
+    });
+  }
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  particles.forEach((p, i) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    
+    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    
+    particles.slice(i + 1).forEach(p2 => {
+      const dx = p.x - p2.x;
+      const dy = p.y - p2.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = `rgba(0, 240, 255, ${0.15 * (1 - dist / 120)})`;
+        ctx.stroke();
+      }
+    });
+  });
+  
+  requestAnimationFrame(drawParticles);
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+drawParticles();
+
+// AI 聊天
+const chatWindow = document.getElementById('aiChatWindow');
+const chatCloseBtn = document.getElementById('chatCloseBtn');
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const chatTyping = document.getElementById('chatTyping');
+const aiChatBtnTab = document.getElementById('aiChatBtnTab');
+const aiChar = document.getElementById('aiCharacter');
+
+if (aiChar) {
+  aiChar.addEventListener('click', () => {
+    chatWindow.classList.add('active');
+    loadChatHistory();
+  });
+}
+
+if (aiChatBtnTab) {
+  aiChatBtnTab.addEventListener('click', () => {
+    if (!AIAuth.isLoggedIn()) {
+      if (confirm('AI 对话功能需要登录后使用。\n是否前往登录？')) {
+        window.location.href = '/templates/login.html';
+      }
+      return;
+    }
+    chatWindow.classList.toggle('active');
+    if (chatWindow.classList.contains('active')) {
+      initChatSession();
+      if (!chatHistoryLoaded) {
+        loadChatHistory();
+        chatHistoryLoaded = true;
+      }
+    }
+  });
+}
+
+if (chatCloseBtn) {
+  chatCloseBtn.addEventListener('click', () => {
+    chatWindow.classList.remove('active');
+  });
+}
+
+async function sendChatMessage(message) {
+  if (!message.trim()) return;
+  if (!AIAuth.isLoggedIn()) {
+    addChatMessage('ai', '请先登录后再与我对话。');
+    return;
+  }
+  if (!currentUserId) initChatSession();
+  if (!currentUserId) {
+    addChatMessage('ai', '请先登录后再与我对话。');
+    return;
+  }
+
+  addChatMessage('user', message);
+  chatTyping.style.display = 'flex';
+
+  try {
+    const resp = await fetch(`${API_BASE}/api/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + AIAuth.getToken() },
+      body: JSON.stringify({ message, history: chatHistory.map(h => ({ role: h.role, content: h.content })) })
+    });
+    const data = await resp.json();
+    chatTyping.style.display = 'none';
+
+    if (data.code === 200) {
+      saveChatToHistory('user', message);
+      saveChatToHistory('ai', data.data.reply);
+      addChatMessage('ai', data.data.reply);
+    } else {
+      addChatMessage('ai', '抱歉，' + (data.msg || '服务出现问题，请稍后重试。'));
+    }
+  } catch (e) {
+    chatTyping.style.display = 'none';
+    addChatMessage('ai', '网络错误，请检查连接后重试。');
+  }
+}
+
+function sendChat() {
+  const message = chatInput.value.trim();
+  if (message) {
+    sendChatMessage(message);
+    chatInput.value = '';
+  }
+}
+
+function addChatMessage(role, content) {
+  const msgDiv = document.createElement('div');
+  msgDiv.className = `chat-message ${role}`;
+  const avatar = role === 'user'
+    ? '<div class="msg-avatar user-avatar">U</div>'
+    : '<div class="msg-avatar ai-avatar">AI</div>';
+  const timeStr = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  msgDiv.innerHTML = `${avatar}<div class="msg-content"><div class="chat-bubble">${escapeHtml(content).replace(/\n/g, '<br>')}</div><div class="msg-time">${timeStr}</div></div>`;
+  chatMessages.appendChild(msgDiv);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+</script>
+
+<script>
+function openUserPanel() {
+  document.getElementById('userPanel').classList.add('open');
+  document.getElementById('userPanelOverlay').classList.add('open');
+}
+
+function goToLiked() {
+  closeUserPanel();
+  const likedTab = document.getElementById('likedTab');
+  if (likedTab) likedTab.click();
+}
+
+function goToMySubmissions() {
+  closeUserPanel();
+  const token = localStorage.getItem('ainews_token');
+  if (!token) {
+    alert('请先登录后查看提交记录');
+    return;
+  }
+  loadMySubmissions();
+}
+
+async function loadMySubmissions() {
+  const container = document.getElementById('newsContainer');
+  container.style.display = 'block';
+  container.style.padding = '0';
+  container.innerHTML = '<div class="loading-text">加载中...</div>';
+  
+  try {
+    const token = localStorage.getItem('ainews_token');
+    const resp = await fetch(`${API_BASE}/api/review/my-submissions`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await resp.json();
+    
+    if (data.code === 200) {
+      renderMySubmissions(data.data.list);
+    } else {
+      container.innerHTML = `<div class="empty-text">${data.msg || '加载失败'}</div>`;
+    }
+  } catch (e) {
+    console.error('Load submissions error:', e);
+    container.innerHTML = '<div class="empty-text">加载失败，请刷新重试</div>';
+  }
+}
+
+function renderMySubmissions(list) {
+  const container = document.getElementById('newsContainer');
+  
+  if (!list || list.length === 0) {
+    container.innerHTML = `
+<div class="submissions-page">
+  <div class="submission-empty">
+    <div class="submission-empty-icon"><i class="fas fa-clipboard-list"></i></div>
+    <h3>暂无提交记录</h3>
+    <p>提交新闻后可在此查看审核状态</p>
+  </div>
+</div>`;
+    return;
+  }
+  
+  const categoryMap = { model: '新模型发布', feature: '新功能更新', event: '热点事件' };
+  
+  let html = `
+<div class="submissions-page">
+  <div class="submissions-header">
+    <div class="submissions-header-left">
+      <div class="submissions-header-icon"><i class="fas fa-clipboard-list"></i></div>
+      <div class="submissions-header-info">
+        <h3>我的提交</h3>
+        <p>查看新闻审核状态</p>
+      </div>
+    </div>
+    <div class="submissions-count">共 ${list.length} 条提交</div>
+  </div>
+  <div class="submissions-list">
+    ${list.map(item => {
+      let status = '';
+      let statusText = '';
+      let statusClass = '';
+      
+      if (item.status === 'pending_admin') {
+        statusClass = 'pending';
+        statusText = '待审核';
+      } else if (item.status === 'approved') {
+        statusClass = 'approved';
+        statusText = '已通过';
+      } else if (item.status === 'rejected') {
+        statusClass = 'rejected';
+        statusText = '已拒绝';
+      } else {
+        statusClass = 'pending';
+        statusText = '处理中';
+      }
+      
+      const catLabel = categoryMap[item.category] || item.category;
+      const timeStr = item.createdAt ? new Date(item.createdAt).toLocaleString('zh-CN') : '-';
+      
+      return `
+    <div class="submission-card">
+      <div class="submission-status ${statusClass}">
+        <span class="status-dot"></span>
+        <span>${statusText}</span>
+      </div>
+      <div class="submission-title">${escapeHtml(item.title)}</div>
+      <div class="submission-summary">${escapeHtml(item.summary || '')}</div>
+      <div class="submission-meta">
+        <span class="submission-category">${catLabel}</span>
+        <span class="submission-time"><i class="fas fa-clock"></i> ${timeStr}</span>
+      </div>
+      ${item.status === 'rejected' && item.adminReview?.comment ? `
+        <div class="submission-reason">
+          <div class="reason-label"><i class="fas fa-times-circle"></i> 拒绝原因</div>
+          <div class="reason-content">${escapeHtml(item.adminReview.comment)}</div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+    }).join('')}
+  </div>
+</div>`;
+  
+  container.innerHTML = html;
+}
+
+function closeUserPanel() {
+  document.getElementById('userPanel').classList.remove('open');
+  document.getElementById('userPanelOverlay').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeUserPanel(); });
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await AIAuth.updateAuthUI({
+    loggedInSelector: '#userAvatarBtn',
+    loggedOutSelector: '#btnLoginHeader, #btnRegisterHeader',
+    usernameElemId: 'panelUsername',
+    onLoggedIn: (user) => {
+      const display = document.getElementById('displayUsername');
+      if (display) display.textContent = user.username || '';
+      const panelUser = document.getElementById('panelUsername');
+      if (panelUser) panelUser.textContent = user.username || '';
+      const roleEl = document.getElementById('panelUserRole');
+      if (roleEl) roleEl.innerHTML = `<i class="fas fa-circle"></i> ${user.role === 'admin' ? '管理员' : '会员用户'}`;
+      const adminBtn = document.getElementById('adminPanelBtn');
+      const adminDivider = document.getElementById('adminPanelDivider');
+      if (user.role === 'admin') {
+        if (adminBtn) adminBtn.style.display = 'flex';
+        if (adminDivider) adminDivider.style.display = 'block';
+      }
+      initChatSession();
+      if (chatWindow.classList.contains('active')) loadChatHistory();
+    },
+    onNotLoggedIn: () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      currentUserId = null;
+      chatSessionId = null;
+    },
+  });
+});
+</script>
+</body>
+</html>

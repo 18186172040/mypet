@@ -1,0 +1,1 @@
+node E:\pets-demo\new-ainews\scripts\insert-sample-news.js {n} {m}
