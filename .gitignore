@@ -16,3 +16,13 @@ npm-debug.log*
 .vscode/
 *.swp
 *.swo
+
+# 其他 Node.js 通用忽略项
+.env.*
+!.env.example
+jspm_packages/
+*.tsbuildinfo
+.npm
+.eslintcache
+*.tgz
+.yarn-integrity
